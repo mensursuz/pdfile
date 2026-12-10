@@ -1,4 +1,4 @@
-# PDF Studio — Dizayn sənədi
+# pdfile — Dizayn sənədi
 
 Tarix: 2026-12-10
 Status: Layihə (istifadəçinin təsdiqini gözləyir)

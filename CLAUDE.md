@@ -1,4 +1,4 @@
-# PDF Studio
+# pdfile
 
 Brauzerdə işləyən pulsuz PDF alətləri (iLovePDF kimi), serversiz: fayllar
 istifadəçinin kompüterindən çıxmır.
