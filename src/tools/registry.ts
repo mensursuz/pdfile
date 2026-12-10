@@ -40,7 +40,7 @@ export const tools: ToolDef[] = [
   { id: 'unlock', path: 'unlock', group: 'security', icon: Unlock, component: lazy(() => import('./unlock/UnlockTool')) },
   { id: 'protect', path: 'protect', group: 'security', icon: Lock, component: lazy(() => import('./protect/ProtectTool')) },
   { id: 'sign', path: 'sign', group: 'security', icon: Signature },
-  { id: 'redact', path: 'redact', group: 'security', icon: EyeOff },
+  { id: 'redact', path: 'redact', group: 'security', icon: EyeOff, component: lazy(() => import('./redact/RedactTool')) },
   { id: 'compare', path: 'compare', group: 'security', icon: GitCompare },
 ]
 

@@ -355,5 +355,22 @@
     "permHint": "Məhdudiyyətlərə bütün proqramlar əməl etmir — həssas məlumat üçün şifrəyə güvənin.",
     "warning": "Şifrəni unutsanız faylı açmaq mümkün olmayacaq. Biz onu bərpa edə bilmərik.",
     "action": "Şifrə qoy"
+  },
+  "redact": {
+    "drawHint": "Gizlətmək istədiyiniz sahənin üzərində siçanla düzbucaqlı çəkin.",
+    "search": "Mətn axtar",
+    "searchPlaceholder": "məs. ad, telefon, FİN",
+    "markAll": "Hamısını işarələ",
+    "found": "{{count}} nəticə tapıldı və işarələndi.",
+    "notFound": "Heç nə tapılmadı (skan edilmiş səhifələrdə mətn axtarışı işləmir).",
+    "areas": "İşarələnmiş sahələr: {{count}} ({{pages}} səhifədə)",
+    "area": "Gizlədiləcək sahə, səhifə {{n}}",
+    "removeArea": "Seçilmiş sahəni sil",
+    "clearAll": "Hamısını təmizlə",
+    "clean": "Metadata, əlfəcinlər, şərhlər və qoşmaları da sil",
+    "rasterNote": "İşarələnmiş səhifələr şəkilə çevrilir ki, altdakı mətn həqiqətən silinsin. Həmin səhifələrdə mətn seçilə bilməyəcək.",
+    "action": "Gizlət və yüklə",
+    "done": "{{pages}} səhifədə {{count}} sahə həmişəlik silindi.",
+    "ocrOffer": "Səhifələri yenidən axtarıla bilən etmək üçün OCR"
   }
 }

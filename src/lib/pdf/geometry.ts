@@ -33,3 +33,17 @@ export function marginsToUser(m: Margins, rotation: number): Margins {
     default: return { ...m }
   }
 }
+
+/** A rectangle in visual page space with a top-left origin (what the user drew on screen). */
+export type VisualRect = { x: number; y: number; w: number; h: number }
+
+/**
+ * Where to draw something occupying `r` (visual, top-left origin) on a page: the user-space
+ * point of its visual bottom-left corner, plus the rotation to draw it upright.
+ * Width/height stay in visual orientation (pdf-lib rotates around x, y).
+ */
+export function placeRect(box: Box, rotation: number, r: VisualRect) {
+  const vis = visualSize(box, rotation)
+  const p = toUser(box, rotation, r.x, vis.height - r.y - r.h)
+  return { x: p.x, y: p.y, width: r.w, height: r.h, angle: p.angle }
+}

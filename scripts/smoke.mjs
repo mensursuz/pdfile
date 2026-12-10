@@ -289,6 +289,27 @@ try {
   r = await finish()
   check((await pageCount(r.bytes)) === 3, 'unlock: decrypted file opens')
 
+  // Redact: text search + a hand-drawn box
+  await page.goto(`${BASE}/redact`)
+  await page.locator('input[type=file]').setInputFiles([c])
+  await page.getByLabel('Mətn axtar').fill('page 3')
+  await page.getByRole('button', { name: 'Hamısını işarələ' }).click()
+  check(await page.getByText('1 nəticə tapıldı və işarələndi.').waitFor({ timeout: 10000 }).then(() => true, () => false), 'redact: search marks a match')
+  await page.getByRole('button', { name: '›' }).click() // page 4
+  const img = page.locator('img[draggable=false]').first()
+  await img.waitFor()
+  const bb = await img.boundingBox()
+  await page.mouse.move(bb.x + 10, bb.y + bb.height - 85)
+  await page.mouse.down()
+  await page.mouse.move(bb.x + 150, bb.y + bb.height - 30, { steps: 5 })
+  await page.mouse.up()
+  check(await page.getByText('İşarələnmiş sahələr: 2 (2 səhifədə)').isVisible(), 'redact: drawn box added')
+  await page.getByRole('button', { name: 'Gizlət və yüklə' }).click()
+  r = await finish()
+  saveTo('redacted.pdf', r.bytes)
+  const red = await pdfText(r.bytes)
+  check(red.length === 5 && red[2].trim() === '' && red[3].trim() === '' && red[0].includes('page 1'), `redact: pages 3-4 have no text, others keep it (${JSON.stringify(red)})`)
+
   // Language switch
   await page.goto(`${BASE}/`)
   await page.getByLabel('Dil').selectOption('en')

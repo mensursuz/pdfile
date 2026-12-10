@@ -355,5 +355,22 @@
     "permHint": "Not every app honours restrictions — rely on the password for sensitive data.",
     "warning": "If you forget the password the file cannot be opened. We cannot recover it.",
     "action": "Protect PDF"
+  },
+  "redact": {
+    "drawHint": "Drag a rectangle over each area you want to hide.",
+    "search": "Find text",
+    "searchPlaceholder": "e.g. name, phone, ID",
+    "markAll": "Mark all",
+    "found": "{{count}} matches found and marked.",
+    "notFound": "Nothing found (search does not work on scanned pages).",
+    "areas": "Marked areas: {{count}} (on {{pages}} pages)",
+    "area": "Area to hide, page {{n}}",
+    "removeArea": "Remove selected area",
+    "clearAll": "Clear all",
+    "clean": "Also remove metadata, bookmarks, comments and attachments",
+    "rasterNote": "Marked pages are turned into images so the text underneath is truly removed. Text on those pages will no longer be selectable.",
+    "action": "Redact and download",
+    "done": "{{count}} areas permanently removed on {{pages}} pages.",
+    "ocrOffer": "Make the pages searchable again with OCR"
   }
 }
