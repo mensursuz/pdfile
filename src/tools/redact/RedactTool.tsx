@@ -80,7 +80,7 @@ export default function RedactTool() {
         </div>
       }
       workspace={pdf && (
-        <div className="space-y-2 overflow-x-auto">
+        <div className="space-y-2">
           <p className="text-sm text-muted-foreground">{t('redact.drawHint')}</p>
           <PagePreview
             pdf={pdf}

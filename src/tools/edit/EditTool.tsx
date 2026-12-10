@@ -157,7 +157,7 @@ export default function EditTool() {
       files={files}
       job={job}
       workspace={pdf && (
-        <div className="space-y-2 overflow-x-auto">
+        <div className="space-y-2">
           <div role="toolbar" aria-label={t('edit.tools')} className="flex flex-wrap gap-1 rounded-lg border bg-card p-1">
             {MODES.map(({ mode: m, icon: Icon }) => (
               <Button key={m} variant={mode === m ? 'default' : 'ghost'} size="sm" aria-pressed={mode === m} onClick={() => setMode(m)} title={t(`edit.mode.${m}`)}>

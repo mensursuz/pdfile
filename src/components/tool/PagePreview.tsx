@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -10,7 +10,7 @@ import type { LoadedPdf } from '@/lib/files'
  * `overlay(size)` gets the visual page size and renders inside an absolutely
  * positioned box whose CSS pixels map 1:1 to `scale` × points.
  */
-export function PagePreview({ pdf, overlay, width = 360, page, onPage }: {
+export function PagePreview({ pdf, overlay, width: maxWidth = 360, page, onPage }: {
   pdf: LoadedPdf
   overlay?: (size: { width: number; height: number; scale: number }) => ReactNode
   width?: number
@@ -21,6 +21,18 @@ export function PagePreview({ pdf, overlay, width = 360, page, onPage }: {
   const [index, setIndex] = useState(0)
   const current = page ?? index
   const setCurrent = onPage ?? setIndex
+  // Never wider than the space available (phones): measure the container.
+  const box = useRef<HTMLDivElement>(null)
+  const [avail, setAvail] = useState(maxWidth)
+  useEffect(() => {
+    const el = box.current
+    if (!el) return
+    const ro = new ResizeObserver(([e]) => setAvail(Math.floor(e.contentRect.width)))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  // Step in 40 px so resizing the window doesn't re-render the page on every pixel.
+  const width = Math.max(200, Math.min(maxWidth, Math.floor(avail / 40) * 40))
   const [src, setSrc] = useState<string>()
   const [size, setSize] = useState<{ width: number; height: number }>()
 
@@ -34,7 +46,7 @@ export function PagePreview({ pdf, overlay, width = 360, page, onPage }: {
   // Thumbnail fits the longer side to `width`.
   const scale = size ? width / Math.max(size.width, size.height) : 1
   return (
-    <div className="flex flex-col items-center gap-2">
+    <div ref={box} className="flex w-full flex-col items-center gap-2 p-1">
       <div className="relative bg-white shadow ring-1 ring-black/10" style={size ? { width: size.width * scale, height: size.height * scale } : { width, height: width }}>
         {src && <img src={src} alt="" className="absolute inset-0 h-full w-full" draggable={false} />}
         {size && overlay && <div className="absolute inset-0 overflow-hidden">{overlay({ ...size, scale })}</div>}

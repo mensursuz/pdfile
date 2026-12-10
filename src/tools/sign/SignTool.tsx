@@ -54,7 +54,7 @@ export default function SignTool() {
       files={files}
       job={job}
       workspace={pdf && (
-        <div className="overflow-x-auto">
+        <div className="">
           <PagePreview
             pdf={pdf}
             width={620}
