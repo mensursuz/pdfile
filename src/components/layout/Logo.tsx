@@ -6,7 +6,7 @@ export function Logo() {
         <path d="M10 7h8l5 5v13H10z" fill="#fff" />
         <path d="M18 7v5h5" fill="#f6b3b1" />
       </svg>
-      pdf<span className="text-primary">ile</span>
+      <span>pdf<span className="text-primary">ile</span></span>
     </span>
   )
 }

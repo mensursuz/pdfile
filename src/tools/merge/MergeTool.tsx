@@ -34,6 +34,7 @@ export default function MergeTool() {
           <SortableGrid
             items={list}
             getId={(f) => f.id}
+            getLabel={(f) => f.file.name}
             onReorder={files.setFiles}
             render={(f) => <FileCard pdf={f} onRemove={() => files.remove(f.id)} />}
           />

@@ -6,7 +6,7 @@ import { SortableContext, arrayMove, rectSortingStrategy, sortableKeyboardCoordi
 import { CSS } from '@dnd-kit/utilities'
 import { cn } from '@/lib/utils'
 
-function SortableItem({ id, children }: { id: string; children: ReactNode }) {
+function SortableItem({ id, label, children }: { id: string; label: string; children: ReactNode }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id })
   return (
     <li
@@ -15,6 +15,8 @@ function SortableItem({ id, children }: { id: string; children: ReactNode }) {
       className={cn('touch-manipulation', isDragging && 'z-10 opacity-80')}
       {...attributes}
       {...listeners}
+      // Own name, otherwise the item is named after the buttons inside it.
+      aria-label={label}
     >
       {children}
     </li>
@@ -24,12 +26,13 @@ function SortableItem({ id, children }: { id: string; children: ReactNode }) {
 interface Props<T> {
   items: T[]
   getId: (item: T) => string
+  getLabel: (item: T, index: number) => string
   onReorder: (items: T[]) => void
   render: (item: T, index: number) => ReactNode
   className?: string
 }
 
-export function SortableGrid<T>({ items, getId, onReorder, render, className }: Props<T>) {
+export function SortableGrid<T>({ items, getId, getLabel, onReorder, render, className }: Props<T>) {
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 6 } }),
@@ -45,7 +48,7 @@ export function SortableGrid<T>({ items, getId, onReorder, render, className }: 
       <SortableContext items={ids} strategy={rectSortingStrategy}>
         <ul className={cn('grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3', className)}>
           {items.map((item, i) => (
-            <SortableItem key={ids[i]} id={ids[i]}>{render(item, i)}</SortableItem>
+            <SortableItem key={ids[i]} id={ids[i]} label={getLabel(item, i)}>{render(item, i)}</SortableItem>
           ))}
         </ul>
       </SortableContext>

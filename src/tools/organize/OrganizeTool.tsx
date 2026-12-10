@@ -83,6 +83,7 @@ export default function OrganizeTool() {
             <SortableGrid
               items={items}
               getId={(it) => it.key}
+              getLabel={(it, i) => (it.source === 'blank' ? `${i + 1}: ${t('organize.blank')}` : t('common.page', { n: i + 1 }))}
               onReorder={setItems}
               className="grid-cols-[repeat(auto-fill,minmax(130px,1fr))] gap-2"
               render={(it, idx) => (

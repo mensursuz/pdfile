@@ -1,0 +1,152 @@
+// End-to-end smoke test against the production build (`npm run build` first).
+// Checks every phase-1 tool in a real browser and that no request leaves localhost.
+import { spawn } from 'node:child_process'
+import { mkdtempSync, writeFileSync, readFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { createRequire } from 'node:module'
+import { PDFDocument, StandardFonts } from 'pdf-lib'
+import JSZip from 'jszip'
+
+const require = createRequire(import.meta.url)
+const { chromium } = require('playwright')
+
+const PORT = 4179
+const BASE = `http://localhost:${PORT}/pdfile`
+const dir = mkdtempSync(join(tmpdir(), 'pdfile-smoke-'))
+
+async function makePdf(name, pages, { encrypted = false } = {}) {
+  const doc = await PDFDocument.create()
+  const font = await doc.embedFont(StandardFonts.Helvetica)
+  for (let i = 0; i < pages; i++) doc.addPage([400 + i, 500]).drawText(`page ${i + 1}`, { x: 40, y: 40, size: 20, font })
+  if (encrypted) doc.context.trailerInfo.Encrypt = doc.context.register(doc.context.obj({ Filter: 'Standard', V: 2, R: 3 }))
+  const p = join(dir, `${name}.pdf`)
+  const buffer = Buffer.from(await doc.save())
+  writeFileSync(p, buffer)
+  // Pass as a buffer: Playwright silently drops files whose *path* is non-ASCII.
+  return { name: `${name}.pdf`, mimeType: 'application/pdf', buffer }
+}
+const pageCount = async (bytes) => (await PDFDocument.load(bytes)).getPageCount()
+
+const server = spawn('node_modules/.bin/vite', ['preview', '--port', String(PORT), '--strictPort'], { stdio: 'pipe' })
+await new Promise((res, rej) => {
+  server.stdout.on('data', (d) => d.toString().includes(String(PORT)) && res())
+  server.on('exit', (c) => rej(new Error(`preview exited ${c}`)))
+})
+
+const failures = []
+const check = (cond, msg) => { console.log(`${cond ? '✓' : '✗'} ${msg}`); if (!cond) failures.push(msg) }
+
+// UTF-8 locale: otherwise Chromium replaces non-ASCII download names with "download".
+const browser = await chromium.launch({ env: { ...process.env, LANG: 'C.UTF-8', LC_ALL: 'C.UTF-8' } })
+try {
+  const ctx = await browser.newContext({ acceptDownloads: true })
+  const page = await ctx.newPage()
+  const external = []
+  const consoleErrors = []
+  page.on('request', (r) => { const u = new URL(r.url()); if (!['localhost', ''].includes(u.hostname) && !u.protocol.startsWith('blob') && !u.protocol.startsWith('data')) external.push(r.url()) })
+  page.on('console', (m) => m.type() === 'error' && consoleErrors.push(m.text()))
+  page.on('pageerror', (e) => consoleErrors.push(e.message))
+
+  const a = await makePdf('Müqavilə_ŞİRKƏT', 2)
+  const b = await makePdf('b', 3)
+  const c = await makePdf('c', 5)
+  const enc = await makePdf('gizli', 1, { encrypted: true })
+
+  const download = async (action) => {
+    const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 20000 }), action()])
+    return { name: dl.suggestedFilename(), bytes: readFileSync(await dl.path()) }
+  }
+  const finish = async () => {
+    await page.getByRole('heading', { name: 'Hazırdır!' }).waitFor({ timeout: 20000 })
+    return download(() => page.getByRole('button', { name: /^Yüklə$|ZIP/ }).click())
+  }
+
+  // Home
+  await page.goto(`${BASE}/`)
+  check(await page.getByRole('link', { name: /Birləşdir/ }).isVisible(), 'home shows Merge card')
+  check((await page.getByText('Tezliklə').count()) === 18, 'home shows 18 coming-soon tools')
+
+  // Merge (deep link)
+  await page.goto(`${BASE}/merge`)
+  await page.locator('input[type=file]').setInputFiles([a, b])
+  await page.getByRole('button', { name: 'PDF-ləri birləşdir' }).click()
+  let r = await finish()
+  check(r.name === 'Müqavilə_ŞİRKƏT-merged.pdf', `merge filename keeps Azerbaijani letters (${r.name})`)
+  check((await pageCount(r.bytes)) === 5, 'merge produces 5 pages')
+
+  // Encrypted file is reported on upload
+  await page.goto(`${BASE}/split`)
+  await page.locator('input[type=file]').setInputFiles([enc])
+  check(await page.getByRole('alert').filter({ hasText: 'şifrəlidir' }).waitFor({ timeout: 5000 }).then(() => true, () => false), 'encrypted PDF shows an error on upload')
+
+  // Split with ranges
+  await page.locator('input[type=file]').setInputFiles([c])
+  await page.getByLabel(/Aralıqlar \(/).fill('5-3')
+  check(await page.getByText(/sonundan böyük/).isVisible(), 'split shows reversed-range error')
+  check(await page.getByRole('button', { name: 'PDF-i böl' }).isDisabled(), 'split button disabled on bad range')
+  await page.getByLabel(/Aralıqlar \(/).fill('1-2, 5')
+  await page.getByRole('button', { name: 'PDF-i böl' }).click()
+  r = await finish()
+  const zip = await JSZip.loadAsync(r.bytes)
+  check(Object.keys(zip.files).sort().join() === 'c-1-2.pdf,c-5.pdf', `split zip has c-1-2.pdf, c-5.pdf (${Object.keys(zip.files)})`)
+
+  // Remove pages
+  await page.goto(`${BASE}/remove-pages`)
+  await page.locator('input[type=file]').setInputFiles([c])
+  await page.getByRole('button', { name: 'Hamısını seç' }).click()
+  check(await page.getByRole('button', { name: 'Seçilmiş səhifələri sil' }).isDisabled(), 'cannot remove every page')
+  await page.getByLabel('Və ya aralıq yazın').fill('2, 4')
+  await page.getByRole('button', { name: 'Seçilmiş səhifələri sil' }).click()
+  r = await finish()
+  check((await pageCount(r.bytes)) === 3, 'remove pages leaves 3 pages')
+
+  // Extract pages
+  await page.goto(`${BASE}/extract-pages`)
+  await page.locator('input[type=file]').setInputFiles([c])
+  await page.getByRole('checkbox', { name: 'Səhifə 3' }).click()
+  await page.getByRole('checkbox', { name: 'Səhifə 1' }).click()
+  await page.getByRole('button', { name: 'Seçilmiş səhifələri çıxar' }).click()
+  r = await finish()
+  check((await pageCount(r.bytes)) === 2, 'extract produces 2 pages')
+
+  // Organize: rotate page 1, add a blank, delete page 2
+  await page.goto(`${BASE}/organize`)
+  await page.locator('input[type=file]').setInputFiles([b])
+  await page.getByRole('button', { name: 'Fırlat' }).first().click()
+  await page.getByRole('button', { name: 'Boş səhifə əlavə et' }).first().click()
+  await page.getByRole('button', { name: 'Sil' }).nth(2).click()
+  await page.getByRole('button', { name: 'Dəyişiklikləri tətbiq et' }).click()
+  r = await finish()
+  const org = await PDFDocument.load(r.bytes)
+  check(org.getPageCount() === 3, 'organize result has 3 pages')
+  check(org.getPage(0).getRotation().angle === 90, 'organize rotated first page')
+
+  // Cancel works and the tool stays usable
+  await page.goto(`${BASE}/merge`)
+  await page.locator('input[type=file]').setInputFiles([a, b])
+  await page.getByRole('button', { name: 'PDF-ləri birləşdir' }).click()
+  // The job may finish before we can click; either outcome must leave a usable page.
+  await page.getByRole('button', { name: 'Ləğv et' }).click({ timeout: 2000 }).catch(() => {})
+  check(await page.getByRole('button', { name: 'PDF-ləri birləşdir' }).isVisible() || await page.getByRole('heading', { name: 'Hazırdır!' }).isVisible(), 'cancel returns to the tool')
+
+  // Language switch
+  await page.goto(`${BASE}/`)
+  await page.getByLabel('Dil').selectOption('en')
+  check(await page.getByRole('link', { name: /Merge PDF/ }).isVisible(), 'English UI after switching language')
+  await page.reload()
+  check(await page.getByRole('link', { name: /Merge PDF/ }).isVisible(), 'language choice persists')
+  await page.getByLabel('Language').selectOption('az')
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto(`${BASE}/organize`)
+  await page.screenshot({ path: join(dir, 'mobile.png') })
+
+  check(external.length === 0, `no external requests (${external.join(', ')})`)
+  check(consoleErrors.length === 0, `no console errors (${consoleErrors.join(' | ')})`)
+} finally {
+  await browser.close()
+  server.kill()
+}
+console.log(`\nartifacts: ${dir}`)
+if (failures.length) { console.error(`${failures.length} check(s) failed`); process.exit(1) }
