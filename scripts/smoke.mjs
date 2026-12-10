@@ -65,7 +65,6 @@ try {
   // Home
   await page.goto(`${BASE}/`)
   check(await page.getByRole('link', { name: /Birləşdir/ }).isVisible(), 'home shows Merge card')
-  check((await page.getByText('Tezliklə').count()) === 18, 'home shows 18 coming-soon tools')
 
   // Merge (deep link)
   await page.goto(`${BASE}/merge`)
@@ -129,6 +128,65 @@ try {
   // The job may finish before we can click; either outcome must leave a usable page.
   await page.getByRole('button', { name: 'Ləğv et' }).click({ timeout: 2000 }).catch(() => {})
   check(await page.getByRole('button', { name: 'PDF-ləri birləşdir' }).isVisible() || await page.getByRole('heading', { name: 'Hazırdır!' }).isVisible(), 'cancel returns to the tool')
+
+  // ---- Phase 2: convert tools ----
+  const fx = (n, type) => ({ name: n, mimeType: type, buffer: readFileSync(`src/test/fixtures/${n}`) })
+
+  // Image → PDF (JPEG, EXIF-rotated JPEG, WebP)
+  await page.goto(`${BASE}/image-to-pdf`)
+  await page.locator('input[type=file]').setInputFiles([fx('plain.jpg', 'image/jpeg'), fx('rotated6.jpg', 'image/jpeg'), fx('img.webp', 'image/webp')])
+  await page.getByRole('button', { name: 'PDF-ə çevir' }).click()
+  r = await finish()
+  const imgPdf = await PDFDocument.load(r.bytes)
+  check(imgPdf.getPageCount() === 3, 'image→pdf: 3 pages')
+  const p2 = imgPdf.getPage(1).getSize()
+  check(p2.width < p2.height, 'image→pdf: EXIF-rotated photo gives a portrait page')
+
+  // Scan → PDF via the file picker (no camera in headless)
+  await page.goto(`${BASE}/scan`)
+  await page.locator('input[type=file]').setInputFiles([fx('plain.jpg', 'image/jpeg'), fx('img.png', 'image/png')])
+  await page.getByRole('radio', { name: 'Ağ-qara' }).check({ force: true })
+  await page.getByRole('button', { name: 'PDF yarat' }).click()
+  r = await finish()
+  check((await pageCount(r.bytes)) === 2 && r.name.startsWith('scan-'), `scan→pdf: 2 pages (${r.name})`)
+
+  // PDF → JPG
+  await page.goto(`${BASE}/pdf-to-image`)
+  await page.locator('input[type=file]').setInputFiles([c])
+  await page.getByRole('button', { name: 'Şəkillərə çevir' }).click()
+  r = await finish()
+  const imgs = await JSZip.loadAsync(r.bytes)
+  const names = Object.keys(imgs.files)
+  const firstJpg = await imgs.file(names[0]).async('uint8array')
+  check(names.length === 5 && names.every((n) => n.endsWith('.jpg')) && firstJpg[0] === 0xff && firstJpg[1] === 0xd8, `pdf→jpg: 5 JPEGs (${names.join(',')})`)
+
+  // Extract images
+  const withImages = await PDFDocument.create()
+  const ej = await withImages.embedJpg(new Uint8Array(readFileSync('src/test/fixtures/plain.jpg')))
+  const ep = await withImages.embedPng(new Uint8Array(readFileSync('src/test/fixtures/img.png')))
+  const ip = withImages.addPage()
+  ip.drawImage(ej, { x: 10, y: 10 }); ip.drawImage(ep, { x: 100, y: 10 })
+  await page.goto(`${BASE}/extract-images`)
+  await page.locator('input[type=file]').setInputFiles([{ name: 'foto.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await withImages.save()) }])
+  await page.getByRole('button', { name: 'Şəkilləri çıxar' }).click()
+  r = await finish()
+  const ex = Object.keys((await JSZip.loadAsync(r.bytes)).files).sort()
+  check(ex.join() === 'foto-image-001.jpg,foto-image-002.png', `extract images: jpg + png (${ex})`)
+
+  // PDF → Markdown
+  await page.goto(`${BASE}/pdf-to-text`)
+  await page.locator('input[type=file]').setInputFiles([c])
+  await page.getByRole('button', { name: 'Mətni çıxar' }).click()
+  r = await finish()
+  const md = r.bytes.toString('utf8')
+  check(r.name === 'c-text.md' && md.includes('page 1') && md.includes('---'), 'pdf→md has text and page rules')
+  check((await page.locator('#preview').inputValue()).includes('page 5'), 'pdf→text preview shown')
+
+  // Scanned PDF (image only) → no text layer message
+  await page.goto(`${BASE}/pdf-to-text`)
+  await page.locator('input[type=file]').setInputFiles([{ name: 'foto.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await withImages.save()) }])
+  await page.getByRole('button', { name: 'Mətni çıxar' }).click()
+  check(await page.getByText(/mətn qatı yoxdur/).waitFor({ timeout: 10000 }).then(() => true, () => false), 'image-only PDF explains there is no text layer')
 
   // Language switch
   await page.goto(`${BASE}/`)
