@@ -10,5 +10,7 @@ istifadəçinin kompüterindən çıxmır.
   tesseract.js, qpdf (WASM), react-i18next (az/en/ru), GitHub Pages.
 - Qaydalar: fayl məzmunu heç vaxt şəbəkəyə getmir; AGPL asılılıqlar yoxdur;
   ağır işlər Web Worker-də; OCR dil faylları saytın öz `public/` qovluğundan.
-- Növbəti addım: dizayn sənədindən icra planı yazmaq
-  (`docs/superpowers/plans/`), sonra mərhələlərlə qurmaq.
+- Vəziyyət: 7 mərhələnin hamısı qurulub (23 alət, PWA). İcra qeydi:
+  `docs/superpowers/plans/2026-12-10-phases3-7-record.md`. Növbəti addım:
+  istifadəçinin test rəyini tətbiq etmək. Yoxlama: `npm test`, `npm run build`,
+  `npm run smoke`.
