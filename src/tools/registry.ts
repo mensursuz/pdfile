@@ -39,7 +39,7 @@ export const tools: ToolDef[] = [
   { id: 'forms', path: 'forms', group: 'edit', icon: FormInput },
   { id: 'unlock', path: 'unlock', group: 'security', icon: Unlock, component: lazy(() => import('./unlock/UnlockTool')) },
   { id: 'protect', path: 'protect', group: 'security', icon: Lock, component: lazy(() => import('./protect/ProtectTool')) },
-  { id: 'sign', path: 'sign', group: 'security', icon: Signature },
+  { id: 'sign', path: 'sign', group: 'security', icon: Signature, component: lazy(() => import('./sign/SignTool')) },
   { id: 'redact', path: 'redact', group: 'security', icon: EyeOff, component: lazy(() => import('./redact/RedactTool')) },
   { id: 'compare', path: 'compare', group: 'security', icon: GitCompare },
 ]

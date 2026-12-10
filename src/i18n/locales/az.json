@@ -372,5 +372,25 @@
     "action": "Gizlət və yüklə",
     "done": "{{pages}} səhifədə {{count}} sahə həmişəlik silindi.",
     "ocrOffer": "Səhifələri yenidən axtarıla bilən etmək üçün OCR"
+  },
+  "sign": {
+    "create": "İmza yarat",
+    "draw": "Çək",
+    "type": "Yaz",
+    "upload": "Şəkil",
+    "pad": "İmza sahəsi — siçan və ya barmaqla imzalayın",
+    "name": "Adınız",
+    "sample": "İmza",
+    "chooseImage": "İmzanın şəklini seçin",
+    "removeWhite": "Ağ fonu şəffaf et",
+    "clear": "Təmizlə",
+    "use": "Bu imzanı istifadə et",
+    "yours": "Sizin imzanız",
+    "addToPage": "Səhifə {{n}}-ə əlavə et",
+    "new": "Yenisi",
+    "placed": "İmza, səhifə {{n}}",
+    "count": "Yerləşdirilib: {{count}}",
+    "legal": "Bu, imzanın şəklidir — hüquqi elektron imza (məs. ASAN İmza) deyil.",
+    "action": "İmzala və yüklə"
   }
 }

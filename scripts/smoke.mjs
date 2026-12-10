@@ -5,7 +5,7 @@ import { mkdtempSync, writeFileSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createRequire } from 'node:module'
-import { PDFDocument, StandardFonts } from 'pdf-lib'
+import { PDFDocument, PDFName, StandardFonts } from 'pdf-lib'
 import JSZip from 'jszip'
 
 const require = createRequire(import.meta.url)
@@ -28,7 +28,7 @@ async function makePdf(name, pages, { encrypted = false } = {}) {
 }
 const pdfText = async (bytes) => {
   const { getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs')
-  const doc = await getDocument({ data: new Uint8Array(bytes) }).promise
+  const doc = await getDocument({ data: new Uint8Array(bytes), standardFontDataUrl: 'node_modules/pdfjs-dist/standard_fonts/' }).promise
   const out = []
   for (let i = 1; i <= doc.numPages; i++) out.push((await (await doc.getPage(i)).getTextContent()).items.map((t) => t.str).join(' '))
   return out
@@ -309,6 +309,29 @@ try {
   saveTo('redacted.pdf', r.bytes)
   const red = await pdfText(r.bytes)
   check(red.length === 5 && red[2].trim() === '' && red[3].trim() === '' && red[0].includes('page 1'), `redact: pages 3-4 have no text, others keep it (${JSON.stringify(red)})`)
+
+  // Sign: draw a signature, place it, add a typed one on page 2
+  await page.goto(`${BASE}/sign`)
+  await page.locator('input[type=file]').setInputFiles([b])
+  const pad = page.getByRole('img', { name: /İmza sahəsi/ }).or(page.locator('canvas[aria-label^="İmza sahəsi"]')).first()
+  const pb = await pad.boundingBox()
+  await page.mouse.move(pb.x + 30, pb.y + 60); await page.mouse.down()
+  for (let k = 1; k <= 10; k++) await page.mouse.move(pb.x + 30 + k * 20, pb.y + 60 + (k % 2) * 30)
+  await page.mouse.up()
+  await page.getByRole('button', { name: 'Bu imzanı istifadə et' }).click()
+  check(await page.getByText('Yerləşdirilib: 1').waitFor({ timeout: 5000 }).then(() => true, () => false), 'sign: drawn signature placed')
+  await page.getByRole('button', { name: '›' }).click()
+  await page.getByRole('button', { name: 'Yenisi' }).click()
+  await page.getByRole('radio', { name: 'Yaz' }).evaluate((el) => el.click())
+  await page.getByLabel('Adınız').fill('Məmməd Əliyev')
+  await page.getByRole('button', { name: 'Bu imzanı istifadə et' }).click()
+  check(await page.getByText('Yerləşdirilib: 2').waitFor({ timeout: 5000 }).then(() => true, () => false), 'sign: typed signature placed on page 2')
+  await page.getByRole('button', { name: 'İmzala və yüklə' }).click()
+  r = await finish()
+  saveTo('signed.pdf', r.bytes)
+  const signedDoc = await PDFDocument.load(r.bytes)
+  const xobjs = (i) => signedDoc.getPage(i).node.Resources()?.lookup(PDFName.of('XObject'))?.keys().length ?? 0
+  check(r.name === 'b-signed.pdf' && xobjs(0) === 1 && xobjs(1) === 1 && xobjs(2) === 0, 'sign: images on pages 1 and 2')
 
   // Language switch
   await page.goto(`${BASE}/`)

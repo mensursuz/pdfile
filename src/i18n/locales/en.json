@@ -372,5 +372,25 @@
     "action": "Redact and download",
     "done": "{{count}} areas permanently removed on {{pages}} pages.",
     "ocrOffer": "Make the pages searchable again with OCR"
+  },
+  "sign": {
+    "create": "Create signature",
+    "draw": "Draw",
+    "type": "Type",
+    "upload": "Image",
+    "pad": "Signature pad — sign with mouse or finger",
+    "name": "Your name",
+    "sample": "Signature",
+    "chooseImage": "Choose a picture of your signature",
+    "removeWhite": "Make white background transparent",
+    "clear": "Clear",
+    "use": "Use this signature",
+    "yours": "Your signature",
+    "addToPage": "Add to page {{n}}",
+    "new": "New",
+    "placed": "Signature, page {{n}}",
+    "count": "Placed: {{count}}",
+    "legal": "This is a picture of a signature — not a legal electronic signature.",
+    "action": "Sign and download"
   }
 }
