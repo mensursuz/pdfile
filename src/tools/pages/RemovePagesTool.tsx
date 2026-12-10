@@ -1,1 +1,5 @@
-export default function Stub() { return null }
+import { PageSelectTool } from './PageSelectTool'
+
+export default function RemovePagesTool() {
+  return <PageSelectTool mode="remove" />
+}
