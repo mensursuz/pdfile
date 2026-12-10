@@ -96,6 +96,7 @@ Hər mərhələ ayrıca plan alır (`docs/superpowers/plans/`), əvvəlki bitdik
   - `type PageRange = { start: number; end: number }` (0-dan, daxil)
   - `parseRanges(input: string, pageCount: number): { ok: true; ranges: PageRange[] } | { ok: false; error: 'syntax' | 'outOfBounds' | 'reversed' | 'empty' }` — format `"1-3, 5, 8-10"`, 1-dən.
   - `everyN(pageCount: number, n: number): PageRange[]`
+  - `rangesToIndices(ranges: PageRange[]): number[]` (sıralı, unikal) və `formatRanges(indices: number[]): string` (`[0,1,2,4]` → `"1-3, 5"`) — seçim ↔ mətn sahəsi sinxronu üçün.
   - `splitPdf(bytes: Uint8Array, ranges: PageRange[]): Promise<Uint8Array[]>`
   - `extractPages(bytes: Uint8Array, indices: number[]): Promise<Uint8Array>` — verilən sırada.
   - `removePages(bytes: Uint8Array, indices: number[]): Promise<Uint8Array>` — hamısı silinərsə `PdfError('empty')`.
