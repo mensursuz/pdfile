@@ -20,8 +20,8 @@ describe('tool registry', () => {
       }
     }
   })
-  it('ships the five organize tools in phase 1', () => {
-    const live = tools.filter((t) => t.component).map((t) => t.id).sort()
-    expect(live).toEqual(['extractPages', 'merge', 'organize', 'removePages', 'split'])
+  it('every live tool has a unique lazy component', () => {
+    const live = tools.filter((t) => t.component)
+    expect(new Set(live.map((t) => t.component)).size).toBe(live.length)
   })
 })

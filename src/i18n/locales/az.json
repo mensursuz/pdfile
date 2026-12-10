@@ -133,14 +133,22 @@
     "clearSelection": "Seçimi təmizlə",
     "dragHint": "Sıranı dəyişmək üçün sürüşdürün",
     "rangePlaceholder": "məs. 1-3, 5, 8-10",
-    "resultFiles": "Nəticə: {{count}} fayl"
+    "resultFiles": "Nəticə: {{count}} fayl",
+    "selectImages": "Şəkilləri seçin",
+    "copy": "Kopyala",
+    "copied": "Kopyalandı",
+    "allPages": "Bütün səhifələr",
+    "somePages": "Seçilmiş səhifələr",
+    "pagesToProcess": "Səhifələr"
   },
   "errors": {
     "encrypted": "«{{name}}» şifrəlidir. Əvvəlcə «Şifrəni aç» alətindən istifadə edin.",
     "invalid": "«{{name}}» düzgün PDF deyil və ya zədələnib.",
     "empty": "«{{name}}» boşdur.",
     "generic": "Xəta baş verdi: {{message}}",
-    "notPdf": "«{{name}}» PDF faylı deyil."
+    "notPdf": "«{{name}}» PDF faylı deyil.",
+    "notImage": "«{{name}}» dəstəklənən şəkil deyil (JPG, PNG, WebP).",
+    "image": "«{{name}}» şəkli oxuna bilmədi."
   },
   "warnings": {
     "large": "Fayl çox böyükdür ({{size}}, {{pages}} səhifə). Emal yavaş ola bilər və cihazın yaddaşı çatmaya bilər."
@@ -187,5 +195,58 @@
     "blank": "Boş səhifə",
     "lastPage": "Ən azı bir səhifə qalmalıdır.",
     "reset": "Sıfırla"
+  },
+  "imageToPdf": {
+    "action": "PDF-ə çevir",
+    "pageSize": "Səhifə ölçüsü",
+    "fit": "Şəkil ölçüsü",
+    "orientation": "İstiqamət",
+    "auto": "Avtomatik",
+    "portrait": "Şaquli",
+    "landscape": "Üfüqi",
+    "margin": "Kənar boşluq",
+    "marginNone": "Yox",
+    "marginSmall": "Kiçik",
+    "marginLarge": "Böyük"
+  },
+  "scan": {
+    "openCamera": "Kameranı aç",
+    "pickPhotos": "Şəkil çək və ya seç",
+    "capture": "Çək",
+    "closeCamera": "Kameranı bağla",
+    "noCamera": "Kameraya giriş yoxdur. Şəkilləri fayl kimi seçə bilərsiniz.",
+    "filter": "Filtr",
+    "filterOriginal": "Orijinal",
+    "filterGray": "Boz",
+    "filterBw": "Ağ-qara",
+    "action": "PDF yarat",
+    "shots": "Çəkilmiş: {{count}}",
+    "hint": "Sənədi düz, işıqlı yerdə çəkin. Sonra sıranı dəyişə və artıq şəkilləri silə bilərsiniz."
+  },
+  "pdfToImage": {
+    "action": "Şəkillərə çevir",
+    "format": "Format",
+    "dpi": "Keyfiyyət (DPI)",
+    "dpiLow": "72 — ekran",
+    "dpiMid": "150 — standart",
+    "dpiHigh": "300 — çap",
+    "quality": "JPG keyfiyyəti: {{q}}%",
+    "reduced": "Bəzi səhifələr çox böyük olduğu üçün daha aşağı ölçüdə yaradıldı."
+  },
+  "extractImages": {
+    "action": "Şəkilləri çıxar",
+    "info": "PDF-in içindəki orijinal şəkillər olduğu kimi çıxarılır (JPG olduğu kimi, digərləri PNG).",
+    "none": "Bu PDF-də çıxarıla bilən şəkil tapılmadı.",
+    "skipped": "{{count}} şəkil dəstəklənməyən formatda olduğu üçün buraxıldı.",
+    "found": "{{count}} şəkil tapıldı."
+  },
+  "pdfToText": {
+    "action": "Mətni çıxar",
+    "format": "Format",
+    "txt": "Sadə mətn (.txt)",
+    "md": "Markdown (.md)",
+    "noText": "Bu PDF-də mətn qatı yoxdur (skan edilmiş sənəddir). Mətni almaq üçün OCR alətindən istifadə edin.",
+    "useOcr": "OCR alətinə keç",
+    "preview": "Önizləmə"
   }
 }

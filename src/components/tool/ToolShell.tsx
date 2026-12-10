@@ -1,10 +1,13 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FileDropzone } from './FileDropzone'
+import { FileDropzone, type Accept } from './FileDropzone'
 import { Alert, FileErrors, JobError } from './Alerts'
 import { ProcessingOverlay } from './ProcessingOverlay'
 import { ResultPanel } from './ResultPanel'
-import type { ToolFiles } from '@/hooks/useToolFiles'
+import type { FileSet } from '@/hooks/useFileSet'
+
+/** What the shell needs from any file set (covariant: no setters). */
+type ShellFiles = Pick<FileSet, 'errors' | 'loading' | 'add' | 'reset'> & { files: readonly FileSet['files'][number][] }
 import type { Job } from '@/hooks/useJob'
 import { isMobileViewport, sizeWarning } from '@/lib/limits'
 import { formatBytes } from '@/lib/utils'
@@ -13,7 +16,12 @@ import { Progress } from '@/components/ui/progress'
 interface Props {
   toolId: string
   multiple: boolean
-  files: ToolFiles
+  accept?: Accept
+  files: ShellFiles
+  /** Replaces the big dropzone when no files are loaded (e.g. camera). */
+  emptyState?: ReactNode
+  /** Extra content on the result screen (e.g. text preview). */
+  resultExtra?: ReactNode
   job: Job
   /** Main area (thumbnails etc.), shown once files are loaded. */
   workspace: ReactNode
@@ -22,12 +30,14 @@ interface Props {
 }
 
 /** Shared flow for every tool: select → options → process → download. */
-export function ToolShell({ toolId, multiple, files, job, workspace, options }: Props) {
+export function ToolShell({ toolId, multiple, accept = 'pdf', files, job, workspace, options, emptyState, resultExtra }: Props) {
   const { t } = useTranslation()
   const { state } = job
   const totalBytes = files.files.reduce((s, f) => s + f.bytes.byteLength, 0)
   const totalPages = files.files.reduce((s, f) => s + f.pageCount, 0)
   const warning = files.files.length > 0 && sizeWarning(totalBytes, totalPages, isMobileViewport())
+
+  const onFiles = (a: File[], r: string[]) => void files.add(a, r, accept === 'image' ? 'notImage' : 'notPdf')
 
   const header = (
     <div className="py-8 text-center">
@@ -40,7 +50,8 @@ export function ToolShell({ toolId, multiple, files, job, workspace, options }: 
     return (
       <div className="mx-auto max-w-6xl px-4">
         {header}
-        <ResultPanel results={state.results} zipName={state.zipName} onReset={() => { job.reset(); files.reset() }} />
+        <ResultPanel results={state.results} zipName={state.zipName} note={state.note} onReset={() => { job.reset(); files.reset() }} />
+        {resultExtra}
       </div>
     )
   }
@@ -50,7 +61,7 @@ export function ToolShell({ toolId, multiple, files, job, workspace, options }: 
       {header}
       {files.files.length === 0 ? (
         <div className="mx-auto max-w-2xl space-y-4">
-          <FileDropzone multiple={multiple} onFiles={(a, r) => void files.add(a, r)} disabled={files.loading} />
+          {emptyState ?? <FileDropzone accept={accept} multiple={multiple} onFiles={onFiles} disabled={files.loading} />}
           {files.loading && <Progress indeterminate aria-label={t('common.loading')} />}
           <FileErrors errors={files.errors} />
         </div>
@@ -66,11 +77,11 @@ export function ToolShell({ toolId, multiple, files, job, workspace, options }: 
           <aside className="h-fit space-y-4 rounded-xl border bg-card p-4 lg:sticky lg:top-20">
             {options}
             {state.status === 'error' && <JobError error={state.error} fileName={files.files[0]?.file.name} />}
-            <FileDropzone compact multiple={multiple} onFiles={(a, r) => void files.add(a, r)} disabled={files.loading} />
+            <FileDropzone compact accept={accept} multiple={multiple} onFiles={onFiles} disabled={files.loading} />
           </aside>
         </div>
       )}
-      {state.status === 'running' && <ProcessingOverlay onCancel={job.cancel} />}
+      {state.status === 'running' && <ProcessingOverlay onCancel={job.cancel} progress={state.progress} />}
     </div>
   )
 }

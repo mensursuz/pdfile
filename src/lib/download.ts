@@ -26,12 +26,20 @@ export async function zipFiles(files: OutputFile[]): Promise<Blob> {
   return zip.generateAsync({ type: 'blob', compression: 'STORE' })
 }
 
+const MIME: Record<string, string> = {
+  pdf: 'application/pdf', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', jp2: 'image/jp2',
+  txt: 'text/plain;charset=utf-8', md: 'text/markdown;charset=utf-8', zip: 'application/zip',
+}
+
+export const mimeFor = (filename: string) =>
+  MIME[filename.split('.').pop()?.toLowerCase() ?? ''] ?? 'application/octet-stream'
+
 export function toBlob(data: Uint8Array | Blob, type = 'application/pdf'): Blob {
   return data instanceof Blob ? data : new Blob([data as Uint8Array<ArrayBuffer>], { type })
 }
 
 export function downloadBlob(data: Uint8Array | Blob, filename: string): void {
-  const url = URL.createObjectURL(toBlob(data))
+  const url = URL.createObjectURL(toBlob(data, mimeFor(filename)))
   const a = document.createElement('a')
   a.href = url
   a.download = filename

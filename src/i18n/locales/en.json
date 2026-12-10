@@ -133,14 +133,22 @@
     "clearSelection": "Clear selection",
     "dragHint": "Drag to change the order",
     "rangePlaceholder": "e.g. 1-3, 5, 8-10",
-    "resultFiles": "Result: {{count}} file(s)"
+    "resultFiles": "Result: {{count}} file(s)",
+    "selectImages": "Select images",
+    "copy": "Copy",
+    "copied": "Copied",
+    "allPages": "All pages",
+    "somePages": "Selected pages",
+    "pagesToProcess": "Pages"
   },
   "errors": {
     "encrypted": "“{{name}}” is password-protected. Use the Unlock tool first.",
     "invalid": "“{{name}}” is not a valid PDF or is damaged.",
     "empty": "“{{name}}” is empty.",
     "generic": "Something went wrong: {{message}}",
-    "notPdf": "“{{name}}” is not a PDF file."
+    "notPdf": "“{{name}}” is not a PDF file.",
+    "notImage": "“{{name}}” is not a supported image (JPG, PNG, WebP).",
+    "image": "“{{name}}” could not be read as an image."
   },
   "warnings": {
     "large": "This file is very large ({{size}}, {{pages}} pages). Processing may be slow and your device may run out of memory."
@@ -187,5 +195,58 @@
     "blank": "Blank page",
     "lastPage": "At least one page must remain.",
     "reset": "Reset"
+  },
+  "imageToPdf": {
+    "action": "Convert to PDF",
+    "pageSize": "Page size",
+    "fit": "Same as image",
+    "orientation": "Orientation",
+    "auto": "Auto",
+    "portrait": "Portrait",
+    "landscape": "Landscape",
+    "margin": "Margin",
+    "marginNone": "None",
+    "marginSmall": "Small",
+    "marginLarge": "Large"
+  },
+  "scan": {
+    "openCamera": "Open camera",
+    "pickPhotos": "Take or choose photos",
+    "capture": "Capture",
+    "closeCamera": "Close camera",
+    "noCamera": "Camera unavailable. You can still choose photos as files.",
+    "filter": "Filter",
+    "filterOriginal": "Original",
+    "filterGray": "Grayscale",
+    "filterBw": "Black & white",
+    "action": "Create PDF",
+    "shots": "Captured: {{count}}",
+    "hint": "Shoot the document flat in good light. You can reorder or delete shots afterwards."
+  },
+  "pdfToImage": {
+    "action": "Convert to images",
+    "format": "Format",
+    "dpi": "Resolution (DPI)",
+    "dpiLow": "72 — screen",
+    "dpiMid": "150 — standard",
+    "dpiHigh": "300 — print",
+    "quality": "JPG quality: {{q}}%",
+    "reduced": "Some pages were too large and were rendered at a lower resolution."
+  },
+  "extractImages": {
+    "action": "Extract images",
+    "info": "Original embedded images are extracted as-is (JPG stays JPG, others become PNG).",
+    "none": "No extractable images were found in this PDF.",
+    "skipped": "{{count}} image(s) in unsupported formats were skipped.",
+    "found": "{{count}} image(s) found."
+  },
+  "pdfToText": {
+    "action": "Extract text",
+    "format": "Format",
+    "txt": "Plain text (.txt)",
+    "md": "Markdown (.md)",
+    "noText": "This PDF has no text layer (it is a scan). Use the OCR tool to get its text.",
+    "useOcr": "Go to OCR",
+    "preview": "Preview"
   }
 }

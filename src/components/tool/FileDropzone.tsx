@@ -4,17 +4,24 @@ import { FilePlus2, Upload } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
+export type Accept = 'pdf' | 'image'
+const ACCEPT = {
+  pdf: { 'application/pdf': ['.pdf'] },
+  image: { 'image/jpeg': ['.jpg', '.jpeg'], 'image/png': ['.png'], 'image/webp': ['.webp'] },
+}
+
 interface Props {
+  accept?: Accept
   multiple: boolean
   onFiles: (accepted: File[], rejectedNames: string[]) => void
   compact?: boolean
   disabled?: boolean
 }
 
-export function FileDropzone({ multiple, onFiles, compact, disabled }: Props) {
+export function FileDropzone({ accept = 'pdf', multiple, onFiles, compact, disabled }: Props) {
   const { t } = useTranslation()
   const { getRootProps, getInputProps, isDragActive, open } = useDropzone({
-    accept: { 'application/pdf': ['.pdf'] },
+    accept: ACCEPT[accept],
     multiple,
     disabled,
     noClick: compact,
@@ -47,7 +54,7 @@ export function FileDropzone({ multiple, onFiles, compact, disabled }: Props) {
       ) : (
         <>
           <span className={cn('inline-flex h-12 items-center rounded-md bg-primary px-8 text-base font-medium text-primary-foreground')}>
-            {multiple ? t('common.selectPdfs') : t('common.selectPdf')}
+            {accept === 'image' ? t('common.selectImages') : multiple ? t('common.selectPdfs') : t('common.selectPdf')}
           </span>
           <p className="text-sm text-muted-foreground">{t('common.orDrop')}</p>
         </>

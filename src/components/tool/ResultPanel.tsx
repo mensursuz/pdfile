@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { downloadBlob, zipFiles, type OutputFile } from '@/lib/download'
 import { formatBytes } from '@/lib/utils'
 
-export function ResultPanel({ results, zipName, onReset }: { results: OutputFile[]; zipName: string; onReset: () => void }) {
+export function ResultPanel({ results, zipName, note, onReset }: { results: OutputFile[]; zipName: string; note?: string; onReset: () => void }) {
   const { t } = useTranslation()
   const single = results.length === 1
   const downloadAll = async () => {
@@ -15,10 +15,11 @@ export function ResultPanel({ results, zipName, onReset }: { results: OutputFile
     <div className="mx-auto flex max-w-xl flex-col items-center gap-5 py-10 text-center">
       <CheckCircle2 className="size-14 text-primary" aria-hidden />
       <h2 className="text-2xl font-bold">{t('common.done')}</h2>
-      <Button size="lg" onClick={() => void downloadAll()} autoFocus>
+      {note && <p className="text-sm text-muted-foreground">{note}</p>}
+      {results.length > 0 && <Button size="lg" onClick={() => void downloadAll()} autoFocus>
         <Download /> {single ? t('common.download') : t('common.downloadZip')}
-      </Button>
-      {!single && (
+      </Button>}
+      {results.length > 1 && (
         <div className="w-full">
           <p className="mb-2 text-sm text-muted-foreground">{t('common.resultFiles', { count: results.length })}</p>
           <ul className="max-h-72 divide-y overflow-auto rounded-lg border text-left text-sm">

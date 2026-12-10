@@ -27,7 +27,7 @@ export const tools: ToolDef[] = [
   { id: 'scan', path: 'scan', group: 'organize', icon: Camera },
   { id: 'compress', path: 'compress', group: 'optimize', icon: Minimize2 },
   { id: 'ocr', path: 'ocr', group: 'optimize', icon: ScanText },
-  { id: 'imageToPdf', path: 'image-to-pdf', group: 'toPdf', icon: Image },
+  { id: 'imageToPdf', path: 'image-to-pdf', group: 'toPdf', icon: Image, component: lazy(() => import('./image-to-pdf/ImageToPdfTool')) },
   { id: 'pdfToImage', path: 'pdf-to-image', group: 'fromPdf', icon: FileImage },
   { id: 'extractImages', path: 'extract-images', group: 'fromPdf', icon: Images },
   { id: 'pdfToText', path: 'pdf-to-text', group: 'fromPdf', icon: FileText },
