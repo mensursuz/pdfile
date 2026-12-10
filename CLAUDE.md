@@ -1,0 +1,14 @@
+# PDF Studio
+
+Brauzerdə işləyən pulsuz PDF alətləri (iLovePDF kimi), serversiz: fayllar
+istifadəçinin kompüterindən çıxmır.
+
+- Dizayn sənədi: `docs/superpowers/specs/2026-12-10-pdf-tool-design.md`.
+  İşə başlamazdan əvvəl onu oxu, qərarlar orada qeyd olunub.
+- İstifadəçi ilə Azərbaycan dilində danış.
+- Stack: Vite + React + TypeScript, Tailwind + shadcn/ui, pdf-lib, pdfjs-dist,
+  tesseract.js, qpdf (WASM), react-i18next (az/en/ru), GitHub Pages.
+- Qaydalar: fayl məzmunu heç vaxt şəbəkəyə getmir; AGPL asılılıqlar yoxdur;
+  ağır işlər Web Worker-də; OCR dil faylları saytın öz `public/` qovluğundan.
+- Növbəti addım: dizayn sənədindən icra planı yazmaq
+  (`docs/superpowers/plans/`), sonra mərhələlərlə qurmaq.
