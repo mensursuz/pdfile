@@ -266,6 +266,29 @@ try {
   r = await download(() => page.getByRole('button', { name: /^Yüklə$/ }).click())
   check(r.name === 'skan-ocr.txt' && r.bytes.toString('utf8').includes('gözəldir'), 'ocr: txt output')
 
+  // ---- Phase 5: protect / unlock ----
+  await page.goto(`${BASE}/protect`)
+  await page.locator('input[type=file]').setInputFiles([b])
+  await page.getByLabel('Şifrə', { exact: true }).fill('Gizli şifrə 1')
+  await page.getByLabel('Şifrəni təkrarlayın').fill('Gizli şifrə 2')
+  check(await page.getByText('Şifrələr eyni deyil.').isVisible() && await page.getByRole('button', { name: 'Şifrə qoy' }).isDisabled(), 'protect: mismatch blocks')
+  await page.getByLabel('Şifrəni təkrarlayın').fill('Gizli şifrə 1')
+  await page.getByRole('button', { name: 'Şifrə qoy' }).click()
+  r = await finish()
+  const lockedFile = { name: 'b-protected.pdf', mimeType: 'application/pdf', buffer: r.bytes }
+  check(r.name === 'b-protected.pdf' && r.bytes.includes('/Encrypt') && await PDFDocument.load(r.bytes).then(() => false, () => true), 'protect: output is encrypted')
+  await page.goto(`${BASE}/unlock`)
+  await page.locator('input[type=file]').setInputFiles([b])
+  check(await page.getByText(/şifrəli deyil/).waitFor({ timeout: 5000 }).then(() => true, () => false), 'unlock: plain PDF is rejected')
+  await page.locator('input[type=file]').setInputFiles([lockedFile])
+  await page.getByLabel('Şifrə', { exact: true }).fill('yanlış')
+  await page.getByRole('button', { name: 'Şifrəni götür' }).click()
+  check(await page.getByText('Şifrə yanlışdır. Yenidən yoxlayın.').waitFor({ timeout: 10000 }).then(() => true, () => false), 'unlock: wrong password message')
+  await page.getByLabel('Şifrə', { exact: true }).fill('Gizli şifrə 1')
+  await page.getByRole('button', { name: 'Şifrəni götür' }).click()
+  r = await finish()
+  check((await pageCount(r.bytes)) === 3, 'unlock: decrypted file opens')
+
   // Language switch
   await page.goto(`${BASE}/`)
   await page.getByLabel('Dil').selectOption('en')

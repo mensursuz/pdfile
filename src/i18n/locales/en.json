@@ -149,7 +149,9 @@
     "generic": "Something went wrong: {{message}}",
     "notPdf": "“{{name}}” is not a PDF file.",
     "notImage": "“{{name}}” is not a supported image (JPG, PNG, WebP).",
-    "image": "“{{name}}” could not be read as an image."
+    "image": "“{{name}}” could not be read as an image.",
+    "password": "Wrong password. Please try again.",
+    "notEncrypted": "“{{name}}” is not encrypted — nothing to unlock."
   },
   "warnings": {
     "large": "This file is very large ({{size}}, {{pages}} pages). Processing may be slow and your device may run out of memory."
@@ -329,7 +331,29 @@
     "page": "Recognising page {{n}} of {{total}}…",
     "done": "{{count}} page(s) recognised.",
     "nothing": "Every page already has text — no OCR needed.",
-    "hint": "Recognition runs on your device and may take a few seconds per page."
+    "hint": "Recognition runs on your device and may take a few seconds per page.",
+    "saveFailed": "Could not store the language files. Browser storage may be full."
   },
-  "ocr.saveFailed": "Could not store the language files. Browser storage may be full."
+  "unlock": {
+    "password": "Password",
+    "show": "Show password",
+    "locked": "Password required to open",
+    "restricted": "No open password, only restrictions (printing, copying, etc.). They will be removed.",
+    "note": "You can only unlock files whose password you know. The password never leaves your computer.",
+    "action": "Remove password"
+  },
+  "protect": {
+    "password": "Password",
+    "confirm": "Repeat password",
+    "mismatch": "Passwords do not match.",
+    "weak": "Short password — at least 8 characters recommended.",
+    "permissions": "What people who open it may do",
+    "print": "Print",
+    "copy": "Copy text",
+    "modify": "Edit",
+    "annotate": "Comment and fill forms",
+    "permHint": "Not every app honours restrictions — rely on the password for sensitive data.",
+    "warning": "If you forget the password the file cannot be opened. We cannot recover it.",
+    "action": "Protect PDF"
+  }
 }

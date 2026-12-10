@@ -1,4 +1,4 @@
-export type PdfErrorCode = 'encrypted' | 'invalid' | 'empty'
+export type PdfErrorCode = 'encrypted' | 'invalid' | 'empty' | 'password'
 
 export class PdfError extends Error {
   readonly code: PdfErrorCode

@@ -149,7 +149,9 @@
     "generic": "Xəta baş verdi: {{message}}",
     "notPdf": "«{{name}}» PDF faylı deyil.",
     "notImage": "«{{name}}» dəstəklənən şəkil deyil (JPG, PNG, WebP).",
-    "image": "«{{name}}» şəkli oxuna bilmədi."
+    "image": "«{{name}}» şəkli oxuna bilmədi.",
+    "password": "Şifrə yanlışdır. Yenidən yoxlayın.",
+    "notEncrypted": "«{{name}}» şifrəli deyil — açmağa ehtiyac yoxdur."
   },
   "warnings": {
     "large": "Fayl çox böyükdür ({{size}}, {{pages}} səhifə). Emal yavaş ola bilər və cihazın yaddaşı çatmaya bilər."
@@ -329,7 +331,29 @@
     "page": "Səhifə {{n}} / {{total}} tanınır…",
     "done": "{{count}} səhifə tanındı.",
     "nothing": "Bütün səhifələrdə artıq mətn var — OCR lazım deyil.",
-    "hint": "Tanınma kompüterinizdə gedir və səhifə başına bir neçə saniyə çəkə bilər."
+    "hint": "Tanınma kompüterinizdə gedir və səhifə başına bir neçə saniyə çəkə bilər.",
+    "saveFailed": "Dil faylları yadda saxlanmadı. Brauzer yaddaşı dolu ola bilər."
   },
-  "ocr.saveFailed": "Dil faylları yadda saxlanmadı. Brauzer yaddaşı dolu ola bilər."
+  "unlock": {
+    "password": "Şifrə",
+    "show": "Şifrəni göstər",
+    "locked": "Açmaq üçün şifrə lazımdır",
+    "restricted": "Açılış şifrəsi yoxdur, yalnız məhdudiyyətlər var (çap, kopyalama və s.). Onlar götürüləcək.",
+    "note": "Yalnız şifrəsini bildiyiniz faylları aça bilərsiniz. Şifrə kompüterinizdən çıxmır.",
+    "action": "Şifrəni götür"
+  },
+  "protect": {
+    "password": "Şifrə",
+    "confirm": "Şifrəni təkrarlayın",
+    "mismatch": "Şifrələr eyni deyil.",
+    "weak": "Şifrə qısadır — ən azı 8 simvol tövsiyə olunur.",
+    "permissions": "Faylı açan şəxs nə edə bilər",
+    "print": "Çap etmək",
+    "copy": "Mətni kopyalamaq",
+    "modify": "Dəyişmək",
+    "annotate": "Şərh və forma doldurmaq",
+    "permHint": "Məhdudiyyətlərə bütün proqramlar əməl etmir — həssas məlumat üçün şifrəyə güvənin.",
+    "warning": "Şifrəni unutsanız faylı açmaq mümkün olmayacaq. Biz onu bərpa edə bilmərik.",
+    "action": "Şifrə qoy"
+  }
 }
