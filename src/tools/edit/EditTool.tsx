@@ -1,0 +1,278 @@
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Circle, Eraser, Highlighter, ImagePlus, Minus, MousePointer2, PenLine, Square, Trash2, Type, type LucideIcon } from 'lucide-react'
+import './edit-font.css'
+import { ToolShell } from '@/components/tool/ToolShell'
+import { PagePreview } from '@/components/tool/PagePreview'
+import { BoxLayer } from '@/components/tool/BoxLayer'
+import { Alert } from '@/components/tool/Alerts'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Switch } from '@/components/ui/switch'
+import { Segmented } from '@/components/ui/segmented'
+import { useToolFiles } from '@/hooks/useToolFiles'
+import { throwIfAborted, useJob, yieldToUI } from '@/hooks/useJob'
+import { newId } from '@/lib/files'
+import { pageSize } from '@/lib/pdfjs'
+import { loadFont } from '@/lib/fonts'
+import { flattenPage } from '@/lib/flatten-page'
+import { runInWorker } from '@/lib/worker-client'
+import { outputName } from '@/lib/download'
+import { LINE_HEIGHT, type EditItem } from '@/lib/pdf/annotate'
+import type { VisualRect } from '@/lib/pdf/geometry'
+import type { FlatPage } from '@/lib/pdf/redact'
+import { cn } from '@/lib/utils'
+
+type Item = EditItem & { id: string; url?: string }
+type Kind = Item['kind']
+type Mode = 'select' | Exclude<Kind, 'image'>
+const FONT = '"Noto Sans PDF", "Noto Sans", sans-serif'
+
+const MODES: { mode: Mode; icon: LucideIcon }[] = [
+  { mode: 'select', icon: MousePointer2 }, { mode: 'text', icon: Type }, { mode: 'rect', icon: Square },
+  { mode: 'ellipse', icon: Circle }, { mode: 'line', icon: Minus }, { mode: 'highlight', icon: Highlighter }, { mode: 'whiteout', icon: Eraser },
+]
+
+let measurer: CanvasRenderingContext2D | null = null
+/** Box size of a text item, measured with the same font the PDF gets. */
+function textBox(text: string, size: number, bold?: boolean) {
+  measurer ??= document.createElement('canvas').getContext('2d')
+  const ctx = measurer!
+  ctx.font = `${bold ? 700 : 400} ${size}px ${FONT}`
+  const lines = text.split('\n')
+  return { w: Math.max(size, ...lines.map((l) => ctx.measureText(l).width)) + 2, h: lines.length * size * LINE_HEIGHT }
+}
+
+function create(kind: Mode, r: VisualRect, page: number): Item | null {
+  const id = newId()
+  switch (kind) {
+    case 'text': return { id, page, kind, text: 'Mətn', size: 14, color: '#111111', x: r.x, y: r.y, ...textBox('Mətn', 14) }
+    case 'rect': case 'ellipse': return { id, page, kind, stroke: '#e11d48', width: 2, ...r }
+    case 'line': return { id, page, kind, color: '#e11d48', width: 2, dir: r.h < 12 ? 'h' : r.w < 12 ? 'v' : 'down', ...r }
+    case 'highlight': return { id, page, kind, color: '#facc15', ...r }
+    case 'whiteout': return { id, page, kind, ...r }
+    default: return null
+  }
+}
+
+function Preview({ item, scale }: { item: Item; scale: number }) {
+  switch (item.kind) {
+    case 'text':
+      return <div style={{ fontFamily: FONT, fontSize: item.size * scale, color: item.color, fontWeight: item.bold ? 700 : 400, lineHeight: LINE_HEIGHT, whiteSpace: 'pre' }}>{item.text}</div>
+    case 'image': return <img src={item.url} alt="" className="h-full w-full" draggable={false} />
+    case 'rect': case 'ellipse':
+      return <div className={cn('h-full w-full', item.kind === 'ellipse' && 'rounded-[50%]')} style={{ border: `${Math.max(1, item.width * scale)}px solid ${item.stroke}`, background: item.fill }} />
+    case 'highlight': return <div className="h-full w-full mix-blend-multiply" style={{ background: item.color, opacity: 0.4 }} />
+    case 'whiteout': return <div className="h-full w-full bg-white outline outline-1 outline-dashed outline-slate-300" />
+    case 'line': {
+      const e = { h: [0, 50, 100, 50], v: [50, 0, 50, 100], down: [0, 0, 100, 100], up: [0, 100, 100, 0] }[item.dir]
+      return (
+        <svg className="h-full w-full overflow-visible" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <line x1={e[0]} y1={e[1]} x2={e[2]} y2={e[3]} stroke={item.color} strokeWidth={Math.max(1, item.width * scale)} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+        </svg>
+      )
+    }
+  }
+}
+
+export default function EditTool() {
+  const { t } = useTranslation()
+  const files = useToolFiles({ multiple: false })
+  const job = useJob()
+  const pdf = files.files[0]
+  const [items, setItems] = useState<Item[]>([])
+  const [mode, setMode] = useState<Mode>('select')
+  const [pageIndex, setPageIndex] = useState(0)
+  const [selected, setSelected] = useState<string | null>(null)
+  const [trueDelete, setTrueDelete] = useState(false)
+
+  const [forId, setForId] = useState<string | undefined>()
+  if (pdf?.id !== forId) { setForId(pdf?.id); setItems([]); setPageIndex(0); setSelected(null) }
+
+  // Re-measure text boxes once the real font has loaded (measuring falls back until then).
+  useEffect(() => {
+    void Promise.all([document.fonts.load(`400 14px ${FONT}`), document.fonts.load(`700 14px ${FONT}`)]).then(() =>
+      setItems((s) => s.map((i) => (i.kind === 'text' ? { ...i, ...textBox(i.text, i.size, i.bold) } : i))))
+  }, [])
+
+  const sel = items.find((i) => i.id === selected)
+  const update = (id: string, patch: Partial<Item>) => setItems((s) => s.map((i) => {
+    if (i.id !== id) return i
+    const next = { ...i, ...patch } as Item
+    if (next.kind === 'text') Object.assign(next, textBox(next.text, next.size, next.bold))
+    return next
+  }))
+  const remove = (id: string) => { setItems((s) => s.filter((i) => i.id !== id)); setSelected(null) }
+
+  const addImage = async (file?: File) => {
+    if (!file) return
+    let bytes = new Uint8Array(await file.arrayBuffer())
+    let kind: 'png' | 'jpg' = file.type === 'image/jpeg' ? 'jpg' : 'png'
+    const bmp = await createImageBitmap(file)
+    if (file.type !== 'image/jpeg' && file.type !== 'image/png') {
+      // pdf-lib embeds only PNG/JPEG: convert anything else to PNG.
+      const c = document.createElement('canvas')
+      c.width = bmp.width; c.height = bmp.height
+      c.getContext('2d')!.drawImage(bmp, 0, 0)
+      bytes = new Uint8Array(await (await new Promise<Blob>((r) => c.toBlob((b) => r(b!), 'image/png'))).arrayBuffer())
+      kind = 'png'
+    }
+    const size = await pageSize(pdf.id, pdf.bytes, pageIndex)
+    const w = Math.min(200, size.width * 0.5, bmp.width), h = (w * bmp.height) / bmp.width
+    bmp.close()
+    const id = newId()
+    setItems((s) => [...s, { id, page: pageIndex, kind: 'image', image: { kind, bytes }, url: URL.createObjectURL(file), x: (size.width - w) / 2, y: (size.height - h) / 2, w, h }])
+    setSelected(id)
+    setMode('select')
+  }
+
+  const save = () =>
+    job.run(outputName(pdf.file.name, 'edited'), async (signal, progress) => {
+      let bytes = pdf.bytes
+      let edits: EditItem[] = items.map(({ id: _id, url: _url, ...rest }) => rest as EditItem)
+      const wipes = items.filter((i) => i.kind === 'whiteout')
+      if (trueDelete && wipes.length) {
+        const pages = [...new Set(wipes.map((w) => w.page))]
+        const flats: FlatPage[] = []
+        for (const p of pages) {
+          throwIfAborted(signal)
+          flats.push(await flattenPage(pdf, p, wipes.filter((w) => w.page === p), '#fff'))
+          await yieldToUI()
+        }
+        bytes = await runInWorker((api) => api.applyRedactions(bytes, flats, { clean: false }), signal)
+        edits = edits.filter((e) => e.kind !== 'whiteout')
+        progress(0.5)
+      }
+      const fonts = edits.some((e) => e.kind === 'text') ? { regular: await loadFont('regular'), bold: await loadFont('bold') } : undefined
+      const out = await runInWorker((api) => api.applyEdits(bytes, edits, fonts), signal)
+      return [{ name: outputName(pdf.file.name, 'edited'), data: out }]
+    })
+
+  const hasWipes = items.some((i) => i.kind === 'whiteout')
+  return (
+    <ToolShell
+      toolId="edit"
+      multiple={false}
+      files={files}
+      job={job}
+      workspace={pdf && (
+        <div className="space-y-2 overflow-x-auto">
+          <div role="toolbar" aria-label={t('edit.tools')} className="flex flex-wrap gap-1 rounded-lg border bg-card p-1">
+            {MODES.map(({ mode: m, icon: Icon }) => (
+              <Button key={m} variant={mode === m ? 'default' : 'ghost'} size="sm" aria-pressed={mode === m} onClick={() => setMode(m)} title={t(`edit.mode.${m}`)}>
+                <Icon /> <span className="hidden sm:inline">{t(`edit.mode.${m}`)}</span>
+              </Button>
+            ))}
+            <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-md px-3 text-sm font-medium hover:bg-accent has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring">
+              <ImagePlus className="size-4" /> <span className="hidden sm:inline">{t('edit.mode.image')}</span>
+              <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" aria-label={t('edit.mode.image')}
+                onChange={(e) => { void addImage(e.target.files?.[0]); e.target.value = '' }} />
+            </label>
+          </div>
+          <p className="text-xs text-muted-foreground">{mode === 'select' ? t('edit.selectHint') : t('edit.drawHint')}</p>
+          <PagePreview
+            pdf={pdf}
+            width={620}
+            page={pageIndex}
+            onPage={(i) => { setPageIndex(i); setSelected(null) }}
+            overlay={(size) => (
+              <BoxLayer
+                items={items.filter((i) => i.page === pageIndex)}
+                scale={size.scale}
+                page={size}
+                selected={selected}
+                onSelect={setSelected}
+                onChange={(id, r) => {
+                  const it = items.find((i) => i.id === id)
+                  // Text boxes are sized by their content: only move them.
+                  update(id, it?.kind === 'text' ? { x: r.x, y: r.y } : r)
+                }}
+                onCreate={mode === 'select' ? undefined : (r) => {
+                  const it = create(mode, r, pageIndex)
+                  if (!it) return
+                  setItems((s) => [...s, it])
+                  setSelected(it.id)
+                  if (mode === 'text') setMode('select')
+                }}
+                onDelete={remove}
+                keepAspect={(i) => i.kind === 'image'}
+                label={(i) => `${t(`edit.mode.${i.kind}`)}, ${t('common.page', { n: i.page + 1 })}`}
+                render={(i) => <Preview item={i} scale={size.scale} />}
+              />
+            )}
+          />
+        </div>
+      )}
+      options={
+        <>
+          {sel ? (
+            <div className="space-y-3">
+              <p className="text-sm font-medium">{t(`edit.mode.${sel.kind}`)}</p>
+              {sel.kind === 'text' && (
+                <>
+                  <textarea aria-label={t('edit.text')} value={sel.text} autoFocus rows={3}
+                    onChange={(e) => update(sel.id, { text: e.target.value })}
+                    className="w-full rounded-md border bg-background p-2 text-sm" style={{ fontFamily: FONT }} />
+                  <div className="flex items-center gap-2">
+                    <Label htmlFor="size" className="shrink-0">{t('edit.size')}</Label>
+                    <Input id="size" type="number" min={4} max={200} value={sel.size} onChange={(e) => update(sel.id, { size: Math.max(4, Math.min(200, Number(e.target.value) || 12)) })} />
+                    <Button variant={sel.bold ? 'default' : 'outline'} size="sm" aria-pressed={!!sel.bold} onClick={() => update(sel.id, { bold: !sel.bold })}><b>B</b></Button>
+                  </div>
+                </>
+              )}
+              {(sel.kind === 'text' || sel.kind === 'line' || sel.kind === 'highlight') && (
+                <ColorField label={t('common.color')} value={sel.color} onChange={(color) => update(sel.id, { color })} />
+              )}
+              {(sel.kind === 'rect' || sel.kind === 'ellipse') && (
+                <>
+                  <ColorField label={t('edit.stroke')} value={sel.stroke} onChange={(stroke) => update(sel.id, { stroke })} />
+                  <div className="flex items-center justify-between gap-3">
+                    <Label htmlFor="fill">{t('edit.fill')}</Label>
+                    <div className="flex items-center gap-2">
+                      {sel.fill && <input type="color" aria-label={t('edit.fill')} value={sel.fill} onChange={(e) => update(sel.id, { fill: e.target.value })} className="h-8 w-10 cursor-pointer rounded border" />}
+                      <Switch id="fill" checked={!!sel.fill} onCheckedChange={(on) => update(sel.id, { fill: on ? '#fde68a' : undefined })} />
+                    </div>
+                  </div>
+                </>
+              )}
+              {(sel.kind === 'rect' || sel.kind === 'ellipse' || sel.kind === 'line') && (
+                <div className="flex items-center gap-2">
+                  <Label htmlFor="lw" className="shrink-0">{t('edit.width')}</Label>
+                  <Input id="lw" type="number" min={0.5} max={20} step={0.5} value={sel.width} onChange={(e) => update(sel.id, { width: Math.max(0.5, Math.min(20, Number(e.target.value) || 1)) })} />
+                </div>
+              )}
+              {sel.kind === 'line' && (
+                <Segmented label={t('edit.direction')} value={sel.dir} onChange={(dir) => update(sel.id, { dir })}
+                  options={[{ value: 'h', label: '—' }, { value: 'v', label: '|' }, { value: 'down', label: '╲' }, { value: 'up', label: '╱' }]} />
+              )}
+              <Button variant="outline" size="sm" onClick={() => remove(sel.id)}><Trash2 /> {t('common.remove')}</Button>
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">{items.length ? t('edit.count', { count: items.length }) : t('edit.empty')}</p>
+          )}
+          {hasWipes && (
+            <div className="space-y-2 rounded-lg border p-3">
+              <p className="text-xs text-muted-foreground">{t('edit.whiteoutWarn')}</p>
+              <div className="flex items-center justify-between gap-3">
+                <Label htmlFor="true-delete">{t('edit.trueDelete')}</Label>
+                <Switch id="true-delete" checked={trueDelete} onCheckedChange={setTrueDelete} />
+              </div>
+              {trueDelete && <Alert kind="warning">{t('redact.rasterNote')}</Alert>}
+            </div>
+          )}
+          <Button size="lg" className="w-full" disabled={!items.length} onClick={() => void save()}><PenLine /> {t('edit.action')}</Button>
+        </>
+      }
+    />
+  )
+}
+
+function ColorField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <Label>{label}</Label>
+      <input type="color" aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className="h-8 w-10 cursor-pointer rounded border" />
+    </div>
+  )
+}

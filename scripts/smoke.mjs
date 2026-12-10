@@ -333,6 +333,31 @@ try {
   const xobjs = (i) => signedDoc.getPage(i).node.Resources()?.lookup(PDFName.of('XObject'))?.keys().length ?? 0
   check(r.name === 'b-signed.pdf' && xobjs(0) === 1 && xobjs(1) === 1 && xobjs(2) === 0, 'sign: images on pages 1 and 2')
 
+  // ---- Phase 6: edit ----
+  await page.setViewportSize({ width: 1280, height: 1100 })
+  await page.goto(`${BASE}/edit`)
+  await page.locator('input[type=file]').setInputFiles([c])
+  const ei = page.locator('img[draggable=false]').first()
+  await ei.waitFor()
+  const eb = await ei.boundingBox()
+  const dragOn = async (x1, y1, x2, y2) => { await page.mouse.move(eb.x + x1, eb.y + y1); await page.mouse.down(); await page.mouse.move(eb.x + x2, eb.y + y2, { steps: 4 }); await page.mouse.up() }
+  await page.getByRole('button', { name: 'Mətn' }).click()
+  await dragOn(100, 100, 250, 140)
+  await page.getByLabel('Mətn', { exact: true }).fill('Salam, Şəki!')
+  await page.getByRole('button', { name: 'Düzbucaqlı' }).click()
+  await dragOn(100, 200, 300, 300)
+  await page.getByRole('button', { name: 'Ağ örtük' }).click()
+  await dragOn(40, eb.height - 75, 150, eb.height - 35)
+  await page.screenshot({ path: join(dir, 'edit.png') })
+  await page.getByLabel('Altdakı mətni həqiqətən sil').click()
+  await page.getByRole('button', { name: 'Yadda saxla və yüklə' }).click()
+  r = await finish()
+  saveTo('edited.pdf', r.bytes)
+  const et = await pdfText(r.bytes)
+  check(et[0].includes('Salam, Şəki!') && !et[0].includes('page 1') && et[1].includes('page 2'), `edit: text added, whited-out text truly gone (${JSON.stringify(et.slice(0, 2))})`)
+
+  await page.setViewportSize({ width: 1280, height: 720 })
+
   // Compare
   await page.goto(`${BASE}/compare`)
   await page.locator('input[type=file]').setInputFiles([b, c])

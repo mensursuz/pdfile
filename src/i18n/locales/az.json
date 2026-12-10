@@ -415,5 +415,31 @@
     "textDiff": "Mətn fərqi",
     "words": "+{{added}} söz əlavə olunub, −{{removed}} söz silinib",
     "noText": "Sənədlərdə mətn qatı yoxdur — yalnız vizual müqayisə edildi."
+  },
+  "edit": {
+    "tools": "Alətlər",
+    "mode": {
+      "select": "Seç",
+      "text": "Mətn",
+      "image": "Şəkil",
+      "rect": "Düzbucaqlı",
+      "ellipse": "Ellips",
+      "line": "Xətt",
+      "highlight": "Vurğula",
+      "whiteout": "Ağ örtük"
+    },
+    "selectHint": "Elementi seçib sürüşdürün, küncündən böyüdün. Delete — silmək.",
+    "drawHint": "Səhifədə sürüşdürərək sahə çəkin.",
+    "text": "Mətn",
+    "size": "Ölçü",
+    "stroke": "Xətt rəngi",
+    "fill": "Doldur",
+    "width": "Qalınlıq",
+    "direction": "İstiqamət",
+    "count": "Əlavə edilib: {{count}}. Dəyişmək üçün elementi seçin.",
+    "empty": "Yuxarıdakı alətlərdən birini seçin və səhifədə çəkin.",
+    "whiteoutWarn": "Ağ örtük mətni yalnız gizlədir — altındakı mətn faylda qalır və kopyalana bilər.",
+    "trueDelete": "Altdakı mətni həqiqətən sil",
+    "action": "Yadda saxla və yüklə"
   }
 }

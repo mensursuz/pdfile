@@ -415,5 +415,31 @@
     "textDiff": "Text differences",
     "words": "+{{added}} words added, −{{removed}} removed",
     "noText": "The documents have no text layer — compared visually only."
+  },
+  "edit": {
+    "tools": "Tools",
+    "mode": {
+      "select": "Select",
+      "text": "Text",
+      "image": "Image",
+      "rect": "Rectangle",
+      "ellipse": "Ellipse",
+      "line": "Line",
+      "highlight": "Highlight",
+      "whiteout": "White-out"
+    },
+    "selectHint": "Select an element to drag it; resize from its corner. Delete removes it.",
+    "drawHint": "Drag on the page to draw.",
+    "text": "Text",
+    "size": "Size",
+    "stroke": "Stroke colour",
+    "fill": "Fill",
+    "width": "Thickness",
+    "direction": "Direction",
+    "count": "Added: {{count}}. Select an element to change it.",
+    "empty": "Pick a tool above and draw on the page.",
+    "whiteoutWarn": "White-out only covers text — the text underneath stays in the file and can be copied.",
+    "trueDelete": "Truly delete the text underneath",
+    "action": "Save and download"
   }
 }
