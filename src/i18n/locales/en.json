@@ -441,5 +441,15 @@
     "whiteoutWarn": "White-out only covers text — the text underneath stays in the file and can be copied.",
     "trueDelete": "Truly delete the text underneath",
     "action": "Save and download"
+  },
+  "forms": {
+    "none": "This PDF has no fillable fields. Use “Edit PDF” to type text onto it.",
+    "useEdit": "Edit PDF",
+    "other": "Other fields",
+    "readOnly": "read-only",
+    "count": "Fields: {{count}}",
+    "flatten": "Flatten (make uneditable)",
+    "flattenHint": "After flattening the values become part of the page and the fields are removed.",
+    "action": "Fill and download"
   }
 }

@@ -36,7 +36,7 @@ export const tools: ToolDef[] = [
   { id: 'watermark', path: 'watermark', group: 'edit', icon: Stamp, component: lazy(() => import('./watermark/WatermarkTool')) },
   { id: 'crop', path: 'crop', group: 'edit', icon: Crop, component: lazy(() => import('./crop/CropTool')) },
   { id: 'edit', path: 'edit', group: 'edit', icon: PenLine, component: lazy(() => import('./edit/EditTool')) },
-  { id: 'forms', path: 'forms', group: 'edit', icon: FormInput },
+  { id: 'forms', path: 'forms', group: 'edit', icon: FormInput, component: lazy(() => import('./forms/FormsTool')) },
   { id: 'unlock', path: 'unlock', group: 'security', icon: Unlock, component: lazy(() => import('./unlock/UnlockTool')) },
   { id: 'protect', path: 'protect', group: 'security', icon: Lock, component: lazy(() => import('./protect/ProtectTool')) },
   { id: 'sign', path: 'sign', group: 'security', icon: Signature, component: lazy(() => import('./sign/SignTool')) },

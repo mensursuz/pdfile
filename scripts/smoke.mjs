@@ -358,6 +358,27 @@ try {
 
   await page.setViewportSize({ width: 1280, height: 720 })
 
+  // Forms
+  const fdoc = await PDFDocument.create()
+  const fp = fdoc.addPage([600, 800])
+  const form = fdoc.getForm()
+  form.createTextField('ad').addToPage(fp, { x: 50, y: 700, width: 300, height: 30 })
+  form.createCheckBox('razi').addToPage(fp, { x: 50, y: 650, width: 20, height: 20 })
+  const dd = form.createDropdown('seher'); dd.addOptions(['Baki', 'Gence']); dd.addToPage(fp, { x: 50, y: 600, width: 200, height: 30 })
+  await page.goto(`${BASE}/forms`)
+  await page.locator('input[type=file]').setInputFiles([{ name: 'anket.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await fdoc.save()) }])
+  await page.getByLabel('ad', { exact: true }).fill('Əli Həsənov')
+  await page.getByLabel('razi', { exact: true }).click()
+  await page.getByLabel('seher', { exact: true }).selectOption('Gence')
+  await page.getByLabel('Düzləşdir (dəyişdirilə bilməsin)').click()
+  await page.getByRole('button', { name: 'Doldur və yüklə' }).click()
+  r = await finish()
+  const ft = (await pdfText(r.bytes))[0]
+  check(r.name === 'anket-flattened.pdf' && ft.includes('Əli Həsənov') && ft.includes('Gence') && (await PDFDocument.load(r.bytes)).getForm().getFields().length === 0, `forms: filled and flattened (${ft})`)
+  await page.goto(`${BASE}/forms`)
+  await page.locator('input[type=file]').setInputFiles([c])
+  check(await page.getByText(/doldurula bilən sahə yoxdur/).waitFor({ timeout: 5000 }).then(() => true, () => false), 'forms: PDF without fields explained')
+
   // Compare
   await page.goto(`${BASE}/compare`)
   await page.locator('input[type=file]').setInputFiles([b, c])
