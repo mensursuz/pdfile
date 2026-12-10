@@ -57,7 +57,7 @@ Hər mərhələ ayrıca plan alır (`docs/superpowers/plans/`), əvvəlki bitdik
 - Produces:
   - `type ToolGroup = 'organize' | 'optimize' | 'toPdf' | 'fromPdf' | 'edit' | 'security'`
   - `interface ToolDef { id: string; path: string; group: ToolGroup; icon: LucideIcon; component?: React.LazyExoticComponent<React.ComponentType> }` — `component` yoxdursa kart "Tezliklə" kimi göstərilir. Başlıq/təsvir: `t(\`tools.${id}.title\`)`, `t(\`tools.${id}.desc\`)`.
-  - `export const tools: ToolDef[]` — spec §5-dəki 25 alətin hamısı (indi 5-i `component` ilə).
+  - `export const tools: ToolDef[]` — spec §5-dəki 23 alətin hamısı (indi 5-i `component` ilə).
   - `cn(...classes)` — `clsx` + `tailwind-merge`.
 
 - [ ] **Step 1:** Testlər: (a) `az`, `en`, `ru` JSON-larının açar dəstləri eynidir (rekursiv düzləşdirilmiş açarlar); (b) registry-də hər `id` və `path` unikaldır, hər alətin `tools.<id>.title` və `.desc` açarı 3 dildə mövcuddur.

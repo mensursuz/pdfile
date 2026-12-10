@@ -1,0 +1,191 @@
+{
+  "app": {
+    "tagline": "Bütün PDF alətləri bir yerdə — pulsuz və tam məxfi",
+    "privacy": "Fayllarınız kompüterinizdən çıxmır. Bütün emal brauzerinizdə gedir.",
+    "footer": "pdfile — açıq mənbəli, MIT lisenziyası. Server yoxdur, qeydiyyat yoxdur.",
+    "language": "Dil",
+    "toggleTheme": "Temanı dəyiş",
+    "home": "Ana səhifə",
+    "notFound": "Səhifə tapılmadı"
+  },
+  "groups": {
+    "organize": "PDF-i təşkil et",
+    "optimize": "Optimallaşdır",
+    "toPdf": "PDF-ə çevir",
+    "fromPdf": "PDF-dən çevir",
+    "edit": "Redaktə et",
+    "security": "Təhlükəsizlik"
+  },
+  "tools": {
+    "merge": {
+      "title": "Birləşdir",
+      "desc": "Bir neçə PDF-i istədiyiniz sırada bir fayla birləşdirin."
+    },
+    "split": {
+      "title": "Böl",
+      "desc": "PDF-i aralıqlara, hər N səhifəyə və ya ayrı səhifələrə bölün."
+    },
+    "removePages": {
+      "title": "Səhifələri sil",
+      "desc": "Lazımsız səhifələri seçib silin."
+    },
+    "extractPages": {
+      "title": "Səhifələri çıxar",
+      "desc": "Seçdiyiniz səhifələrdən yeni PDF yaradın."
+    },
+    "organize": {
+      "title": "Təşkil et",
+      "desc": "Səhifələri sürüşdürüb sıralayın, fırladın, silin, boş səhifə əlavə edin."
+    },
+    "scan": {
+      "title": "Skan → PDF",
+      "desc": "Telefon kamerası ilə sənədləri çəkib PDF düzəldin."
+    },
+    "compress": {
+      "title": "Sıx",
+      "desc": "Keyfiyyəti qoruyaraq PDF-in ölçüsünü kiçildin."
+    },
+    "ocr": {
+      "title": "OCR",
+      "desc": "Skan edilmiş PDF-i axtarıla bilən edin (az, en, ru)."
+    },
+    "imageToPdf": {
+      "title": "Şəkil → PDF",
+      "desc": "JPG, PNG və WebP şəkillərini PDF-ə çevirin."
+    },
+    "pdfToImage": {
+      "title": "PDF → JPG/PNG",
+      "desc": "Hər səhifəni yüksək keyfiyyətli şəkilə çevirin."
+    },
+    "extractImages": {
+      "title": "Şəkilləri çıxar",
+      "desc": "PDF-in içindəki orijinal şəkilləri yükləyin."
+    },
+    "pdfToText": {
+      "title": "PDF → Mətn",
+      "desc": "Mətni TXT və ya Markdown kimi çıxarın."
+    },
+    "rotate": {
+      "title": "Fırlat",
+      "desc": "Bütün və ya seçilmiş səhifələri fırladın."
+    },
+    "pageNumbers": {
+      "title": "Səhifə nömrəsi",
+      "desc": "Səhifələrə istədiyiniz yerdə nömrə əlavə edin."
+    },
+    "watermark": {
+      "title": "Su nişanı",
+      "desc": "Mətn və ya şəkil su nişanı əlavə edin."
+    },
+    "crop": {
+      "title": "Kəs",
+      "desc": "Səhifələrin kənarlarını kəsin."
+    },
+    "edit": {
+      "title": "PDF-i redaktə et",
+      "desc": "Mətn, şəkil, fiqur və vurğulama əlavə edin."
+    },
+    "forms": {
+      "title": "PDF formları",
+      "desc": "Form sahələrini doldurun və istəsəniz düzləşdirin."
+    },
+    "unlock": {
+      "title": "Şifrəni aç",
+      "desc": "Şifrəsini bildiyiniz PDF-dən şifrəni götürün."
+    },
+    "protect": {
+      "title": "Şifrə qoy",
+      "desc": "PDF-i AES-256 şifrəsi ilə qoruyun."
+    },
+    "sign": {
+      "title": "İmzala",
+      "desc": "İmzanızı çəkin, yazın və ya şəkil kimi əlavə edin."
+    },
+    "redact": {
+      "title": "Gizlət",
+      "desc": "Həssas məlumatı birdəfəlik silin."
+    },
+    "compare": {
+      "title": "Müqayisə et",
+      "desc": "İki PDF arasındakı mətn və vizual fərqləri görün."
+    }
+  },
+  "common": {
+    "comingSoon": "Tezliklə",
+    "selectPdf": "PDF faylı seçin",
+    "selectPdfs": "PDF fayllarını seçin",
+    "orDrop": "və ya faylları bura atın",
+    "dropNow": "Faylları buraxın",
+    "addFiles": "Fayl əlavə et",
+    "changeFile": "Başqa fayl",
+    "cancel": "Ləğv et",
+    "processing": "Emal olunur…",
+    "loading": "Yüklənir…",
+    "done": "Hazırdır!",
+    "download": "Yüklə",
+    "downloadZip": "Hamısını ZIP kimi yüklə",
+    "startOver": "Yenidən başla",
+    "remove": "Sil",
+    "pages": "Səhifə: {{count}}",
+    "page": "Səhifə {{n}}",
+    "selected": "Seçilib: {{count}}",
+    "selectAll": "Hamısını seç",
+    "clearSelection": "Seçimi təmizlə",
+    "dragHint": "Sıranı dəyişmək üçün sürüşdürün",
+    "rangePlaceholder": "məs. 1-3, 5, 8-10",
+    "resultFiles": "Nəticə: {{count}} fayl"
+  },
+  "errors": {
+    "encrypted": "«{{name}}» şifrəlidir. Əvvəlcə «Şifrəni aç» alətindən istifadə edin.",
+    "invalid": "«{{name}}» düzgün PDF deyil və ya zədələnib.",
+    "empty": "«{{name}}» boşdur.",
+    "generic": "Xəta baş verdi: {{message}}",
+    "notPdf": "«{{name}}» PDF faylı deyil."
+  },
+  "warnings": {
+    "large": "Fayl çox böyükdür ({{size}}, {{pages}} səhifə). Emal yavaş ola bilər və cihazın yaddaşı çatmaya bilər."
+  },
+  "merge": {
+    "action": "PDF-ləri birləşdir",
+    "minFiles": "Birləşdirmək üçün ən azı 2 fayl seçin."
+  },
+  "split": {
+    "action": "PDF-i böl",
+    "mode": "Bölmə üsulu",
+    "modeRanges": "Aralıqlar",
+    "modeEvery": "Hər N səhifə",
+    "modeSingle": "Hər səhifə ayrıca",
+    "rangesLabel": "Aralıqlar (hər biri ayrı fayl olacaq)",
+    "everyLabel": "Neçə səhifədən bir",
+    "preview": "{{count}} fayl yaranacaq",
+    "errors": {
+      "syntax": "Format səhvdir. Nümunə: 1-3, 5, 8-10",
+      "outOfBounds": "Səhifə nömrəsi 1 ilə {{max}} arasında olmalıdır.",
+      "reversed": "Aralığın əvvəli sonundan böyük ola bilməz (məs. 5-3).",
+      "empty": "Ən azı bir aralıq yazın."
+    }
+  },
+  "removePages": {
+    "action": "Seçilmiş səhifələri sil",
+    "hint": "Silmək istədiyiniz səhifələri seçin.",
+    "allSelected": "Bütün səhifələri silmək olmaz — ən azı bir səhifə qalmalıdır."
+  },
+  "extractPages": {
+    "action": "Seçilmiş səhifələri çıxar",
+    "hint": "Yeni PDF-ə daxil ediləcək səhifələri seçin.",
+    "separate": "Hər səhifəni ayrı fayl kimi saxla"
+  },
+  "pageSelect": {
+    "typeRanges": "Və ya aralıq yazın",
+    "noneSelected": "Heç bir səhifə seçilməyib."
+  },
+  "organize": {
+    "action": "Dəyişiklikləri tətbiq et",
+    "rotate": "Fırlat",
+    "delete": "Sil",
+    "insertBlank": "Boş səhifə əlavə et",
+    "blank": "Boş səhifə",
+    "lastPage": "Ən azı bir səhifə qalmalıdır.",
+    "reset": "Sıfırla"
+  }
+}
