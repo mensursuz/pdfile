@@ -139,7 +139,8 @@
     "copied": "Copied",
     "allPages": "All pages",
     "somePages": "Selected pages",
-    "pagesToProcess": "Pages"
+    "pagesToProcess": "Pages",
+    "color": "Colour"
   },
   "errors": {
     "encrypted": "“{{name}}” is password-protected. Use the Unlock tool first.",
@@ -248,5 +249,54 @@
     "noText": "This PDF has no text layer (it is a scan). Use the OCR tool to get its text.",
     "useOcr": "Go to OCR",
     "preview": "Preview"
+  },
+  "positions": {
+    "top-left": "Top left",
+    "top-center": "Top centre",
+    "top-right": "Top right",
+    "bottom-left": "Bottom left",
+    "bottom-center": "Bottom centre",
+    "bottom-right": "Bottom right"
+  },
+  "rotate": {
+    "hint": "Hover a page to rotate it, or rotate all at once.",
+    "left": "Rotate left",
+    "right": "Rotate right",
+    "allLeft": "All left",
+    "allRight": "All right",
+    "action": "Rotate PDF"
+  },
+  "pageNumbers": {
+    "position": "Position",
+    "start": "First number",
+    "fontSize": "Font size",
+    "format": "Format",
+    "custom": "Custom",
+    "word": "Page",
+    "templateHint": "{n} — page number, {total} — total",
+    "margin": "Distance from edge (pt)",
+    "action": "Add page numbers"
+  },
+  "watermark": {
+    "type": "Watermark type",
+    "text": "Text",
+    "image": "Image",
+    "default": "CONFIDENTIAL",
+    "pickImage": "Choose image",
+    "imageSize": "Image width: {{pct}}% of page",
+    "opacity": "Opacity: {{pct}}%",
+    "angle": "Angle: {{deg}}°",
+    "layout": "Layout",
+    "center": "Centre",
+    "tile": "Tiled",
+    "action": "Add watermark"
+  },
+  "crop": {
+    "hint": "Enter how much to trim from each side. The preview shows what remains.",
+    "top": "Top",
+    "right": "Right",
+    "bottom": "Bottom",
+    "left": "Left",
+    "action": "Crop PDF"
   }
 }

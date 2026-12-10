@@ -188,6 +188,43 @@ try {
   await page.getByRole('button', { name: 'Mətni çıxar' }).click()
   check(await page.getByText(/mətn qatı yoxdur/).waitFor({ timeout: 10000 }).then(() => true, () => false), 'image-only PDF explains there is no text layer')
 
+  // ---- Phase 3: edit tools ----
+  const saveTo = (name, bytes) => { const p = join(dir, name); writeFileSync(p, bytes); return p }
+
+  await page.goto(`${BASE}/rotate`)
+  await page.locator('input[type=file]').setInputFiles([b])
+  await page.getByRole('button', { name: 'Hamısı sağa' }).click()
+  await page.getByRole('button', { name: 'Sola fırlat — Səhifə 2' }).click({ force: true })
+  await page.getByRole('button', { name: 'Fırlat və yüklə' }).click()
+  r = await finish()
+  const rot = await PDFDocument.load(r.bytes)
+  check(rot.getPages().map((p) => p.getRotation().angle).join() === '90,0,90', 'rotate: all right, page 2 back')
+
+  await page.goto(`${BASE}/page-numbers`)
+  await page.locator('input[type=file]').setInputFiles([c])
+  await page.getByLabel('Format', { exact: true }).selectOption({ index: 3 })
+  await page.getByRole('button', { name: 'Nömrələri əlavə et' }).click()
+  r = await finish()
+  saveTo('numbered.pdf', r.bytes)
+  check((await pageCount(r.bytes)) === 5 && r.name === 'c-numbered.pdf', 'page numbers: file produced')
+
+  await page.goto(`${BASE}/watermark`)
+  await page.locator('input[type=file]').setInputFiles([c])
+  await page.getByRole('textbox', { name: 'Mətn' }).fill('MƏXFİ — Секретно')
+  await page.getByRole('radio', { name: 'Bütün səhifədə' }).check({ force: true })
+  await page.getByRole('button', { name: 'Su nişanı əlavə et' }).click()
+  r = await finish()
+  saveTo('watermarked.pdf', r.bytes)
+  check((await pageCount(r.bytes)) === 5, 'watermark: file produced')
+
+  await page.goto(`${BASE}/crop`)
+  await page.locator('input[type=file]').setInputFiles([c])
+  await page.getByLabel('Sol (mm)').fill('20')
+  await page.getByRole('button', { name: 'Kəs', exact: true }).click()
+  r = await finish()
+  const cb = (await PDFDocument.load(r.bytes)).getPage(0).getCropBox()
+  check(Math.round(cb.x) === Math.round(20 * 72 / 25.4) && Math.round(cb.y) === Math.round(10 * 72 / 25.4), `crop: crop box set (${JSON.stringify(cb)})`)
+
   // Language switch
   await page.goto(`${BASE}/`)
   await page.getByLabel('Dil').selectOption('en')

@@ -139,7 +139,8 @@
     "copied": "Kopyalandı",
     "allPages": "Bütün səhifələr",
     "somePages": "Seçilmiş səhifələr",
-    "pagesToProcess": "Səhifələr"
+    "pagesToProcess": "Səhifələr",
+    "color": "Rəng"
   },
   "errors": {
     "encrypted": "«{{name}}» şifrəlidir. Əvvəlcə «Şifrəni aç» alətindən istifadə edin.",
@@ -248,5 +249,54 @@
     "noText": "Bu PDF-də mətn qatı yoxdur (skan edilmiş sənəddir). Mətni almaq üçün OCR alətindən istifadə edin.",
     "useOcr": "OCR alətinə keç",
     "preview": "Önizləmə"
+  },
+  "positions": {
+    "top-left": "Yuxarı sol",
+    "top-center": "Yuxarı orta",
+    "top-right": "Yuxarı sağ",
+    "bottom-left": "Aşağı sol",
+    "bottom-center": "Aşağı orta",
+    "bottom-right": "Aşağı sağ"
+  },
+  "rotate": {
+    "hint": "Səhifənin üzərinə gəlib fırladın və ya hamısını birdən fırladın.",
+    "left": "Sola fırlat",
+    "right": "Sağa fırlat",
+    "allLeft": "Hamısı sola",
+    "allRight": "Hamısı sağa",
+    "action": "Fırlat və yüklə"
+  },
+  "pageNumbers": {
+    "position": "Mövqe",
+    "start": "Başlanğıc nömrə",
+    "fontSize": "Şrift ölçüsü",
+    "format": "Format",
+    "custom": "Öz formatım",
+    "word": "Səhifə",
+    "templateHint": "{n} — səhifə nömrəsi, {total} — ümumi say",
+    "margin": "Kənardan məsafə (pt)",
+    "action": "Nömrələri əlavə et"
+  },
+  "watermark": {
+    "type": "Su nişanı növü",
+    "text": "Mətn",
+    "image": "Şəkil",
+    "default": "MƏXFİ",
+    "pickImage": "Şəkil seç",
+    "imageSize": "Şəkil eni: səhifənin {{pct}}%-i",
+    "opacity": "Şəffaflıq: {{pct}}%",
+    "angle": "Bucaq: {{deg}}°",
+    "layout": "Yerləşmə",
+    "center": "Mərkəzdə",
+    "tile": "Bütün səhifədə",
+    "action": "Su nişanı əlavə et"
+  },
+  "crop": {
+    "hint": "Hər tərəfdən nə qədər kəsiləcəyini yazın. Önizləmədə qalan hissə görünür.",
+    "top": "Yuxarı",
+    "right": "Sağ",
+    "bottom": "Aşağı",
+    "left": "Sol",
+    "action": "Kəs"
   }
 }

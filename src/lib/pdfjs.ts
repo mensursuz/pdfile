@@ -5,13 +5,22 @@ import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl
 
+const VENDOR = `${import.meta.env.BASE_URL}vendor/pdfjs/`
+/** Options so pdf.js loads fonts, CMaps and decoders from our own origin. */
+export const pdfjsAssets = {
+  standardFontDataUrl: `${VENDOR}standard_fonts/`,
+  cMapUrl: `${VENDOR}cmaps/`,
+  cMapPacked: true,
+  wasmUrl: `${VENDOR}wasm/`,
+}
+
 const docs = new Map<string, PDFDocumentLoadingTask>()
 
 /** Open (and cache by id) a pdf.js document. pdf.js takes ownership of the buffer, so pass a copy. */
 export function openDoc(id: string, bytes: Uint8Array): Promise<PDFDocumentProxy> {
   let task = docs.get(id)
   if (!task) {
-    task = pdfjs.getDocument({ data: bytes.slice(), enableXfa: false })
+    task = pdfjs.getDocument({ data: bytes.slice(), enableXfa: false, ...pdfjsAssets })
     docs.set(id, task)
   }
   return task.promise
@@ -69,4 +78,11 @@ export function releaseThumbnails(id: string) {
     }
   }
   closeDoc(id)
+}
+
+/** Visual (rotation applied) size of a page in pt. */
+export async function pageSize(id: string, bytes: Uint8Array, pageIndex: number): Promise<{ width: number; height: number }> {
+  const doc = await openDoc(id, bytes)
+  const vp = (await doc.getPage(pageIndex + 1)).getViewport({ scale: 1 })
+  return { width: vp.width, height: vp.height }
 }
