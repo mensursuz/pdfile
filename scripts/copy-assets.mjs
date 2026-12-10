@@ -1,5 +1,5 @@
 // Copy runtime assets that must be served from our own origin (never a CDN) into public/vendor.
-import { cpSync, mkdirSync } from 'node:fs'
+import { cpSync, copyFileSync, mkdirSync } from 'node:fs'
 
 const copies = [
   ['node_modules/pdfjs-dist/standard_fonts', 'public/vendor/pdfjs/standard_fonts'],
@@ -9,5 +9,15 @@ const copies = [
 for (const [from, to] of copies) {
   mkdirSync(to, { recursive: true })
   cpSync(from, to, { recursive: true })
+}
+// Tesseract: worker, LSTM-only cores (the browser picks one), and language data.
+mkdirSync('public/vendor/tesseract/core', { recursive: true })
+mkdirSync('public/vendor/tesseract/lang', { recursive: true })
+copyFileSync('node_modules/tesseract.js/dist/worker.min.js', 'public/vendor/tesseract/worker.min.js')
+for (const v of ['', '-simd', '-relaxedsimd']) {
+  copyFileSync(`node_modules/tesseract.js-core/tesseract-core${v}-lstm.wasm.js`, `public/vendor/tesseract/core/tesseract-core${v}-lstm.wasm.js`)
+}
+for (const lang of ['aze', 'aze_cyrl', 'eng', 'rus']) {
+  copyFileSync(`node_modules/@tesseract.js-data/${lang}/4.0.0_best_int/${lang}.traineddata.gz`, `public/vendor/tesseract/lang/${lang}.traineddata.gz`)
 }
 console.log('assets copied')

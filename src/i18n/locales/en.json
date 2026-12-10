@@ -298,5 +298,37 @@
     "bottom": "Bottom",
     "left": "Left",
     "action": "Crop PDF"
+  },
+  "compress": {
+    "level": "Compression level",
+    "low": "Light",
+    "lowDesc": "No quality loss — only the file structure is optimised.",
+    "medium": "Recommended",
+    "mediumDesc": "Images reduced to 150 DPI. Good quality, smaller file.",
+    "high": "Strong",
+    "highDesc": "Images at 100 DPI, lower quality. Smallest file.",
+    "action": "Compress PDF",
+    "result": "{{before}} → {{after}} ({{pct}}% smaller)",
+    "already": "The file is already optimal — it could not be made smaller, so the original was kept."
+  },
+  "ocr": {
+    "languages": "Document language",
+    "aze": "Azerbaijani (Latin)",
+    "aze_cyrl": "Azerbaijani (Cyrillic)",
+    "eng": "English",
+    "rus": "Russian",
+    "offline": "available offline",
+    "download": "Download for offline",
+    "downloading": "Downloading language data…",
+    "output": "Output",
+    "outPdf": "Searchable PDF",
+    "outTxt": "Text (.txt)",
+    "skipText": "Skip pages that already have text",
+    "action": "Run OCR",
+    "noLang": "Choose at least one language.",
+    "page": "Recognising page {{n}} of {{total}}…",
+    "done": "{{count}} page(s) recognised.",
+    "nothing": "Every page already has text — no OCR needed.",
+    "hint": "Recognition runs on your device and may take a few seconds per page."
   }
 }

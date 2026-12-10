@@ -298,5 +298,37 @@
     "bottom": "Aşağı",
     "left": "Sol",
     "action": "Kəs"
+  },
+  "compress": {
+    "level": "Sıxma səviyyəsi",
+    "low": "Az sıxma",
+    "lowDesc": "Keyfiyyət dəyişmir, yalnız faylın quruluşu optimallaşdırılır.",
+    "medium": "Tövsiyə olunan",
+    "mediumDesc": "Şəkillər 150 DPI-yə endirilir. Yaxşı keyfiyyət, kiçik fayl.",
+    "high": "Güclü sıxma",
+    "highDesc": "Şəkillər 100 DPI və aşağı keyfiyyət. Ən kiçik fayl.",
+    "action": "PDF-i sıx",
+    "result": "{{before}} → {{after}} ({{pct}}% kiçik)",
+    "already": "Fayl artıq optimaldır — daha kiçik etmək mümkün olmadı, orijinal saxlanıldı."
+  },
+  "ocr": {
+    "languages": "Sənədin dili",
+    "aze": "Azərbaycan (latın)",
+    "aze_cyrl": "Azərbaycan (kiril)",
+    "eng": "İngilis",
+    "rus": "Rus",
+    "offline": "offline hazırdır",
+    "download": "Offline üçün yüklə",
+    "downloading": "Dil faylları yüklənir…",
+    "output": "Nəticə",
+    "outPdf": "Axtarıla bilən PDF",
+    "outTxt": "Mətn (.txt)",
+    "skipText": "Artıq mətni olan səhifələri ötür",
+    "action": "OCR et",
+    "noLang": "Ən azı bir dil seçin.",
+    "page": "Səhifə {{n}} / {{total}} tanınır…",
+    "done": "{{count}} səhifə tanındı.",
+    "nothing": "Bütün səhifələrdə artıq mətn var — OCR lazım deyil.",
+    "hint": "Tanınma kompüterinizdə gedir və səhifə başına bir neçə saniyə çəkə bilər."
   }
 }

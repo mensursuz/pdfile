@@ -225,6 +225,18 @@ try {
   const cb = (await PDFDocument.load(r.bytes)).getPage(0).getCropBox()
   check(Math.round(cb.x) === Math.round(20 * 72 / 25.4) && Math.round(cb.y) === Math.round(10 * 72 / 25.4), `crop: crop box set (${JSON.stringify(cb)})`)
 
+  // ---- Phase 4: compress ----
+  const heavy = await PDFDocument.create()
+  const bigPng = await heavy.embedJpg(new Uint8Array(readFileSync('src/test/fixtures/big.jpg')))
+  heavy.addPage([120, 80]).drawImage(bigPng, { x: 0, y: 0, width: 120, height: 80 })
+  const heavyBytes = Buffer.from(await heavy.save())
+  await page.goto(`${BASE}/compress`)
+  await page.locator('input[type=file]').setInputFiles([{ name: 'ağır.pdf', mimeType: 'application/pdf', buffer: heavyBytes }])
+  await page.getByRole('button', { name: 'PDF-i sıx' }).click()
+  r = await finish()
+  check(r.bytes.length < heavyBytes.length / 2 && (await pageCount(r.bytes)) === 1 && r.bytes.includes('DCTDecode'), `compress: ${heavyBytes.length} → ${r.bytes.length} bytes`)
+  check(await page.getByText(/% kiçik|artıq optimaldır/).isVisible(), 'compress: result note shown')
+
   // Language switch
   await page.goto(`${BASE}/`)
   await page.getByLabel('Dil').selectOption('en')

@@ -10,16 +10,16 @@ export type RawImage =
 
 const N = (s: string) => PDFName.of(s)
 const MIN_SIDE = 8
-const DECODABLE = new Set(['FlateDecode', 'LZWDecode', 'ASCII85Decode', 'ASCIIHexDecode', 'RunLengthDecode'])
+export const DECODABLE = new Set(['FlateDecode', 'LZWDecode', 'ASCII85Decode', 'ASCIIHexDecode', 'RunLengthDecode'])
 
-class Unsupported extends Error {}
+export class Unsupported extends Error {}
 
-function num(ctx: PDFContext, o: PDFObject | undefined, fallback = 0): number {
+export function num(ctx: PDFContext, o: PDFObject | undefined, fallback = 0): number {
   const v = o instanceof PDFRef ? ctx.lookup(o) : o
   return v instanceof PDFNumber ? v.asNumber() : fallback
 }
 
-function filters(ctx: PDFContext, dict: PDFDict): string[] {
+export function filters(ctx: PDFContext, dict: PDFDict): string[] {
   const f = ctx.lookup(dict.get(N('Filter')))
   if (f instanceof PDFName) return [f.decodeText()]
   if (f instanceof PDFArray) return f.asArray().map((x) => (ctx.lookup(x) as PDFName).decodeText())
@@ -78,7 +78,7 @@ function unpack(data: Uint8Array, width: number, height: number, comps: number, 
   return out
 }
 
-type ColorSpace = { comps: number; toRgb: (s: Uint8Array, i: number, out: Uint8ClampedArray, o: number, max: number) => void }
+export type ColorSpace = { comps: number; toRgb: (s: Uint8Array, i: number, out: Uint8ClampedArray, o: number, max: number) => void }
 
 const gray: ColorSpace = { comps: 1, toRgb: (s, i, out, o, max) => { out[o] = out[o + 1] = out[o + 2] = (s[i] * 255) / max } }
 const rgb: ColorSpace = { comps: 3, toRgb: (s, i, out, o) => { out[o] = s[i]; out[o + 1] = s[i + 1]; out[o + 2] = s[i + 2] } }
@@ -97,7 +97,7 @@ function bytesOf(ctx: PDFContext, o: PDFObject | undefined): Uint8Array {
   throw new Unsupported('lookup')
 }
 
-function colorSpace(ctx: PDFContext, o: PDFObject | undefined): ColorSpace {
+export function colorSpace(ctx: PDFContext, o: PDFObject | undefined): ColorSpace {
   const cs = ctx.lookup(o)
   if (cs instanceof PDFName) {
     const n = cs.decodeText()
@@ -134,7 +134,8 @@ function samples(ctx: PDFContext, stream: PDFRawStream, width: number, height: n
   return unpack(data, width, height, comps, bpc)
 }
 
-function toPixels(ctx: PDFContext, stream: PDFRawStream): RawImage {
+/** Decode an image XObject to RGBA. `withMask` applies its /SMask as alpha. */
+export function toPixels(ctx: PDFContext, stream: PDFRawStream, withMask = true): RawImage & { kind: 'pixels' } {
   const d = stream.dict
   const width = num(ctx, d.get(N('Width')))
   const height = num(ctx, d.get(N('Height')))
@@ -149,7 +150,7 @@ function toPixels(ctx: PDFContext, stream: PDFRawStream): RawImage {
     cs.toRgb(s, i, rgba, p * 4, max)
     rgba[p * 4 + 3] = 255
   }
-  const smask = ctx.lookup(d.get(N('SMask')))
+  const smask = withMask ? ctx.lookup(d.get(N('SMask'))) : undefined
   if (smask instanceof PDFRawStream) {
     try {
       const sw = num(ctx, smask.dict.get(N('Width')))

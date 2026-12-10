@@ -25,7 +25,7 @@ export const tools: ToolDef[] = [
   { id: 'extractPages', path: 'extract-pages', group: 'organize', icon: FileOutput, component: lazy(() => import('./pages/ExtractPagesTool')) },
   { id: 'organize', path: 'organize', group: 'organize', icon: LayoutGrid, component: lazy(() => import('./organize/OrganizeTool')) },
   { id: 'scan', path: 'scan', group: 'organize', icon: Camera, component: lazy(() => import('./scan/ScanTool')) },
-  { id: 'compress', path: 'compress', group: 'optimize', icon: Minimize2 },
+  { id: 'compress', path: 'compress', group: 'optimize', icon: Minimize2, component: lazy(() => import('./compress/CompressTool')) },
   { id: 'ocr', path: 'ocr', group: 'optimize', icon: ScanText },
   { id: 'imageToPdf', path: 'image-to-pdf', group: 'toPdf', icon: Image, component: lazy(() => import('./image-to-pdf/ImageToPdfTool')) },
   { id: 'pdfToImage', path: 'pdf-to-image', group: 'fromPdf', icon: FileImage, component: lazy(() => import('./pdf-to-image/PdfToImageTool')) },
