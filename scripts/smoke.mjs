@@ -391,6 +391,26 @@ try {
   r = await download(() => page.getByRole('button', { name: /^Yüklə$/ }).click())
   check((await pageCount(r.bytes)) === 3, 'compare: report PDF has a diff page per common page')
 
+  // ---- Phase 7: offline (service worker) ----
+  await page.goto(`${BASE}/`)
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true))
+  await page.reload() // now controlled by the service worker
+  await ctx.setOffline(true)
+  await page.goto(`${BASE}/merge`)
+  await page.locator('input[type=file]').setInputFiles([a, b])
+  await page.getByRole('button', { name: 'PDF-ləri birləşdir' }).click()
+  r = await finish()
+  check((await pageCount(r.bytes)) === 5, 'offline: merge works with the network off')
+  await page.goto(`${BASE}/ocr`)
+  await page.locator('input[type=file]').setInputFiles([scannedFile])
+  check(await page.getByText('offline hazırdır').first().waitFor({ timeout: 10000 }).then(() => true, () => false), 'offline: OCR languages still marked offline')
+  await page.getByRole('radio', { name: 'Mətn (.txt)' }).evaluate((el) => el.click())
+  await page.getByRole('button', { name: 'OCR et' }).click()
+  await page.getByRole('heading', { name: 'Hazırdır!' }).waitFor({ timeout: 120000 })
+  r = await download(() => page.getByRole('button', { name: /^Yüklə$/ }).click())
+  check(r.bytes.toString('utf8').includes('Gəncə'), 'offline: OCR works with the network off')
+  await ctx.setOffline(false)
+
   // Language switch
   await page.goto(`${BASE}/`)
   await page.getByLabel('Dil').selectOption('en')
