@@ -26,6 +26,13 @@ async function makePdf(name, pages, { encrypted = false } = {}) {
   // Pass as a buffer: Playwright silently drops files whose *path* is non-ASCII.
   return { name: `${name}.pdf`, mimeType: 'application/pdf', buffer }
 }
+const pdfText = async (bytes) => {
+  const { getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs')
+  const doc = await getDocument({ data: new Uint8Array(bytes) }).promise
+  const out = []
+  for (let i = 1; i <= doc.numPages; i++) out.push((await (await doc.getPage(i)).getTextContent()).items.map((t) => t.str).join(' '))
+  return out
+}
 const pageCount = async (bytes) => (await PDFDocument.load(bytes)).getPageCount()
 
 const server = spawn('node_modules/.bin/vite', ['preview', '--port', String(PORT), '--strictPort'], { stdio: 'pipe' })
@@ -236,6 +243,28 @@ try {
   r = await finish()
   check(r.bytes.length < heavyBytes.length / 2 && (await pageCount(r.bytes)) === 1 && r.bytes.includes('DCTDecode'), `compress: ${heavyBytes.length} → ${r.bytes.length} bytes`)
   check(await page.getByText(/% kiçik|artıq optimaldır/).isVisible(), 'compress: result note shown')
+
+  // ---- Phase 4: OCR (image-only PDF with Azerbaijani text) ----
+  const scanned = await PDFDocument.create()
+  const ocrImg = await scanned.embedPng(new Uint8Array(readFileSync('src/test/fixtures/ocr-az.png')))
+  scanned.addPage([ocrImg.width * 72 / 150, ocrImg.height * 72 / 150]).drawImage(ocrImg, { x: 0, y: 0, width: ocrImg.width * 72 / 150, height: ocrImg.height * 72 / 150 })
+  const scannedFile = { name: 'skan.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await scanned.save()) }
+  await page.goto(`${BASE}/ocr`)
+  await page.locator('input[type=file]').setInputFiles([scannedFile])
+  await page.getByRole('button', { name: 'Offline üçün yüklə' }).click()
+  check(await page.getByText('offline hazırdır').first().waitFor({ timeout: 30000 }).then(() => true, () => false), 'ocr: languages stored for offline use')
+  await page.getByRole('button', { name: 'OCR et' }).click()
+  await page.getByRole('heading', { name: 'Hazırdır!' }).waitFor({ timeout: 120000 })
+  r = await download(() => page.getByRole('button', { name: /^Yüklə$/ }).click())
+  const ocrText = (await pdfText(r.bytes)).join(' ')
+  check(r.name === 'skan-ocr.pdf' && /Azərbaycan/.test(ocrText) && /Gəncə/.test(ocrText), `ocr: searchable PDF has Azerbaijani text (${ocrText.slice(0, 80)})`)
+  await page.getByRole('button', { name: 'Yenidən başla' }).click()
+  await page.locator('input[type=file]').setInputFiles([scannedFile])
+  await page.getByRole('radio', { name: 'Mətn (.txt)' }).check({ force: true })
+  await page.getByRole('button', { name: 'OCR et' }).click()
+  await page.getByRole('heading', { name: 'Hazırdır!' }).waitFor({ timeout: 120000 })
+  r = await download(() => page.getByRole('button', { name: /^Yüklə$/ }).click())
+  check(r.name === 'skan-ocr.txt' && r.bytes.toString('utf8').includes('gözəldir'), 'ocr: txt output')
 
   // Language switch
   await page.goto(`${BASE}/`)

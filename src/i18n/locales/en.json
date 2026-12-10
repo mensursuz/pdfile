@@ -330,5 +330,6 @@
     "done": "{{count}} page(s) recognised.",
     "nothing": "Every page already has text — no OCR needed.",
     "hint": "Recognition runs on your device and may take a few seconds per page."
-  }
+  },
+  "ocr.saveFailed": "Could not store the language files. Browser storage may be full."
 }

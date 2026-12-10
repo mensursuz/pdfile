@@ -4,6 +4,7 @@ import { imagesToPdf } from '@/lib/pdf/images-to-pdf'
 import { extractPdfImages } from '@/lib/pdf/extract-images'
 import { addPageNumbers, addWatermark, cropPages, rotateEach } from '@/lib/pdf/stamp'
 import { compressPdf as compress, type CompressLevel } from '@/lib/pdf/compress'
+import { overlayTextLayers } from '@/lib/pdf/ocr-overlay'
 import { encodeJpeg } from './encode-jpeg'
 import { registerPdfErrorTransfer } from '@/lib/pdf/transfer'
 
@@ -14,7 +15,7 @@ const compressPdf = (bytes: Uint8Array, level: CompressLevel, progress?: (f: num
 
 const api = {
   compressPdf, mergePdfs, splitPdf, extractPages, removePages, organizePdf, imagesToPdf, extractPdfImages,
-  rotateEach, addPageNumbers, addWatermark, cropPages }
+  rotateEach, addPageNumbers, addWatermark, cropPages, overlayTextLayers }
 export type PdfWorkerApi = typeof api
 
 Comlink.expose(api)

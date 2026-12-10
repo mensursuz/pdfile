@@ -330,5 +330,6 @@
     "done": "{{count}} səhifə tanındı.",
     "nothing": "Bütün səhifələrdə artıq mətn var — OCR lazım deyil.",
     "hint": "Tanınma kompüterinizdə gedir və səhifə başına bir neçə saniyə çəkə bilər."
-  }
+  },
+  "ocr.saveFailed": "Dil faylları yadda saxlanmadı. Brauzer yaddaşı dolu ola bilər."
 }
