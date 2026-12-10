@@ -392,5 +392,28 @@
     "count": "Yerləşdirilib: {{count}}",
     "legal": "Bu, imzanın şəklidir — hüquqi elektron imza (məs. ASAN İmza) deyil.",
     "action": "İmzala və yüklə"
+  },
+  "compare": {
+    "needTwo": "Müqayisə üçün iki PDF seçin.",
+    "onlyTwo": "Yalnız ilk iki fayl müqayisə olunacaq.",
+    "original": "Orijinal",
+    "changedDoc": "Yeni versiya",
+    "action": "Müqayisə et",
+    "summary": "{{total}} səhifədən {{pages}}-də vizual fərq var. Mətn: +{{added}} / −{{removed}} söz.",
+    "same": "Fərq tapılmadı — sənədlər eynidir.",
+    "view": "Görünüş",
+    "overlay": "Fərqlər",
+    "side": "Yan-yana",
+    "legendRemoved": "silinib və ya dəyişib",
+    "legendAdded": "əlavə olunub",
+    "changed": "{{pct}}% dəyişib",
+    "noChange": "Dəyişiklik yoxdur",
+    "onlyA": "Yalnız orijinalda var",
+    "onlyB": "Yalnız yeni versiyada var",
+    "noPage": "Bu səhifə yoxdur",
+    "pages": "Səhifələr",
+    "textDiff": "Mətn fərqi",
+    "words": "+{{added}} söz əlavə olunub, −{{removed}} söz silinib",
+    "noText": "Sənədlərdə mətn qatı yoxdur — yalnız vizual müqayisə edildi."
   }
 }

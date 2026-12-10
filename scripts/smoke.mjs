@@ -333,6 +333,18 @@ try {
   const xobjs = (i) => signedDoc.getPage(i).node.Resources()?.lookup(PDFName.of('XObject'))?.keys().length ?? 0
   check(r.name === 'b-signed.pdf' && xobjs(0) === 1 && xobjs(1) === 1 && xobjs(2) === 0, 'sign: images on pages 1 and 2')
 
+  // Compare
+  await page.goto(`${BASE}/compare`)
+  await page.locator('input[type=file]').setInputFiles([b, c])
+  await page.getByRole('button', { name: 'Müqayisə et' }).click()
+  await page.getByRole('heading', { name: 'Hazırdır!' }).waitFor({ timeout: 30000 })
+  check(await page.getByText(/5 səhifədən \d+-də vizual fərq var/).isVisible(), 'compare: summary shown')
+  check((await page.getByTestId('text-diff').locator('ins').allTextContents()).join(' ').includes('page 4'), 'compare: text diff shows added page text')
+  await page.getByRole('button', { name: '5', exact: true }).click()
+  check(await page.getByText('Yalnız yeni versiyada var').isVisible(), 'compare: page 5 only in new version')
+  r = await download(() => page.getByRole('button', { name: /^Yüklə$/ }).click())
+  check((await pageCount(r.bytes)) === 3, 'compare: report PDF has a diff page per common page')
+
   // Language switch
   await page.goto(`${BASE}/`)
   await page.getByLabel('Dil').selectOption('en')

@@ -392,5 +392,28 @@
     "count": "Placed: {{count}}",
     "legal": "This is a picture of a signature — not a legal electronic signature.",
     "action": "Sign and download"
+  },
+  "compare": {
+    "needTwo": "Choose two PDFs to compare.",
+    "onlyTwo": "Only the first two files will be compared.",
+    "original": "Original",
+    "changedDoc": "New version",
+    "action": "Compare",
+    "summary": "{{pages}} of {{total}} pages differ visually. Text: +{{added}} / −{{removed}} words.",
+    "same": "No differences found — the documents are identical.",
+    "view": "View",
+    "overlay": "Differences",
+    "side": "Side by side",
+    "legendRemoved": "removed or changed",
+    "legendAdded": "added",
+    "changed": "{{pct}}% changed",
+    "noChange": "No changes",
+    "onlyA": "Only in the original",
+    "onlyB": "Only in the new version",
+    "noPage": "No such page",
+    "pages": "Pages",
+    "textDiff": "Text differences",
+    "words": "+{{added}} words added, −{{removed}} removed",
+    "noText": "The documents have no text layer — compared visually only."
   }
 }

@@ -41,7 +41,7 @@ export const tools: ToolDef[] = [
   { id: 'protect', path: 'protect', group: 'security', icon: Lock, component: lazy(() => import('./protect/ProtectTool')) },
   { id: 'sign', path: 'sign', group: 'security', icon: Signature, component: lazy(() => import('./sign/SignTool')) },
   { id: 'redact', path: 'redact', group: 'security', icon: EyeOff, component: lazy(() => import('./redact/RedactTool')) },
-  { id: 'compare', path: 'compare', group: 'security', icon: GitCompare },
+  { id: 'compare', path: 'compare', group: 'security', icon: GitCompare, component: lazy(() => import('./compare/CompareTool')) },
 ]
 
 export const toolById = (id: string) => tools.find((t) => t.id === id)
