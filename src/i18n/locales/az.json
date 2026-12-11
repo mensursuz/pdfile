@@ -83,7 +83,7 @@
     },
     "edit": {
       "title": "PDF-i redaktə et",
-      "desc": "Mətn, şəkil, fiqur və vurğulama əlavə edin."
+      "desc": "Mövcud mətni dəyişin; mətn, şəkil, fiqur və vurğulama əlavə edin."
     },
     "forms": {
       "title": "PDF formları",
@@ -445,7 +445,8 @@
       "ellipse": "Ellips",
       "line": "Xətt",
       "highlight": "Vurğula",
-      "whiteout": "Ağ örtük"
+      "whiteout": "Ağ örtük",
+      "retext": "Mətni düzəlt"
     },
     "selectHint": "Elementi seçib sürüşdürün, küncündən böyüdün. Delete — silmək.",
     "drawHint": "Səhifədə sürüşdürərək sahə çəkin.",
@@ -461,7 +462,15 @@
     "trueDelete": "Altdakı mətni həqiqətən sil",
     "action": "Yadda saxla və yüklə",
     "wrap": "Sətirləri avtomatik keçir",
-    "wrapHint": "Qutunun enini küncündən dartıb dəyişin."
+    "wrapHint": "Qutunun enini küncündən dartıb dəyişin.",
+    "retextHint": "PDF-dəki mətnin üzərinə klikləyin və dəyişin.",
+    "original": "Əvvəlki",
+    "newText": "Yeni mətn",
+    "revert": "Geri qaytar",
+    "deleteText": "Mətni sil",
+    "retextFont": "Yeni mətn eyni yerdə, eyni ölçü və rəngdə Noto Sans şrifti ilə yazılır.",
+    "noTextOnPage": "Bu səhifədə seçilə bilən mətn yoxdur (skan ola bilər — əvvəlcə OCR edin).",
+    "retextCovered": "{{count}} mətn hissəsi səhifənin məzmununda tapılmadı: köhnə mətn ağ fonla örtüldü (altında qalır)."
   },
   "forms": {
     "none": "Bu PDF-də doldurula bilən sahə yoxdur. Mətni əl ilə yazmaq üçün «PDF-i redaktə et» alətindən istifadə edin.",

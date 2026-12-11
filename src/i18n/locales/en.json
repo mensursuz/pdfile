@@ -83,7 +83,7 @@
     },
     "edit": {
       "title": "Edit PDF",
-      "desc": "Add text, images, shapes and highlights."
+      "desc": "Change existing text; add text, images, shapes and highlights."
     },
     "forms": {
       "title": "PDF forms",
@@ -445,7 +445,8 @@
       "ellipse": "Ellipse",
       "line": "Line",
       "highlight": "Highlight",
-      "whiteout": "White-out"
+      "whiteout": "White-out",
+      "retext": "Edit text"
     },
     "selectHint": "Select an element to drag it; resize from its corner. Delete removes it.",
     "drawHint": "Drag on the page to draw.",
@@ -461,7 +462,15 @@
     "trueDelete": "Truly delete the text underneath",
     "action": "Save and download",
     "wrap": "Wrap lines automatically",
-    "wrapHint": "Drag the box corner to change its width."
+    "wrapHint": "Drag the box corner to change its width.",
+    "retextHint": "Click any text in the PDF to change it.",
+    "original": "Original",
+    "newText": "New text",
+    "revert": "Revert",
+    "deleteText": "Delete text",
+    "retextFont": "The new text is written in Noto Sans at the same place, size and colour.",
+    "noTextOnPage": "This page has no selectable text (it may be a scan — run OCR first).",
+    "retextCovered": "{{count}} text part(s) were not found in the page content: the old text was covered with white (it remains underneath)."
   },
   "forms": {
     "none": "This PDF has no fillable fields. Use “Edit PDF” to type text onto it.",

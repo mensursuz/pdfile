@@ -345,7 +345,7 @@ try {
   const eb = await ei.boundingBox()
   const es = eb.width / 400 // CSS px per pt
   const dragOn = async (x1, y1, x2, y2) => { await page.mouse.move(eb.x + x1 * es, eb.y + y1 * es); await page.mouse.down(); await page.mouse.move(eb.x + x2 * es, eb.y + y2 * es, { steps: 4 }); await page.mouse.up() }
-  await page.getByRole('button', { name: 'Mətn' }).click()
+  await page.getByRole('button', { name: 'Mətn', exact: true }).click()
   await dragOn(80, 80, 200, 110)
   const tbox = page.getByRole('button', { name: 'Mətn, Səhifə 1' })
   await page.getByLabel('Mətn', { exact: true }).fill('Salam, Şəki! Bu cümlə qutuya sığmır və özü keçir')
@@ -363,6 +363,23 @@ try {
   saveTo('edited.pdf', r.bytes)
   const et = await pdfText(r.bytes)
   check(et[0].includes('Salam, Şəki!') && !et[0].includes('page 1') && et[1].includes('page 2'), `edit: text added, whited-out text truly gone (${JSON.stringify(et.slice(0, 2))})`)
+  // Edit existing text in place
+  await page.goto(`${BASE}/edit`)
+  await page.locator('input[type=file]').setInputFiles([c])
+  await page.locator('img[draggable=false]').first().waitFor()
+  await page.getByRole('button', { name: 'Mətni düzəlt' }).click()
+  await page.getByRole('button', { name: 'Mətni düzəlt: page 1' }).click()
+  await page.getByLabel('Yeni mətn').fill('Birinci səhifə')
+  check(await page.getByText('Birinci səhifə').first().isVisible(), 'edit: edited text previewed on the page')
+  await page.getByRole('button', { name: 'Növbəti səhifə' }).click()
+  await page.getByRole('button', { name: 'Mətni düzəlt: page 2' }).click()
+  await page.getByRole('button', { name: 'Mətni sil' }).click()
+  await page.screenshot({ path: join(dir, 'retext.png') })
+  await page.getByRole('button', { name: 'Yadda saxla və yüklə' }).click()
+  r = await finish()
+  saveTo('retext.pdf', r.bytes)
+  const rt = await pdfText(r.bytes)
+  check(rt[0].includes('Birinci səhifə') && !rt[0].includes('page 1') && !rt[1].includes('page 2') && rt[2].includes('page 3'), `edit: existing text replaced and deleted in place (${JSON.stringify(rt.slice(0, 3))})`)
 
   await page.setViewportSize({ width: 1280, height: 720 })
 

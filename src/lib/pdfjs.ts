@@ -1,4 +1,5 @@
 import type { PDFDocumentProxy } from 'pdfjs-dist'
+import { blockRect, groupTextItems, type RawItem, type TextBlock } from '@/lib/text/blocks'
 // Bundled with the site — never loaded from a CDN.
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 
@@ -98,4 +99,16 @@ export async function pageSize(id: string, bytes: Uint8Array, pageIndex: number)
   const doc = await openDoc(id, bytes)
   const vp = (await doc.getPage(pageIndex + 1)).getViewport({ scale: 1 })
   return { width: vp.width, height: vp.height }
+}
+
+export type PageBlock = TextBlock & { rect: { x: number; y: number; w: number; h: number } }
+
+/** Editable text blocks of a page, with their visual boxes. */
+export async function pageTextBlocks(id: string, bytes: Uint8Array, pageIndex: number): Promise<PageBlock[]> {
+  const doc = await openDoc(id, bytes)
+  const page = await doc.getPage(pageIndex + 1)
+  const vp = page.getViewport({ scale: 1 })
+  const tc = await page.getTextContent()
+  const items = (tc.items as RawItem[]).filter((i) => 'str' in i)
+  return groupTextItems(items).map((b) => ({ ...b, rect: blockRect(b, (x, y) => vp.convertToViewportPoint(x, y)) }))
 }
