@@ -39,7 +39,7 @@ export function ToolShell({ toolId, multiple, accept = 'pdf', files, job, worksp
   const totalPages = files.files.reduce((s, f) => s + f.pageCount, 0)
   const warning = files.files.length > 0 && sizeWarning(totalBytes, totalPages, isMobileViewport())
 
-  const onFiles = (a: File[], r: string[]) => void files.add(a, r, accept === 'image' ? 'notImage' : 'notPdf')
+  const onFiles = (a: File[], r: string[]) => void files.add(a, r, accept === 'image' ? 'notImage' : accept === 'pdf' ? 'notPdf' : 'wrongType')
 
   const header = (
     <div className="py-8 text-center">

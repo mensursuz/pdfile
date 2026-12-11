@@ -489,6 +489,48 @@ try {
     r = await finish()
     const pp = await zipText(r.bytes, /^ppt\/(slides\/slide\d+|notesSlides\/notesSlide\d+)\.xml$/)
     check(r.name === 'b.pptx' && pp.names.filter((n) => n.includes('slides/slide')).length === 3 && pp.text.includes('page 2'), 'pdf-to-powerpoint: a slide per page, text in notes')
+
+    // ---- Office / HTML → PDF ----
+    const fx = (n, mimeType) => ({ name: n, mimeType, buffer: readFileSync(`src/test/fixtures/${n}`) })
+    await page.goto(`${BASE}/word-to-pdf`)
+    check(await page.getByText('Word (.docx) fayllarını seçin').waitFor({ timeout: 5000 }).then(() => true, () => false), 'word-to-pdf: asks for .docx files')
+    await page.locator('input[type=file]').setInputFiles([fx('doc.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document')])
+    await page.getByRole('button', { name: 'PDF-ə çevir' }).click()
+    r = await finish()
+    const keep = (r) => { if (process.env.SMOKE_OUT) writeFileSync(join(process.env.SMOKE_OUT, r.name), r.bytes) }
+    keep(r)
+    let txt = (await pdfText(r.bytes)).join(' ')
+    check(r.name === 'doc.pdf' && ['Müqavilə', 'Tərəflər', 'qalın', 'Birinci bənd', 'İkinci bənd'].every((s) => txt.includes(s)), 'word-to-pdf: headings, runs and list items in the PDF')
+
+    await page.goto(`${BASE}/excel-to-pdf`)
+    await page.locator('input[type=file]').setInputFiles([fx('book.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')])
+    await page.getByRole('button', { name: 'PDF-ə çevir' }).click()
+    r = await finish()
+    keep(r)
+    txt = (await pdfText(r.bytes)).join(' ')
+    check(r.name === 'book.pdf' && txt.includes('15.03.2026') && txt.includes('Birləşmiş xana') && !txt.includes('görünməz'), 'excel-to-pdf: formatted values, merged cells, hidden sheet left out')
+
+    await page.goto(`${BASE}/powerpoint-to-pdf`)
+    await page.locator('input[type=file]').setInputFiles([fx('deck.pptx', 'application/vnd.openxmlformats-officedocument.presentationml.presentation')])
+    await page.getByRole('button', { name: 'PDF-ə çevir' }).click()
+    r = await finish()
+    keep(r)
+    txt = (await pdfText(r.bytes)).join(' ')
+    const deckDoc = await PDFDocument.load(r.bytes)
+    check(r.name === 'deck.pdf' && deckDoc.getPageCount() === 3 && Math.round(deckDoc.getPage(0).getWidth()) === 720 && txt.includes('Rüblük hesabat') && txt.includes('Qutu mətni'), 'powerpoint-to-pdf: a page per slide at slide size, with the text')
+
+    await page.goto(`${BASE}/html-to-pdf`)
+    const html = '<!doctype html><html><head><meta charset="windows-1251"><title>Sınaq</title></head><body><h1>Salam</h1><p>Bu <b>HTML</b> səhifəsidir.</p><ul><li>bir</li><li>iki</li></ul><table><tr><th>A</th><th>B</th></tr><tr><td>1</td><td>2</td></tr></table><img src="https://example.com/x.png"></body></html>'
+    await page.locator('input[type=file]').setInputFiles([{ name: 'sehife.html', mimeType: 'text/html', buffer: Buffer.from(html.replace('windows-1251', 'utf-8')) }])
+    await page.getByRole('button', { name: 'PDF-ə çevir' }).click()
+    r = await finish()
+    keep(r)
+    txt = (await pdfText(r.bytes)).join(' ')
+    check(r.name === 'sehife.pdf' && ['Salam', 'səhifəsidir', 'bir', 'iki'].every((s) => txt.includes(s)), 'html-to-pdf: text, lists and tables; remote images ignored')
+
+    await page.goto(`${BASE}/word-to-pdf`)
+    await page.locator('input[type=file]').setInputFiles([{ name: 'kohne.doc', mimeType: 'application/msword', buffer: Buffer.from('x') }])
+    check(await page.getByText('köhnə formatdadır').waitFor({ timeout: 5000 }).then(() => true, () => false), 'word-to-pdf: old .doc gets a clear error')
   }
 
   // ---- Phase 7: offline (service worker) ----

@@ -92,6 +92,39 @@ test olunur) → `src/workers/pdf.worker.ts` (Comlink) → `src/tools/<alət>/` 
 - Gizlətmə və "həqiqətən sil" seçimindən sonra həmin səhifələr şəkildir. Mətni
   seçmək üçün OCR təklif olunur.
 - Mətn axtarışı mətn qatı olmayan (skan) səhifələrdə işləmir.
-- Müqayisə səhifələri nömrəyə görə qarşılaşdırır: əlavə edilmiş bir səhifə ondan
-  sonrakı bütün səhifələri "dəyişib" göstərir.
 - Telefonda böyük PDF-lərdə (yaddaş) OCR və müqayisə yavaş ola bilər.
+
+## İstifadəçi rəyindən sonra (2026-12-11)
+
+- **OCR:** dillərin siyahısı və "offline hazırdır" statusu fayl seçilməzdən əvvəl görünür.
+  Dünyanın ən çox işlənən 10 dili əlavə olunub (zh, hi, es, fr, ar, bn, pt, ur, id, de, ja).
+- **Redaktor:**
+  - Mətn qutusu sətirləri avtomatik keçirir.
+  - "Mətni düzəlt" rejimi PDF-dəki mövcud mətni dəyişir (`text-edit.ts`). Mətn
+    tapılmasa, sahə ağ ilə örtülür və yeni mətn üstə yazılır.
+- **Müqayisə:** səhifələr məzmuna görə uyğunlaşdırılır (Needleman–Wunsch). Ortaya
+  əlavə olunan və ya silinən səhifə qalanlarını "dəyişib" göstərmir.
+- **Önizləmə:** mobil və desktopda daha böyükdür.
+- **Sürət:** pdf.js və JSZip lazy yüklənir. Lighthouse mobil nəticələri:
+  - edit: 77 → 93
+  - merge: 86 → 94
+  - a11y, best practices və SEO: 100
+- **PDF bərpası:**
+  - Əvvəl qpdf, alınmasa pdf-lib ilə obyektlər yenidən qurulur.
+  - Bu da alınmasa, pdf.js səhifələri çəkə bilirsə, PDF şəkil və gizli mətn qatından yenidən yığılır.
+- **PDF/A-2b:** səhifələr JPEG şəklə və görünməz mətn qatına çevrilir, XMP, sRGB
+  OutputIntent və ID əlavə olunur. veraPDF yoxlamasından keçir.
+- **PDF → Word/Excel/PowerPoint:**
+  - DOCX əl ilə yazılır: başlıqlar, siyahılar; skan səhifələr şəkil kimi.
+  - XLSX: mətn sütunlara bölünür, rəqəmlər ədəd kimi yazılır.
+  - PPTX (pptxgenjs): hər səhifə slayd şəkli olur, mətni qeydlərdə saxlanır.
+- **Word/Excel/PowerPoint/HTML → PDF:**
+  - `src/lib/flow/layout.ts`: başlıqlar, abzaslar, siyahılar, cədvəllər (başlıq sətri
+    yeni səhifədə təkrarlanır), şəkillər, keçidlər.
+  - Word: mammoth ilə HTML-ə, oradan flow-a. Excel: öz XLSX oxuyucumuz (tarix, faiz,
+    ədəd formatları, birləşmiş xanalar, gizli vərəqlər buraxılır).
+  - PowerPoint: öz PPTX oxuyucumuz (placeholder-lərin layout/master-dən irsi, tema
+    rəngləri, qruplar, cədvəllər, şəkillər, fonlar) və hər slayd bir səhifə.
+  - Diaqram/SmartArt buraxılır, istifadəçiyə sayı bildirilir.
+  - Şriftlər Noto Sans-dır (`ySkew` ilə süni kursiv).
+  - Köhnə .doc/.xls/.ppt üçün aydın mesaj var.

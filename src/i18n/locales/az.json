@@ -128,6 +128,22 @@
     "pdfToPpt": {
       "title": "PDF-dən PowerPoint-ə",
       "desc": "Hər səhifəni PPTX slaydına çevirin."
+    },
+    "wordToPdf": {
+      "title": "Word → PDF",
+      "desc": "DOCX sənədlərini PDF-ə çevirin: başlıqlar, siyahılar, cədvəllər və şəkillər qalır."
+    },
+    "excelToPdf": {
+      "title": "Excel → PDF",
+      "desc": "XLSX cədvəllərini PDF-ə çevirin: hər vərəq səliqəli cədvəl kimi."
+    },
+    "pptToPdf": {
+      "title": "PowerPoint → PDF",
+      "desc": "PPTX təqdimatlarını PDF-ə çevirin: hər slayd bir səhifə."
+    },
+    "htmlToPdf": {
+      "title": "HTML → PDF",
+      "desc": "Saxlanmış HTML səhifəsini oxunaqlı PDF sənədinə çevirin."
     }
   },
   "common": {
@@ -162,7 +178,8 @@
     "pagesToProcess": "Səhifələr",
     "color": "Rəng",
     "prevPage": "Əvvəlki səhifə",
-    "nextPage": "Növbəti səhifə"
+    "nextPage": "Növbəti səhifə",
+    "selectFiles": "{{type}} fayllarını seçin"
   },
   "errors": {
     "encrypted": "«{{name}}» şifrəlidir. Əvvəlcə «Şifrəni aç» alətindən istifadə edin.",
@@ -173,7 +190,9 @@
     "notImage": "«{{name}}» dəstəklənən şəkil deyil (JPG, PNG, WebP).",
     "image": "«{{name}}» şəkli oxuna bilmədi.",
     "password": "Şifrə yanlışdır. Yenidən yoxlayın.",
-    "notEncrypted": "«{{name}}» şifrəli deyil — açmağa ehtiyac yoxdur."
+    "notEncrypted": "«{{name}}» şifrəli deyil — açmağa ehtiyac yoxdur.",
+    "wrongType": "«{{name}}» bu alət üçün uyğun fayl növü deyil.",
+    "oldOffice": "«{{name}}» köhnə formatdadır (.doc/.xls/.ppt). Onu Word, Excel və ya PowerPoint-də .docx/.xlsx/.pptx kimi saxlayıb yenidən yoxlayın."
   },
   "warnings": {
     "large": "Fayl çox böyükdür ({{size}}, {{pages}} səhifə). Emal yavaş ola bilər və cihazın yaddaşı çatmaya bilər."
@@ -535,5 +554,15 @@
     },
     "scanPages": "{{count}} səhifədə mətn yox idi (skan) — onlar şəkil kimi əlavə olundu. Mətn üçün əvvəlcə OCR edin.",
     "noText": "PDF-də mətn qatı yoxdur (skan) — cədvəl boş çıxdı. Əvvəlcə OCR edin."
+  },
+  "officeToPdf": {
+    "action": "PDF-ə çevir",
+    "skipped": "{{count}} element (diaqram, SmartArt və s.) brauzerdə çəkilə bilmədi və buraxıldı.",
+    "about": {
+      "docx": "Mətn, başlıqlar, siyahılar, cədvəllər, şəkillər və keçidlər köçürülür. Şriftlər Noto Sans ilə əvəz olunur; kolontitullar, sütunlar və mətn qutuları nəzərə alınmır.",
+      "xlsx": "Görünən vərəqlərin dəyərləri (formul nəticələri) cədvəl kimi çıxır. Diaqramlar, şəkillər və xana rəngləri köçürülmür.",
+      "pptx": "Mətn, fiqurlar, şəkillər, cədvəllər və fonlar çəkilir. Diaqramlar, SmartArt, effektlər və fırlanma buraxılır; şriftlər Noto Sans-dır.",
+      "html": "Səhifənin mətni və quruluşu PDF sənədinə çevrilir. Xarici şəkillər, stillər və skriptlər yüklənmir — yalnız faylın içindəki (data:) şəkillər."
+    }
   }
 }

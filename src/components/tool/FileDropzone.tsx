@@ -4,11 +4,17 @@ import { FilePlus2, Upload } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
-export type Accept = 'pdf' | 'image'
-const ACCEPT = {
+export type Accept = 'pdf' | 'image' | 'docx' | 'xlsx' | 'pptx' | 'html'
+const ACCEPT: Record<Accept, Record<string, string[]>> = {
   pdf: { 'application/pdf': ['.pdf'] },
   image: { 'image/jpeg': ['.jpg', '.jpeg'], 'image/png': ['.png'], 'image/webp': ['.webp'] },
+  // Old binary formats are let through so the loader can explain how to convert them.
+  docx: { 'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'], 'application/msword': ['.doc'] },
+  xlsx: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'], 'application/vnd.ms-excel': ['.xls'] },
+  pptx: { 'application/vnd.openxmlformats-officedocument.presentationml.presentation': ['.pptx'], 'application/vnd.ms-powerpoint': ['.ppt'] },
+  html: { 'text/html': ['.html', '.htm'] },
 }
+const LABEL: Record<Accept, string> = { pdf: '', image: '', docx: 'Word (.docx)', xlsx: 'Excel (.xlsx)', pptx: 'PowerPoint (.pptx)', html: 'HTML (.html)' }
 
 interface Props {
   accept?: Accept
@@ -54,7 +60,7 @@ export function FileDropzone({ accept = 'pdf', multiple, onFiles, compact, disab
       ) : (
         <>
           <span className={cn('inline-flex h-12 items-center rounded-md bg-primary px-8 text-base font-medium text-primary-foreground')}>
-            {accept === 'image' ? t('common.selectImages') : multiple ? t('common.selectPdfs') : t('common.selectPdf')}
+            {accept === 'image' ? t('common.selectImages') : accept !== 'pdf' ? t('common.selectFiles', { type: LABEL[accept] }) : multiple ? t('common.selectPdfs') : t('common.selectPdf')}
           </span>
           <p className="text-sm text-muted-foreground">{t('common.orDrop')}</p>
         </>

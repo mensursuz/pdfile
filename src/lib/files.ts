@@ -13,7 +13,7 @@ export interface InputFile {
 
 export type LoadedPdf = InputFile
 
-export type FileError = { fileName: string; code: PdfErrorCode | 'notPdf' | 'notImage' | 'image' | 'notEncrypted' }
+export type FileError = { fileName: string; code: PdfErrorCode | 'notPdf' | 'notImage' | 'image' | 'notEncrypted' | 'wrongType' | 'oldOffice' }
 
 let seq = 0
 export const newId = () => `f${Date.now().toString(36)}${(seq++).toString(36)}`

@@ -128,6 +128,22 @@
     "pdfToPpt": {
       "title": "PDF to PowerPoint",
       "desc": "Turn every page into a PPTX slide."
+    },
+    "wordToPdf": {
+      "title": "Word → PDF",
+      "desc": "Convert DOCX documents to PDF, keeping headings, lists, tables and pictures."
+    },
+    "excelToPdf": {
+      "title": "Excel → PDF",
+      "desc": "Convert XLSX spreadsheets to PDF, each sheet as a neat table."
+    },
+    "pptToPdf": {
+      "title": "PowerPoint → PDF",
+      "desc": "Convert PPTX presentations to PDF, one page per slide."
+    },
+    "htmlToPdf": {
+      "title": "HTML → PDF",
+      "desc": "Turn a saved HTML page into a readable PDF document."
     }
   },
   "common": {
@@ -162,7 +178,8 @@
     "pagesToProcess": "Pages",
     "color": "Colour",
     "prevPage": "Previous page",
-    "nextPage": "Next page"
+    "nextPage": "Next page",
+    "selectFiles": "Select {{type}} files"
   },
   "errors": {
     "encrypted": "“{{name}}” is password-protected. Use the Unlock tool first.",
@@ -173,7 +190,9 @@
     "notImage": "“{{name}}” is not a supported image (JPG, PNG, WebP).",
     "image": "“{{name}}” could not be read as an image.",
     "password": "Wrong password. Please try again.",
-    "notEncrypted": "“{{name}}” is not encrypted — nothing to unlock."
+    "notEncrypted": "“{{name}}” is not encrypted — nothing to unlock.",
+    "wrongType": "“{{name}}” is not the right file type for this tool.",
+    "oldOffice": "“{{name}}” is in an old format (.doc/.xls/.ppt). Save it as .docx/.xlsx/.pptx in Word, Excel or PowerPoint and try again."
   },
   "warnings": {
     "large": "This file is very large ({{size}}, {{pages}} pages). Processing may be slow and your device may run out of memory."
@@ -535,5 +554,15 @@
     },
     "scanPages": "{{count}} page(s) had no text (scans) — they were added as pictures. Run OCR first to get text.",
     "noText": "The PDF has no text layer (a scan) — the sheet is empty. Run OCR first."
+  },
+  "officeToPdf": {
+    "action": "Convert to PDF",
+    "skipped": "{{count}} item(s) (charts, SmartArt etc.) could not be drawn in the browser and were left out.",
+    "about": {
+      "docx": "Text, headings, lists, tables, pictures and links are carried over. Fonts are replaced with Noto Sans; headers/footers, columns and text boxes are not kept.",
+      "xlsx": "The values of visible sheets (formula results) are laid out as tables. Charts, pictures and cell colours are not carried over.",
+      "pptx": "Text, shapes, pictures, tables and backgrounds are drawn. Charts, SmartArt, effects and rotation are left out; fonts are Noto Sans.",
+      "html": "The page text and structure become a PDF document. External images, styles and scripts are not loaded — only images embedded in the file (data:)."
+    }
   }
 }
