@@ -43,3 +43,58 @@ export function textDiff(a: string, b: string): { parts: TextPart[]; added: numb
     removed: parts.filter((p) => p.removed).reduce((n, p) => n + words(p.value), 0),
   }
 }
+
+/** Words of a page's text, for page similarity. */
+export const pageWords = (text: string): Set<string> =>
+  new Set(text.toLocaleLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 1 || /\p{N}/u.test(w)))
+
+/** Dice similarity of two word sets (0..1). Two empty sets are unknown: null. */
+export function wordSimilarity(a: Set<string>, b: Set<string>): number | null {
+  if (!a.size && !b.size) return null
+  let common = 0
+  const [small, big] = a.size < b.size ? [a, b] : [b, a]
+  for (const w of small) if (big.has(w)) common++
+  return (2 * common) / (a.size + b.size)
+}
+
+/** Similarity (0..1) of two small grayscale fingerprints of equal length. */
+export function imageSimilarity(a: Uint8Array, b: Uint8Array): number {
+  let d = 0
+  for (let i = 0; i < a.length; i++) d += Math.abs(a[i] - b[i])
+  return 1 - d / (255 * a.length)
+}
+
+export type PagePair = { a?: number; b?: number }
+
+/**
+ * Pair pages of two documents by content, so an inserted or removed page shifts nothing.
+ * Global alignment (Needleman–Wunsch) on `sim(i, j)`: pages pair when their similarity
+ * beats `minSim`; otherwise they show as removed (only `a`) / added (only `b`).
+ */
+export function alignPages(n: number, m: number, sim: (i: number, j: number) => number, minSim = 0.35): PagePair[] {
+  // score[i][j]: best total for a[i..], b[j..]; a pair earns sim - minSim, a gap 0.
+  const W = m + 1
+  const score = new Float64Array((n + 1) * W)
+  const move = new Uint8Array((n + 1) * W) // 0 pair, 1 skip a, 2 skip b
+  for (let i = n; i >= 0; i--) {
+    for (let j = m; j >= 0; j--) {
+      if (i === n && j === m) continue
+      let best = -Infinity, mv = 0
+      if (i < n && j < m) { best = sim(i, j) - minSim + score[(i + 1) * W + j + 1]; mv = 0 }
+      // Prefer pairing on ties, then removing before adding.
+      if (i < n && score[(i + 1) * W + j] > best) { best = score[(i + 1) * W + j]; mv = 1 }
+      if (j < m && score[i * W + j + 1] > best) { best = score[i * W + j + 1]; mv = 2 }
+      score[i * W + j] = best
+      move[i * W + j] = mv
+    }
+  }
+  const out: PagePair[] = []
+  let i = 0, j = 0
+  while (i < n || j < m) {
+    const mv = i === n ? 2 : j === m ? 1 : move[i * W + j]
+    if (mv === 0) out.push({ a: i++, b: j++ })
+    else if (mv === 1) out.push({ a: i++ })
+    else out.push({ b: j++ })
+  }
+  return out
+}

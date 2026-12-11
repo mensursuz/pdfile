@@ -429,7 +429,11 @@
     "pages": "Səhifələr",
     "textDiff": "Mətn fərqi",
     "words": "+{{added}} söz əlavə olunub, −{{removed}} söz silinib",
-    "noText": "Sənədlərdə mətn qatı yoxdur — yalnız vizual müqayisə edildi."
+    "noText": "Sənədlərdə mətn qatı yoxdur — yalnız vizual müqayisə edildi.",
+    "pageMoves": "Səhifələr: {{added}} əlavə olunub, {{removed}} silinib.",
+    "pair": "Orijinal s. {{a}} ↔ yeni s. {{b}}",
+    "pairA": "Orijinal s. {{a}} (silinib)",
+    "pairB": "Yeni s. {{b}} (əlavə olunub)"
   },
   "edit": {
     "tools": "Alətlər",

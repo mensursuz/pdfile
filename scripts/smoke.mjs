@@ -394,10 +394,27 @@ try {
   await page.getByRole('heading', { name: 'Hazırdır!' }).waitFor({ timeout: 30000 })
   check(await page.getByText(/5 səhifədən \d+-də vizual fərq var/).isVisible(), 'compare: summary shown')
   check((await page.getByTestId('text-diff').locator('ins').allTextContents()).join(' ').includes('page 4'), 'compare: text diff shows added page text')
-  await page.getByRole('button', { name: '5', exact: true }).click()
+  await page.getByRole('button', { name: 'Yeni s. 5 (əlavə olunub)' }).click()
   check(await page.getByText('Yalnız yeni versiyada var').isVisible(), 'compare: page 5 only in new version')
   r = await download(() => page.getByRole('button', { name: /^Yüklə$/ }).click())
   check((await pageCount(r.bytes)) === 3, 'compare: report PDF has a diff page per common page')
+  // A page inserted in the middle must not make every later page "changed".
+  const textPdf = async (name, texts) => {
+    const doc = await PDFDocument.create()
+    const font = await doc.embedFont(StandardFonts.Helvetica)
+    for (const t of texts) doc.addPage([400, 500]).drawText(t, { x: 40, y: 400, size: 16, font })
+    return { name: `${name}.pdf`, mimeType: 'application/pdf', buffer: Buffer.from(await doc.save()) }
+  }
+  const chapters = ['Introduction to the report', 'Budget for the next year', 'Staff and hiring plans', 'Summary and signatures']
+  await page.goto(`${BASE}/compare`)
+  await page.locator('input[type=file]').setInputFiles([
+    await textPdf('v1', chapters),
+    await textPdf('v2', [chapters[0], 'A brand new appendix page', ...chapters.slice(1)]),
+  ])
+  await page.getByRole('button', { name: 'Müqayisə et' }).click()
+  await page.getByRole('heading', { name: 'Hazırdır!' }).waitFor({ timeout: 30000 })
+  check(await page.getByText(/5 səhifədən 1-də vizual fərq var.*Səhifələr: 1 əlavə olunub, 0 silinib/).isVisible(), 'compare: inserted middle page detected, later pages paired')
+  check(await page.getByRole('button', { name: 'Orijinal s. 4 ↔ yeni s. 5' }).isVisible(), 'compare: page 4 paired with new page 5')
 
   // ---- Phase 7: offline (service worker) ----
   await page.goto(`${BASE}/`)

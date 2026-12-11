@@ -429,7 +429,11 @@
     "pages": "Pages",
     "textDiff": "Text differences",
     "words": "+{{added}} words added, −{{removed}} removed",
-    "noText": "The documents have no text layer — compared visually only."
+    "noText": "The documents have no text layer — compared visually only.",
+    "pageMoves": "Pages: {{added}} added, {{removed}} removed.",
+    "pair": "Original p. {{a}} ↔ new p. {{b}}",
+    "pairA": "Original p. {{a}} (removed)",
+    "pairB": "New p. {{b}} (added)"
   },
   "edit": {
     "tools": "Tools",
