@@ -1,9 +1,21 @@
-import * as pdfjs from 'pdfjs-dist'
-import type { PDFDocumentLoadingTask, PDFDocumentProxy } from 'pdfjs-dist'
+import type { PDFDocumentProxy } from 'pdfjs-dist'
+import { blockRect, groupTextItems, type RawItem, type TextBlock } from '@/lib/text/blocks'
 // Bundled with the site — never loaded from a CDN.
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 
-pdfjs.GlobalWorkerOptions.workerSrc = workerUrl
+// pdf.js (~400 KB) loads on first use, not with every tool page.
+let lib: Promise<typeof import('pdfjs-dist')> | undefined
+const loadPdfjs = () => (lib ??= import('pdfjs-dist').then((m) => {
+  m.GlobalWorkerOptions.workerSrc = workerUrl
+  return m
+}))
+
+/** Fetch pdf.js once the page is idle, so it is ready by the time a file is chosen. */
+export function warmUpPdfjs() {
+  const go = () => void loadPdfjs().catch(() => { lib = undefined })
+  if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 4000 })
+  else setTimeout(go, 1500)
+}
 
 const VENDOR = `${import.meta.env.BASE_URL}vendor/pdfjs/`
 /** Options so pdf.js loads fonts, CMaps and decoders from our own origin. */
@@ -14,13 +26,15 @@ export const pdfjsAssets = {
   wasmUrl: `${VENDOR}wasm/`,
 }
 
-const docs = new Map<string, PDFDocumentLoadingTask>()
+type Task = { promise: Promise<PDFDocumentProxy>; destroy: () => Promise<void> }
+const docs = new Map<string, Task>()
 
 /** Open (and cache by id) a pdf.js document. pdf.js takes ownership of the buffer, so pass a copy. */
 export function openDoc(id: string, bytes: Uint8Array): Promise<PDFDocumentProxy> {
   let task = docs.get(id)
   if (!task) {
-    task = pdfjs.getDocument({ data: bytes.slice(), enableXfa: false, ...pdfjsAssets })
+    const loading = loadPdfjs().then((m) => m.getDocument({ data: bytes.slice(), enableXfa: false, ...pdfjsAssets }))
+    task = { promise: loading.then((t) => t.promise), destroy: () => loading.then((t) => t.destroy()) }
     docs.set(id, task)
   }
   return task.promise
@@ -85,4 +99,26 @@ export async function pageSize(id: string, bytes: Uint8Array, pageIndex: number)
   const doc = await openDoc(id, bytes)
   const vp = (await doc.getPage(pageIndex + 1)).getViewport({ scale: 1 })
   return { width: vp.width, height: vp.height }
+}
+
+export type PageBlock = TextBlock & { rect: { x: number; y: number; w: number; h: number }; /** CSS font-family: the PDF's own font (loaded by pdf.js when the page is drawn), then its generic family. */ font?: string }
+
+/** Editable text blocks of a page, with their visual boxes. */
+export async function pageTextBlocks(id: string, bytes: Uint8Array, pageIndex: number): Promise<PageBlock[]> {
+  const doc = await openDoc(id, bytes)
+  const page = await doc.getPage(pageIndex + 1)
+  const vp = page.getViewport({ scale: 1 })
+  const tc = await page.getTextContent()
+  const items = (tc.items as (RawItem & { fontName?: string })[]).filter((i) => 'str' in i)
+  const styles = tc.styles as Record<string, { fontFamily?: string }>
+  const fontAt = (o: [number, number]) => {
+    let best: (typeof items)[number] | undefined, d = Infinity
+    for (const i of items) {
+      const dd = Math.hypot(i.transform[4] - o[0], i.transform[5] - o[1])
+      if (dd < d) { d = dd; best = i }
+    }
+    const name = best?.fontName
+    return name ? `"${name}", ${styles[name]?.fontFamily ?? 'sans-serif'}` : undefined
+  }
+  return groupTextItems(items).map((b) => ({ ...b, font: fontAt(b.origin), rect: blockRect(b, (x, y) => vp.convertToViewportPoint(x, y)) }))
 }

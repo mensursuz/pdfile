@@ -8,7 +8,12 @@ import { overlayTextLayers } from '@/lib/pdf/ocr-overlay'
 import { protectPdf, unlockPdf } from '@/lib/pdf/security'
 import { applyRedactions } from '@/lib/pdf/redact'
 import { applyEdits } from '@/lib/pdf/annotate'
+import { editText } from '@/lib/pdf/text-edit'
+import { repairPdf } from '@/lib/pdf/repair'
+import { rasterPdf } from '@/lib/pdf/raster-pdf'
 import { fillForm, readFields } from '@/lib/pdf/forms'
+import { layoutPdf } from '@/lib/flow/layout'
+import { slidesPdf } from '@/lib/flow/slides'
 import { encodeJpeg } from './encode-jpeg'
 import { registerPdfErrorTransfer } from '@/lib/pdf/transfer'
 
@@ -19,7 +24,7 @@ const compressPdf = (bytes: Uint8Array, level: CompressLevel, progress?: (f: num
 
 const api = {
   compressPdf, mergePdfs, splitPdf, extractPages, removePages, organizePdf, imagesToPdf, extractPdfImages,
-  rotateEach, addPageNumbers, addWatermark, cropPages, overlayTextLayers, protectPdf, unlockPdf, applyRedactions, applyEdits, readFields, fillForm }
+  rotateEach, addPageNumbers, addWatermark, cropPages, overlayTextLayers, protectPdf, unlockPdf, applyRedactions, applyEdits, editText, repairPdf, rasterPdf, readFields, fillForm, layoutPdf, slidesPdf }
 export type PdfWorkerApi = typeof api
 
 Comlink.expose(api)

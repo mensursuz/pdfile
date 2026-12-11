@@ -84,7 +84,7 @@ export default function RedactTool() {
           <p className="text-sm text-muted-foreground">{t('redact.drawHint')}</p>
           <PagePreview
             pdf={pdf}
-            width={620}
+            maxWidth={900}
             page={pageIndex}
             onPage={(i) => { setPageIndex(i); setSelected(null) }}
             overlay={(size) => (

@@ -9,8 +9,8 @@ export async function unlockPdf(bytes: Uint8Array, password: string): Promise<Ui
   throw new PdfError('invalid', r.stderr)
 }
 
-export type Permissions = { print: boolean; copy: boolean; modify: boolean; annotate: boolean }
-export const ALL_PERMISSIONS: Permissions = { print: true, copy: true, modify: true, annotate: true }
+import { ALL_PERMISSIONS, type Permissions } from './constants'
+export { ALL_PERMISSIONS, type Permissions }
 
 function randomPassword() {
   const b = crypto.getRandomValues(new Uint8Array(24))

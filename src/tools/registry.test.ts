@@ -5,8 +5,10 @@ import en from '@/i18n/locales/en.json'
 import ru from '@/i18n/locales/ru.json'
 
 describe('tool registry', () => {
-  it('lists all 23 v1 tools from the spec', () => {
-    expect(tools).toHaveLength(23)
+  it('lists the 23 v1 tools from the spec plus the later ones', () => {
+    const later = ['repair', 'pdfa', 'pdfToWord', 'pdfToExcel', 'pdfToPpt', 'wordToPdf', 'excelToPdf', 'pptToPdf', 'htmlToPdf']
+    expect(tools).toHaveLength(23 + later.length)
+    for (const id of later) expect(tools.some((t) => t.id === id)).toBe(true)
   })
   it('has unique ids and paths', () => {
     expect(new Set(tools.map((t) => t.id)).size).toBe(tools.length)

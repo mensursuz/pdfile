@@ -2,7 +2,7 @@ import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
 import {
   Combine, Scissors, Trash2, FileOutput, LayoutGrid, Camera, Minimize2, ScanText, Image,
   FileImage, Images, FileText, RotateCw, ListOrdered, Stamp, Crop, PenLine, FormInput,
-  Unlock, Lock, Signature, EyeOff, GitCompare, type LucideIcon,
+  Unlock, Lock, Signature, EyeOff, GitCompare, Wrench, Archive, FileType2, Sheet, Presentation, FileCode, FileSpreadsheet, FileType, MonitorPlay, type LucideIcon,
 } from 'lucide-react'
 
 export type ToolGroup = 'organize' | 'optimize' | 'toPdf' | 'fromPdf' | 'edit' | 'security'
@@ -27,9 +27,18 @@ export const tools: ToolDef[] = [
   { id: 'scan', path: 'scan', group: 'organize', icon: Camera, component: lazy(() => import('./scan/ScanTool')) },
   { id: 'compress', path: 'compress', group: 'optimize', icon: Minimize2, component: lazy(() => import('./compress/CompressTool')) },
   { id: 'ocr', path: 'ocr', group: 'optimize', icon: ScanText, component: lazy(() => import('./ocr/OcrTool')) },
+  { id: 'repair', path: 'repair', group: 'optimize', icon: Wrench, component: lazy(() => import('./repair/RepairTool')) },
+  { id: 'pdfa', path: 'pdf-to-pdfa', group: 'optimize', icon: Archive, component: lazy(() => import('./pdfa/PdfaTool')) },
   { id: 'imageToPdf', path: 'image-to-pdf', group: 'toPdf', icon: Image, component: lazy(() => import('./image-to-pdf/ImageToPdfTool')) },
+  { id: 'wordToPdf', path: 'word-to-pdf', group: 'toPdf', icon: FileType, component: lazy(() => import('./to-pdf/WordToPdfTool')) },
+  { id: 'excelToPdf', path: 'excel-to-pdf', group: 'toPdf', icon: FileSpreadsheet, component: lazy(() => import('./to-pdf/ExcelToPdfTool')) },
+  { id: 'pptToPdf', path: 'powerpoint-to-pdf', group: 'toPdf', icon: MonitorPlay, component: lazy(() => import('./to-pdf/PptToPdfTool')) },
+  { id: 'htmlToPdf', path: 'html-to-pdf', group: 'toPdf', icon: FileCode, component: lazy(() => import('./to-pdf/HtmlToPdfTool')) },
   { id: 'pdfToImage', path: 'pdf-to-image', group: 'fromPdf', icon: FileImage, component: lazy(() => import('./pdf-to-image/PdfToImageTool')) },
   { id: 'extractImages', path: 'extract-images', group: 'fromPdf', icon: Images, component: lazy(() => import('./extract-images/ExtractImagesTool')) },
+  { id: 'pdfToWord', path: 'pdf-to-word', group: 'fromPdf', icon: FileType2, component: lazy(() => import('./pdf-to-office/PdfToWordTool')) },
+  { id: 'pdfToExcel', path: 'pdf-to-excel', group: 'fromPdf', icon: Sheet, component: lazy(() => import('./pdf-to-office/PdfToExcelTool')) },
+  { id: 'pdfToPpt', path: 'pdf-to-powerpoint', group: 'fromPdf', icon: Presentation, component: lazy(() => import('./pdf-to-office/PdfToPptTool')) },
   { id: 'pdfToText', path: 'pdf-to-text', group: 'fromPdf', icon: FileText, component: lazy(() => import('./pdf-to-text/PdfToTextTool')) },
   { id: 'rotate', path: 'rotate', group: 'edit', icon: RotateCw, component: lazy(() => import('./rotate/RotateTool')) },
   { id: 'pageNumbers', path: 'page-numbers', group: 'edit', icon: ListOrdered, component: lazy(() => import('./page-numbers/PageNumbersTool')) },

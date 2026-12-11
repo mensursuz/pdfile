@@ -83,7 +83,7 @@
     },
     "edit": {
       "title": "PDF-i redaktə et",
-      "desc": "Mətn, şəkil, fiqur və vurğulama əlavə edin."
+      "desc": "Mövcud mətni dəyişin; mətn, şəkil, fiqur və vurğulama əlavə edin."
     },
     "forms": {
       "title": "PDF formları",
@@ -108,6 +108,42 @@
     "compare": {
       "title": "Müqayisə et",
       "desc": "İki PDF arasındakı mətn və vizual fərqləri görün."
+    },
+    "repair": {
+      "title": "PDF-i bərpa et",
+      "desc": "Zədələnmiş və açılmayan PDF-i düzəldin."
+    },
+    "pdfa": {
+      "title": "PDF/A-ya çevir",
+      "desc": "Uzunmüddətli arxiv üçün PDF/A-2b faylı yaradın."
+    },
+    "pdfToWord": {
+      "title": "PDF-dən Word-ə",
+      "desc": "PDF mətnini redaktə edilə bilən DOCX faylına çevirin."
+    },
+    "pdfToExcel": {
+      "title": "PDF-dən Excel-ə",
+      "desc": "PDF-dəki cədvəlləri XLSX sütunlarına köçürün."
+    },
+    "pdfToPpt": {
+      "title": "PDF-dən PowerPoint-ə",
+      "desc": "Hər səhifəni PPTX slaydına çevirin."
+    },
+    "wordToPdf": {
+      "title": "Word → PDF",
+      "desc": "Word sənədlərini (DOCX, DOC) PDF-ə çevirin: kolontitullar, sütunlar, cədvəllər və şəkillər qalır."
+    },
+    "excelToPdf": {
+      "title": "Excel → PDF",
+      "desc": "Excel cədvəllərini (XLSX, XLS) PDF-ə çevirin: rənglər, şəkillər və diaqramlarla."
+    },
+    "pptToPdf": {
+      "title": "PowerPoint → PDF",
+      "desc": "PowerPoint təqdimatlarını (PPTX, PPT) PDF-ə çevirin: hər slayd bir səhifə."
+    },
+    "htmlToPdf": {
+      "title": "HTML → PDF",
+      "desc": "Saxlanmış HTML səhifəsini oxunaqlı PDF sənədinə çevirin."
     }
   },
   "common": {
@@ -140,7 +176,10 @@
     "allPages": "Bütün səhifələr",
     "somePages": "Seçilmiş səhifələr",
     "pagesToProcess": "Səhifələr",
-    "color": "Rəng"
+    "color": "Rəng",
+    "prevPage": "Əvvəlki səhifə",
+    "nextPage": "Növbəti səhifə",
+    "selectFiles": "{{type}} fayllarını seçin"
   },
   "errors": {
     "encrypted": "«{{name}}» şifrəlidir. Əvvəlcə «Şifrəni aç» alətindən istifadə edin.",
@@ -151,7 +190,11 @@
     "notImage": "«{{name}}» dəstəklənən şəkil deyil (JPG, PNG, WebP).",
     "image": "«{{name}}» şəkli oxuna bilmədi.",
     "password": "Şifrə yanlışdır. Yenidən yoxlayın.",
-    "notEncrypted": "«{{name}}» şifrəli deyil — açmağa ehtiyac yoxdur."
+    "notEncrypted": "«{{name}}» şifrəli deyil — açmağa ehtiyac yoxdur.",
+    "wrongType": "«{{name}}» bu alət üçün uyğun fayl növü deyil.",
+    "oldOffice": "«{{name}}» bu formatda oxuna bilmir (RTF, OpenDocument və ya Word 95 və daha köhnə). Onu .docx/.xlsx/.pptx kimi saxlayıb yenidən yoxlayın.",
+    "officeEncrypted": "«{{name}}» parolla qorunur. Parolu Word, Excel və ya PowerPoint-də götürüb yenidən yoxlayın.",
+    "officeInvalid": "«{{name}}» oxuna bilmir: fayl zədələnib və ya Word, Excel, PowerPoint faylı deyil."
   },
   "warnings": {
     "large": "Fayl çox böyükdür ({{size}}, {{pages}} səhifə). Emal yavaş ola bilər və cihazın yaddaşı çatmaya bilər."
@@ -332,7 +375,20 @@
     "done": "{{count}} səhifə tanındı.",
     "nothing": "Bütün səhifələrdə artıq mətn var — OCR lazım deyil.",
     "hint": "Tanınma kompüterinizdə gedir və səhifə başına bir neçə saniyə çəkə bilər.",
-    "saveFailed": "Dil faylları yadda saxlanmadı. Brauzer yaddaşı dolu ola bilər."
+    "saveFailed": "Dil faylları yadda saxlanmadı. Brauzer yaddaşı dolu ola bilər.",
+    "moreLangs": "Daha çox dil",
+    "tur": "Türk",
+    "chi_sim": "Çin (sadələşdirilmiş)",
+    "hin": "Hind",
+    "spa": "İspan",
+    "fra": "Fransız",
+    "ara": "Ərəb",
+    "ben": "Benqal",
+    "por": "Portuqal",
+    "urd": "Urdu",
+    "ind": "İndoneziya",
+    "deu": "Alman",
+    "jpn": "Yapon"
   },
   "unlock": {
     "password": "Şifrə",
@@ -414,7 +470,11 @@
     "pages": "Səhifələr",
     "textDiff": "Mətn fərqi",
     "words": "+{{added}} söz əlavə olunub, −{{removed}} söz silinib",
-    "noText": "Sənədlərdə mətn qatı yoxdur — yalnız vizual müqayisə edildi."
+    "noText": "Sənədlərdə mətn qatı yoxdur — yalnız vizual müqayisə edildi.",
+    "pageMoves": "Səhifələr: {{added}} əlavə olunub, {{removed}} silinib.",
+    "pair": "Orijinal s. {{a}} ↔ yeni s. {{b}}",
+    "pairA": "Orijinal s. {{a}} (silinib)",
+    "pairB": "Yeni s. {{b}} (əlavə olunub)"
   },
   "edit": {
     "tools": "Alətlər",
@@ -426,7 +486,8 @@
       "ellipse": "Ellips",
       "line": "Xətt",
       "highlight": "Vurğula",
-      "whiteout": "Ağ örtük"
+      "whiteout": "Ağ örtük",
+      "retext": "Mətni düzəlt"
     },
     "selectHint": "Elementi seçib sürüşdürün, küncündən böyüdün. Delete — silmək.",
     "drawHint": "Səhifədə sürüşdürərək sahə çəkin.",
@@ -440,7 +501,18 @@
     "empty": "Yuxarıdakı alətlərdən birini seçin və səhifədə çəkin.",
     "whiteoutWarn": "Ağ örtük mətni yalnız gizlədir — altındakı mətn faylda qalır və kopyalana bilər.",
     "trueDelete": "Altdakı mətni həqiqətən sil",
-    "action": "Yadda saxla və yüklə"
+    "action": "Yadda saxla və yüklə",
+    "wrap": "Sətirləri avtomatik keçir",
+    "wrapHint": "Qutunun enini küncündən dartıb dəyişin.",
+    "retextHint": "PDF-dəki mətnin üzərinə klikləyin və dəyişin.",
+    "original": "Əvvəlki",
+    "newText": "Yeni mətn",
+    "revert": "Geri qaytar",
+    "deleteText": "Mətni sil",
+    "retextFont": "Yeni mətn eyni yerdə, PDF-in öz şrifti ilə, eyni ölçü və rəngdə yazılır. Şriftdə lazımi hərf yoxdursa, ən yaxın şrift seçilir.",
+    "noTextOnPage": "Bu səhifədə seçilə bilən mətn yoxdur (skan ola bilər — əvvəlcə OCR edin).",
+    "retextCovered": "{{count}} mətn hissəsi səhifənin məzmununda tapılmadı: köhnə mətn ağ fonla örtüldü (altında qalır).",
+    "retextSimilarFont": "{{count}} mətn hissəsi üçün PDF-in öz şriftində lazımi hərflər yox idi: ən yaxın şrift (serif, sans və ya mono, eyni qalınlıq və maillik) istifadə olundu."
   },
   "forms": {
     "none": "Bu PDF-də doldurula bilən sahə yoxdur. Mətni əl ilə yazmaq üçün «PDF-i redaktə et» alətindən istifadə edin.",
@@ -451,5 +523,49 @@
     "flatten": "Düzləşdir (dəyişdirilə bilməsin)",
     "flattenHint": "Düzləşdirmədən sonra dəyərlər səhifənin bir hissəsinə çevrilir və sahələr silinir.",
     "action": "Doldur və yüklə"
+  },
+  "repair": {
+    "about": "Fayl yenidən qurulur: xarab cədvəl bərpa olunur, oxunmayan hissələr atılır. Orijinal dəyişmir.",
+    "action": "Bərpa et",
+    "unreadable": "Açılmır",
+    "healthy": "Faylda problem tapılmadı, yenidən yazıldı ({{pages}} səhifə).",
+    "fixed": "{{count}} problem düzəldildi ({{pages}} səhifə).",
+    "rebuilt": "Fayl obyekt-obyekt yenidən quruldu ({{pages}} səhifə). Nəticəni yoxlayın.",
+    "rendered": "Strukturu bərpa olunmadı, amma səhifələr oxunurdu: {{pages}} səhifə şəkil + gizli mətn kimi yenidən yaradıldı."
+  },
+  "pdfa": {
+    "quality": "Keyfiyyət",
+    "how": "Hər səhifə şəkil kimi yazılır, mətn isə gizli qat kimi saxlanılır (axtarış və kopyalama işləyir). Linklər, formlar və şərhlər qalmır. Fayl PDF/A-2b tələblərinə uyğun yazılır.",
+    "action": "PDF/A-ya çevir",
+    "done": "PDF/A-2b faylı hazırdır, mətn axtarıla bilir.",
+    "noText": "PDF/A-2b hazırdır, amma faylda mətn qatı yox idi (skan). Axtarış üçün əvvəlcə OCR edin."
+  },
+  "pdfToOffice": {
+    "pictures": "Səhifə şəkillərini də əlavə et",
+    "sheets": "Vərəqlər",
+    "sheetPerPage": "Hər səhifə ayrı vərəq",
+    "oneSheet": "Hamısı bir vərəqdə",
+    "about": {
+      "docx": "Mətn başlıqlar, abzaslar və siyahılar kimi köçürülür. Mürəkkəb tərtibat (sütunlar, cədvəllər) sadələşdirilir; mətni olmayan səhifələr şəkil kimi əlavə olunur.",
+      "xlsx": "Mətn sətir-sətir köçürülür, sütunlar mətnin yerinə görə təyin olunur; rəqəmlər rəqəm kimi yazılır.",
+      "pptx": "Hər səhifə slayda şəkil kimi yerləşdirilir, səhifənin mətni slaydın qeydlərinə yazılır."
+    },
+    "action": {
+      "docx": "Word-ə çevir",
+      "xlsx": "Excel-ə çevir",
+      "pptx": "PowerPoint-ə çevir"
+    },
+    "scanPages": "{{count}} səhifədə mətn yox idi (skan) — onlar şəkil kimi əlavə olundu. Mətn üçün əvvəlcə OCR edin.",
+    "noText": "PDF-də mətn qatı yoxdur (skan) — cədvəl boş çıxdı. Əvvəlcə OCR edin."
+  },
+  "officeToPdf": {
+    "action": "PDF-ə çevir",
+    "skipped": "{{count}} element (köhnə formatlı faylda diaqram, şəkil, video və ya daxili obyekt) çəkilə bilmədi və buraxıldı.",
+    "about": {
+      "docx": "Mətn, siyahılar, cədvəllər, şəkillər, mətn qutuları, kolontitullar, səhifə nömrələri, sütunlar və səhifə ölçüsü köçürülür. Şriftlər eyni növ (serif/sans/mono) Noto şrifti ilə əvəz olunur. Köhnə .doc fayllarında şəkillər və mətn qutuları buraxılır.",
+      "xlsx": "Görünən vərəqlər sütun enləri, xana rəngləri, şriftlər və düzləndirmə ilə çıxır; şəkillər və diaqramlar (sütun, xətt, sahə, dairə, nöqtə) vektor kimi çəkilir. Köhnə .xls fayllarında diaqram və şəkillər buraxılır.",
+      "pptx": "Mətn, fiqurlar (fırlanma və əks etdirmə ilə), şəkillər, cədvəllər, diaqramlar, SmartArt, kölgə və şəffaflıq çəkilir; qradiyentlər orta rəngdə verilir. Köhnə .ppt fayllarında diaqramlar və daxili obyektlər buraxılır.",
+      "html": "Səhifənin mətni və quruluşu PDF sənədinə çevrilir. Xarici şəkillər, stillər və skriptlər yüklənmir — yalnız faylın içindəki (data:) şəkillər."
+    }
   }
 }

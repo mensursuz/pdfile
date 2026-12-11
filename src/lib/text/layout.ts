@@ -36,28 +36,36 @@ function median(xs: number[]): number {
   return s[Math.floor(s.length / 2)]
 }
 
-export function pagesToMarkdown(pages: Line[][]): string {
+/** A structural block of a page's text. */
+export type Block = { kind: 'h1' | 'h2' | 'p' | 'li'; text: string }
+
+/** Headings (by size against the body text), bullet items and paragraphs (by line spacing). */
+export function pagesToBlocks(pages: Line[][]): Block[][] {
   const body = median(pages.flat().map((l) => l.size))
-  const rendered = pages.map((lines) => {
-    const blocks: string[] = []
+  return pages.map((lines) => {
+    const blocks: Block[] = []
     let para: string[] = []
-    const flush = () => { if (para.length) blocks.push(para.join(' ')); para = [] }
+    const flush = () => {
+      if (para.length) blocks.push({ kind: 'p', text: para.join(' ').replace(/(\p{L})- (\p{Ll})/gu, '$1$2') })
+      para = []
+    }
     lines.forEach((l, i) => {
       const prev = lines[i - 1]
       const ratio = l.size / body
-      if (ratio >= 1.5 || ratio >= 1.2) {
-        flush()
-        blocks.push(`${ratio >= 1.5 ? '#' : '##'} ${l.text}`)
-        return
-      }
+      if (ratio >= 1.2) { flush(); blocks.push({ kind: ratio >= 1.5 ? 'h1' : 'h2', text: l.text }); return }
       const bullet = /^[•·▪‣◦-]\s*/.exec(l.text)
-      if (bullet) { flush(); blocks.push(`- ${l.text.slice(bullet[0].length)}`); return }
+      if (bullet) { flush(); blocks.push({ kind: 'li', text: l.text.slice(bullet[0].length) }); return }
       if (prev && prev.y - l.y > Math.max(prev.size, l.size) * 1.5 * 1.2) flush()
       para.push(l.text)
     })
     flush()
-    return blocks.join('\n\n')
+    return blocks
   })
+}
+
+const MD = { h1: '# ', h2: '## ', li: '- ', p: '' }
+export function pagesToMarkdown(pages: Line[][]): string {
+  const rendered = pagesToBlocks(pages).map((blocks) => blocks.map((b) => MD[b.kind] + b.text).join('\n\n'))
   return rendered.filter(Boolean).join('\n\n---\n\n') + '\n'
 }
 

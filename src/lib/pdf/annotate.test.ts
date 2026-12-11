@@ -41,4 +41,13 @@ describe('applyEdits', () => {
     const texts = await pageTexts(out)
     expect(texts[0].map((t) => t.str)).toEqual(['Qalın', 'ikinci sətir'])
   })
+
+  it('wraps text to the box width when wrap is on', async () => {
+    const item: EditItem = { page: 0, kind: 'text', text: 'Bakı Gəncə Şəki Quba Lənkəran', size: 12, color: '#000000', wrap: true, x: 50, y: 50, w: 70, h: 15 }
+    const out = await applyEdits(await blank([0]), [item], fonts())
+    const lines = (await pageTexts(out))[0]
+    expect(lines.length).toBeGreaterThan(1)
+    expect(lines.map((t) => t.str).join(' ')).toBe('Bakı Gəncə Şəki Quba Lənkəran')
+    for (const t of lines) expect(t.width).toBeLessThanOrEqual(70.5)
+  })
 })

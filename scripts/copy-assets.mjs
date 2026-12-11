@@ -17,7 +17,8 @@ copyFileSync('node_modules/tesseract.js/dist/worker.min.js', 'public/vendor/tess
 for (const v of ['', '-simd', '-relaxedsimd']) {
   copyFileSync(`node_modules/tesseract.js-core/tesseract-core${v}-lstm.wasm.js`, `public/vendor/tesseract/core/tesseract-core${v}-lstm.wasm.js`)
 }
-for (const lang of ['aze', 'aze_cyrl', 'eng', 'rus']) {
+const OCR_LANGS = ['aze', 'aze_cyrl', 'eng', 'rus', 'tur', 'chi_sim', 'hin', 'spa', 'fra', 'ara', 'ben', 'por', 'urd', 'ind', 'deu', 'jpn']
+for (const lang of OCR_LANGS) {
   copyFileSync(`node_modules/@tesseract.js-data/${lang}/4.0.0_best_int/${lang}.traineddata.gz`, `public/vendor/tesseract/lang/${lang}.traineddata.gz`)
 }
 console.log('assets copied')

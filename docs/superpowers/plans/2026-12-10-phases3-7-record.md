@@ -92,6 +92,49 @@ test olunur) → `src/workers/pdf.worker.ts` (Comlink) → `src/tools/<alət>/` 
 - Gizlətmə və "həqiqətən sil" seçimindən sonra həmin səhifələr şəkildir. Mətni
   seçmək üçün OCR təklif olunur.
 - Mətn axtarışı mətn qatı olmayan (skan) səhifələrdə işləmir.
-- Müqayisə səhifələri nömrəyə görə qarşılaşdırır: əlavə edilmiş bir səhifə ondan
-  sonrakı bütün səhifələri "dəyişib" göstərir.
 - Telefonda böyük PDF-lərdə (yaddaş) OCR və müqayisə yavaş ola bilər.
+
+## İstifadəçi rəyindən sonra (2026-12-11)
+
+- **OCR:** dillərin siyahısı və "offline hazırdır" statusu fayl seçilməzdən əvvəl görünür.
+  Dünyanın ən çox işlənən 10 dili əlavə olunub (zh, hi, es, fr, ar, bn, pt, ur, id, de, ja).
+- **Redaktor:**
+  - Mətn qutusu sətirləri avtomatik keçirir.
+  - "Mətni düzəlt" rejimi PDF-dəki mövcud mətni dəyişir (`text-edit.ts`). Mətn
+    tapılmasa, sahə ağ ilə örtülür və yeni mətn üstə yazılır.
+- **Müqayisə:** səhifələr məzmuna görə uyğunlaşdırılır (Needleman–Wunsch). Ortaya
+  əlavə olunan və ya silinən səhifə qalanlarını "dəyişib" göstərmir.
+- **Önizləmə:** mobil və desktopda daha böyükdür.
+- **Sürət:** pdf.js və JSZip lazy yüklənir. Lighthouse mobil nəticələri:
+  - edit: 77 → 93
+  - merge: 86 → 94
+  - a11y, best practices və SEO: 100
+- **PDF bərpası:**
+  - Əvvəl qpdf, alınmasa pdf-lib ilə obyektlər yenidən qurulur.
+  - Bu da alınmasa, pdf.js səhifələri çəkə bilirsə, PDF şəkil və gizli mətn qatından yenidən yığılır.
+- **PDF/A-2b:** səhifələr JPEG şəklə və görünməz mətn qatına çevrilir, XMP, sRGB
+  OutputIntent və ID əlavə olunur. veraPDF yoxlamasından keçir.
+- **PDF → Word/Excel/PowerPoint:**
+  - DOCX əl ilə yazılır: başlıqlar, siyahılar; skan səhifələr şəkil kimi.
+  - XLSX: mətn sütunlara bölünür, rəqəmlər ədəd kimi yazılır.
+  - PPTX (pptxgenjs): hər səhifə slayd şəkli olur, mətni qeydlərdə saxlanır.
+- **Word/Excel/PowerPoint/HTML → PDF:**
+  - `src/lib/flow/layout.ts`: başlıqlar, abzaslar, siyahılar, cədvəllər (başlıq sətri
+    yeni səhifədə təkrarlanır), şəkillər, keçidlər.
+  - Word: öz DOCX oxuyucumuz (`read-docx.ts`): üslublar və irsi, nömrələmə, tablar,
+    kolontitullar (ilk səhifə ayrıca), PAGE/NUMPAGES sahələri, bölmələr və sütunlar,
+    mətn qutuları (wps/VML), cədvəl xətləri və birləşmələri, səhifə ölçüsü, haşiyələr.
+  - Excel: öz XLSX oxuyucumuz (tarix, faiz, ədəd formatları, birləşmiş xanalar, gizli
+    vərəqlər buraxılır), xana rəngləri, şriftlər, xətlər, sütun enləri, şəkillər və
+    diaqramlar (`read-chart.ts` → `flow/chart.ts`, vektor).
+  - PowerPoint: öz PPTX oxuyucumuz (placeholder-lərin layout/master-dən irsi, tema
+    rəngləri, qruplar, cədvəllər, şəkillər, fonlar), fırlanma və əks etdirmə, ~60 hazır
+    fiqur + custGeom (`flow/geometry.ts`), kölgə, şəffaflıq, oxlar, diaqramlar, SmartArt
+    (hazır çəkilmiş `dsp` forması). Qradiyent orta rəngdir.
+  - Köhnə Office 97–2003: `cfb.ts` (OLE konteyneri), `read-doc.ts` (piece table,
+    FKP, sprm, üslublar, siyahılar, cədvəllər, bölmələr, kolontitullar), `read-xls.ts`
+    (BIFF8: SST, XF, rənglər, birləşmələr, sütun enləri), `read-ppt.ts` (persist
+    directory, slayd mətnləri, OfficeArt fiqurları, şəkillər). .doc-da şəkil/mətn
+    qutusu, .xls-də diaqram/şəkil, .ppt-də diaqram/OLE buraxılır və sayı bildirilir.
+    Word 95 və daha köhnə, RTF və OpenDocument üçün aydın mesaj var; parollu fayl üçün də.
+  - Şriftlər Noto-dur (sans/serif/mono, sənədin şriftinin növünə görə).

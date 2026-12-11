@@ -250,9 +250,10 @@ try {
   scanned.addPage([ocrImg.width * 72 / 150, ocrImg.height * 72 / 150]).drawImage(ocrImg, { x: 0, y: 0, width: ocrImg.width * 72 / 150, height: ocrImg.height * 72 / 150 })
   const scannedFile = { name: 'skan.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await scanned.save()) }
   await page.goto(`${BASE}/ocr`)
-  await page.locator('input[type=file]').setInputFiles([scannedFile])
+  check(await page.getByText('Daha çox dil').waitFor().then(() => page.getByText('2.9 MB').isVisible(), () => false), 'ocr: language list and sizes visible before choosing a file')
   await page.getByRole('button', { name: 'Offline üçün yüklə' }).click()
-  check(await page.getByText('offline hazırdır').first().waitFor({ timeout: 30000 }).then(() => true, () => false), 'ocr: languages stored for offline use')
+  check(await page.getByText('offline hazırdır').first().waitFor({ timeout: 30000 }).then(() => true, () => false), 'ocr: languages stored for offline use (before choosing a file)')
+  await page.locator('input[type=file]').setInputFiles([scannedFile])
   await page.getByRole('button', { name: 'OCR et' }).click()
   await page.getByRole('heading', { name: 'Hazırdır!' }).waitFor({ timeout: 120000 })
   r = await download(() => page.getByRole('button', { name: /^Yüklə$/ }).click())
@@ -289,19 +290,22 @@ try {
   r = await finish()
   check((await pageCount(r.bytes)) === 3, 'unlock: decrypted file opens')
 
+  // Large pages: make the whole preview fit in the viewport for mouse drags.
+  await page.setViewportSize({ width: 1280, height: 1600 })
   // Redact: text search + a hand-drawn box
   await page.goto(`${BASE}/redact`)
   await page.locator('input[type=file]').setInputFiles([c])
   await page.getByLabel('Mətn axtar').fill('page 3')
   await page.getByRole('button', { name: 'Hamısını işarələ' }).click()
   check(await page.getByText('1 nəticə tapıldı və işarələndi.').waitFor({ timeout: 10000 }).then(() => true, () => false), 'redact: search marks a match')
-  await page.getByRole('button', { name: '›' }).click() // page 4
+  await page.getByRole('button', { name: 'Növbəti səhifə' }).click() // page 4
   const img = page.locator('img[draggable=false]').first()
   await img.waitFor()
   const bb = await img.boundingBox()
-  await page.mouse.move(bb.x + 10, bb.y + bb.height - 85)
+  const rs = bb.width / 403 // CSS px per pt (page 4 is 403 pt wide)
+  await page.mouse.move(bb.x + 5 * rs, bb.y + 430 * rs)
   await page.mouse.down()
-  await page.mouse.move(bb.x + 150, bb.y + bb.height - 30, { steps: 5 })
+  await page.mouse.move(bb.x + 120 * rs, bb.y + 475 * rs, { steps: 5 })
   await page.mouse.up()
   check(await page.getByText('İşarələnmiş sahələr: 2 (2 səhifədə)').isVisible(), 'redact: drawn box added')
   await page.getByRole('button', { name: 'Gizlət və yüklə' }).click()
@@ -320,7 +324,7 @@ try {
   await page.mouse.up()
   await page.getByRole('button', { name: 'Bu imzanı istifadə et' }).click()
   check(await page.getByText('Yerləşdirilib: 1').waitFor({ timeout: 5000 }).then(() => true, () => false), 'sign: drawn signature placed')
-  await page.getByRole('button', { name: '›' }).click()
+  await page.getByRole('button', { name: 'Növbəti səhifə' }).click()
   await page.getByRole('button', { name: 'Yenisi' }).click()
   await page.getByRole('radio', { name: 'Yaz' }).evaluate((el) => el.click())
   await page.getByLabel('Adınız').fill('Məmməd Əliyev')
@@ -334,20 +338,24 @@ try {
   check(r.name === 'b-signed.pdf' && xobjs(0) === 1 && xobjs(1) === 1 && xobjs(2) === 0, 'sign: images on pages 1 and 2')
 
   // ---- Phase 6: edit ----
-  await page.setViewportSize({ width: 1280, height: 1100 })
   await page.goto(`${BASE}/edit`)
   await page.locator('input[type=file]').setInputFiles([c])
   const ei = page.locator('img[draggable=false]').first()
   await ei.waitFor()
   const eb = await ei.boundingBox()
-  const dragOn = async (x1, y1, x2, y2) => { await page.mouse.move(eb.x + x1, eb.y + y1); await page.mouse.down(); await page.mouse.move(eb.x + x2, eb.y + y2, { steps: 4 }); await page.mouse.up() }
-  await page.getByRole('button', { name: 'Mətn' }).click()
-  await dragOn(100, 100, 250, 140)
+  const es = eb.width / 400 // CSS px per pt
+  const dragOn = async (x1, y1, x2, y2) => { await page.mouse.move(eb.x + x1 * es, eb.y + y1 * es); await page.mouse.down(); await page.mouse.move(eb.x + x2 * es, eb.y + y2 * es, { steps: 4 }); await page.mouse.up() }
+  await page.getByRole('button', { name: 'Mətn', exact: true }).click()
+  await dragOn(80, 80, 200, 110)
+  const tbox = page.getByRole('button', { name: 'Mətn, Səhifə 1' })
+  await page.getByLabel('Mətn', { exact: true }).fill('Salam, Şəki! Bu cümlə qutuya sığmır və özü keçir')
+  const tb = await tbox.boundingBox()
+  check(Math.abs(tb.width - 120 * es) < 3 && tb.height > 2.5 * 14 * 1.25 * es, `edit: long text wraps inside the drawn box (${Math.round(tb.width)}×${Math.round(tb.height)})`)
   await page.getByLabel('Mətn', { exact: true }).fill('Salam, Şəki!')
   await page.getByRole('button', { name: 'Düzbucaqlı' }).click()
-  await dragOn(100, 200, 300, 300)
+  await dragOn(80, 160, 240, 240)
   await page.getByRole('button', { name: 'Ağ örtük' }).click()
-  await dragOn(40, eb.height - 75, 150, eb.height - 35)
+  await dragOn(30, 430, 120, 475)
   await page.screenshot({ path: join(dir, 'edit.png') })
   await page.getByLabel('Altdakı mətni həqiqətən sil').click()
   await page.getByRole('button', { name: 'Yadda saxla və yüklə' }).click()
@@ -355,6 +363,23 @@ try {
   saveTo('edited.pdf', r.bytes)
   const et = await pdfText(r.bytes)
   check(et[0].includes('Salam, Şəki!') && !et[0].includes('page 1') && et[1].includes('page 2'), `edit: text added, whited-out text truly gone (${JSON.stringify(et.slice(0, 2))})`)
+  // Edit existing text in place
+  await page.goto(`${BASE}/edit`)
+  await page.locator('input[type=file]').setInputFiles([c])
+  await page.locator('img[draggable=false]').first().waitFor()
+  await page.getByRole('button', { name: 'Mətni düzəlt' }).click()
+  await page.getByRole('button', { name: 'Mətni düzəlt: page 1' }).click()
+  await page.getByLabel('Yeni mətn').fill('Birinci səhifə')
+  check(await page.getByText('Birinci səhifə').first().isVisible(), 'edit: edited text previewed on the page')
+  await page.getByRole('button', { name: 'Növbəti səhifə' }).click()
+  await page.getByRole('button', { name: 'Mətni düzəlt: page 2' }).click()
+  await page.getByRole('button', { name: 'Mətni sil' }).click()
+  await page.screenshot({ path: join(dir, 'retext.png') })
+  await page.getByRole('button', { name: 'Yadda saxla və yüklə' }).click()
+  r = await finish()
+  saveTo('retext.pdf', r.bytes)
+  const rt = await pdfText(r.bytes)
+  check(rt[0].includes('Birinci səhifə') && !rt[0].includes('page 1') && !rt[1].includes('page 2') && rt[2].includes('page 3'), `edit: existing text replaced and deleted in place (${JSON.stringify(rt.slice(0, 3))})`)
 
   await page.setViewportSize({ width: 1280, height: 720 })
 
@@ -386,10 +411,151 @@ try {
   await page.getByRole('heading', { name: 'Hazırdır!' }).waitFor({ timeout: 30000 })
   check(await page.getByText(/5 səhifədən \d+-də vizual fərq var/).isVisible(), 'compare: summary shown')
   check((await page.getByTestId('text-diff').locator('ins').allTextContents()).join(' ').includes('page 4'), 'compare: text diff shows added page text')
-  await page.getByRole('button', { name: '5', exact: true }).click()
+  await page.getByRole('button', { name: 'Yeni s. 5 (əlavə olunub)' }).click()
   check(await page.getByText('Yalnız yeni versiyada var').isVisible(), 'compare: page 5 only in new version')
   r = await download(() => page.getByRole('button', { name: /^Yüklə$/ }).click())
   check((await pageCount(r.bytes)) === 3, 'compare: report PDF has a diff page per common page')
+  // A page inserted in the middle must not make every later page "changed".
+  const textPdf = async (name, texts) => {
+    const doc = await PDFDocument.create()
+    const font = await doc.embedFont(StandardFonts.Helvetica)
+    for (const t of texts) doc.addPage([400, 500]).drawText(t, { x: 40, y: 400, size: 16, font })
+    return { name: `${name}.pdf`, mimeType: 'application/pdf', buffer: Buffer.from(await doc.save()) }
+  }
+  const chapters = ['Introduction to the report', 'Budget for the next year', 'Staff and hiring plans', 'Summary and signatures']
+  await page.goto(`${BASE}/compare`)
+  await page.locator('input[type=file]').setInputFiles([
+    await textPdf('v1', chapters),
+    await textPdf('v2', [chapters[0], 'A brand new appendix page', ...chapters.slice(1)]),
+  ])
+  await page.getByRole('button', { name: 'Müqayisə et' }).click()
+  await page.getByRole('heading', { name: 'Hazırdır!' }).waitFor({ timeout: 30000 })
+  check(await page.getByText(/5 səhifədən 1-də vizual fərq var.*Səhifələr: 1 əlavə olunub, 0 silinib/).isVisible(), 'compare: inserted middle page detected, later pages paired')
+  check(await page.getByRole('button', { name: 'Orijinal s. 4 ↔ yeni s. 5' }).isVisible(), 'compare: page 4 paired with new page 5')
+
+  // Repair: a file whose cross-reference table points to the wrong places
+  {
+    const good = await PDFDocument.create()
+    const font = await good.embedFont(StandardFonts.Helvetica)
+    for (let i = 0; i < 3; i++) good.addPage([300, 400]).drawText(`page ${i + 1}`, { x: 30, y: 300, size: 14, font })
+    const latin = Buffer.from(await good.save({ useObjectStreams: false })).toString('latin1')
+    const broken = latin.replace(/(\d{10}) 00000 n/g, (_, n) => `${String(Number(n) + 7).padStart(10, '0')} 00000 n`)
+    await page.goto(`${BASE}/repair`)
+    await page.locator('input[type=file]').setInputFiles([{ name: 'xarab.pdf', mimeType: 'application/pdf', buffer: Buffer.from(broken, 'latin1') }])
+    await page.getByRole('button', { name: 'Bərpa et' }).click()
+    r = await finish()
+    const rt = await pdfText(r.bytes)
+    check(r.name === 'xarab-repaired.pdf' && rt.length === 3 && rt[2].includes('page 3'), `repair: broken xref rebuilt (${JSON.stringify(rt)})`)
+  }
+
+  // PDF/A
+  await page.goto(`${BASE}/pdf-to-pdfa`)
+  await page.locator('input[type=file]').setInputFiles([b])
+  await page.getByRole('button', { name: 'PDF/A-ya çevir' }).click()
+  r = await finish()
+  saveTo('pdfa.pdf', r.bytes)
+  const pt = await pdfText(r.bytes)
+  check(r.name === 'b-pdfa.pdf' && pt.length === 3 && pt[1].includes('page 2') && r.bytes.toString('latin1').includes('pdfaid:part'), `pdfa: PDF/A with hidden text (${JSON.stringify(pt)})`)
+
+  // PDF → Word / Excel / PowerPoint
+  {
+    const { default: JSZip } = await import('jszip')
+    const zipText = async (bytes, re) => {
+      const z = await JSZip.loadAsync(bytes)
+      const names = Object.keys(z.files).filter((n) => re.test(n))
+      return { names, text: (await Promise.all(names.map((n) => z.file(n).async('string')))).join('\n') }
+    }
+    await page.goto(`${BASE}/pdf-to-word`)
+    await page.locator('input[type=file]').setInputFiles([c])
+    await page.getByRole('button', { name: 'Word-ə çevir' }).click()
+    r = await finish()
+    const w = await zipText(r.bytes, /^word\/document\.xml$/)
+    check(r.name === 'c.docx' && w.text.includes('page 1') && w.text.includes('page 5'), 'pdf-to-word: DOCX with the page text')
+
+    const tdoc = await PDFDocument.create()
+    const tf = await tdoc.embedFont(StandardFonts.Helvetica)
+    const tp = tdoc.addPage([500, 400])
+    ;[['Name', 'Amount'], ['Ali', '1,500.25'], ['Aynur', '750']].forEach((row, i) => row.forEach((v, k) => tp.drawText(v, { x: 40 + k * 200, y: 350 - i * 20, size: 12, font: tf })))
+    await page.goto(`${BASE}/pdf-to-excel`)
+    await page.locator('input[type=file]').setInputFiles([{ name: 'cedvel.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await tdoc.save()) }])
+    await page.getByRole('button', { name: 'Excel-ə çevir' }).click()
+    r = await finish()
+    const x = await zipText(r.bytes, /^xl\/worksheets\/sheet1\.xml$/)
+    check(r.name === 'cedvel.xlsx' && x.text.includes('<c r="B2"><v>1500.25</v></c>') && x.text.includes('<c r="A3" t="inlineStr"><is><t xml:space="preserve">Aynur</t>'), 'pdf-to-excel: table cells and numbers in columns')
+
+    await page.goto(`${BASE}/pdf-to-powerpoint`)
+    await page.locator('input[type=file]').setInputFiles([b])
+    await page.getByRole('button', { name: 'PowerPoint-ə çevir' }).click()
+    r = await finish()
+    const pp = await zipText(r.bytes, /^ppt\/(slides\/slide\d+|notesSlides\/notesSlide\d+)\.xml$/)
+    check(r.name === 'b.pptx' && pp.names.filter((n) => n.includes('slides/slide')).length === 3 && pp.text.includes('page 2'), 'pdf-to-powerpoint: a slide per page, text in notes')
+
+    // ---- Office / HTML → PDF ----
+    const fx = (n, mimeType) => ({ name: n, mimeType, buffer: readFileSync(`src/test/fixtures/${n}`) })
+    await page.goto(`${BASE}/word-to-pdf`)
+    check(await page.getByText('Word (.docx, .doc) fayllarını seçin').waitFor({ timeout: 5000 }).then(() => true, () => false), 'word-to-pdf: asks for .docx files')
+    await page.locator('input[type=file]').setInputFiles([fx('doc.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document')])
+    await page.getByRole('button', { name: 'PDF-ə çevir' }).click()
+    r = await finish()
+    const keep = (r) => { if (process.env.SMOKE_OUT) writeFileSync(join(process.env.SMOKE_OUT, r.name), r.bytes) }
+    keep(r)
+    let txt = (await pdfText(r.bytes)).join(' ')
+    check(r.name === 'doc.pdf' && ['Müqavilə', 'Tərəflər', 'qalın', 'Birinci bənd', 'İkinci bənd'].every((s) => txt.includes(s)), 'word-to-pdf: headings, runs and list items in the PDF')
+
+    await page.goto(`${BASE}/excel-to-pdf`)
+    await page.locator('input[type=file]').setInputFiles([fx('book.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')])
+    await page.getByRole('button', { name: 'PDF-ə çevir' }).click()
+    r = await finish()
+    keep(r)
+    txt = (await pdfText(r.bytes)).join(' ')
+    check(r.name === 'book.pdf' && txt.includes('15.03.2026') && txt.includes('Birləşmiş xana') && !txt.includes('görünməz'), 'excel-to-pdf: formatted values, merged cells, hidden sheet left out')
+
+    await page.goto(`${BASE}/powerpoint-to-pdf`)
+    await page.locator('input[type=file]').setInputFiles([fx('deck.pptx', 'application/vnd.openxmlformats-officedocument.presentationml.presentation')])
+    await page.getByRole('button', { name: 'PDF-ə çevir' }).click()
+    r = await finish()
+    keep(r)
+    txt = (await pdfText(r.bytes)).join(' ')
+    const deckDoc = await PDFDocument.load(r.bytes)
+    check(r.name === 'deck.pdf' && deckDoc.getPageCount() === 3 && Math.round(deckDoc.getPage(0).getWidth()) === 720 && txt.includes('Rüblük hesabat') && txt.includes('Qutu mətni'), 'powerpoint-to-pdf: a page per slide at slide size, with the text')
+
+    await page.goto(`${BASE}/html-to-pdf`)
+    const html = '<!doctype html><html><head><meta charset="windows-1251"><title>Sınaq</title></head><body><h1>Salam</h1><p>Bu <b>HTML</b> səhifəsidir.</p><ul><li>bir</li><li>iki</li></ul><table><tr><th>A</th><th>B</th></tr><tr><td>1</td><td>2</td></tr></table><img src="https://example.com/x.png"></body></html>'
+    await page.locator('input[type=file]').setInputFiles([{ name: 'sehife.html', mimeType: 'text/html', buffer: Buffer.from(html.replace('windows-1251', 'utf-8')) }])
+    await page.getByRole('button', { name: 'PDF-ə çevir' }).click()
+    r = await finish()
+    keep(r)
+    txt = (await pdfText(r.bytes)).join(' ')
+    check(r.name === 'sehife.pdf' && ['Salam', 'səhifəsidir', 'bir', 'iki'].every((s) => txt.includes(s)), 'html-to-pdf: text, lists and tables; remote images ignored')
+
+    await page.goto(`${BASE}/word-to-pdf`)
+    await page.locator('input[type=file]').setInputFiles([fx('old.doc', 'application/msword')])
+    await page.getByRole('button', { name: 'PDF-ə çevir' }).click()
+    r = await finish()
+    keep(r)
+    txt = (await pdfText(r.bytes)).join(' ')
+    check(r.name === 'old.pdf' && txt.includes('Səhifə'), 'word-to-pdf: an old .doc file converts')
+
+    await page.goto(`${BASE}/word-to-pdf`)
+    await page.locator('input[type=file]').setInputFiles([{ name: 'zedeli.doc', mimeType: 'application/msword', buffer: Buffer.from('x') }])
+    check(await page.getByText('fayl zədələnib').waitFor({ timeout: 5000 }).then(() => true, () => false), 'word-to-pdf: a broken .doc gets a clear error')
+    await page.locator('input[type=file]').setInputFiles([{ name: 'metn.rtf', mimeType: 'application/rtf', buffer: Buffer.from('{\\rtf1 x}') }])
+    check(await page.getByText('bu formatda oxuna bilmir').waitFor({ timeout: 5000 }).then(() => true, () => false), 'word-to-pdf: RTF gets a clear error')
+
+    await page.goto(`${BASE}/excel-to-pdf`)
+    await page.locator('input[type=file]').setInputFiles([fx('old.xls', 'application/vnd.ms-excel')])
+    await page.getByRole('button', { name: 'PDF-ə çevir' }).click()
+    r = await finish()
+    keep(r)
+    check(r.name === 'old.pdf' && (await pdfText(r.bytes)).join(' ').length > 20, 'excel-to-pdf: an old .xls file converts')
+
+    await page.goto(`${BASE}/powerpoint-to-pdf`)
+    await page.locator('input[type=file]').setInputFiles([fx('old.ppt', 'application/vnd.ms-powerpoint')])
+    await page.getByRole('button', { name: 'PDF-ə çevir' }).click()
+    r = await finish()
+    keep(r)
+    check(r.name === 'old.pdf' && (await pdfText(r.bytes)).join(' ').includes('Köhnə təqdimat'), 'powerpoint-to-pdf: an old .ppt file converts')
+  }
 
   // ---- Phase 7: offline (service worker) ----
   await page.goto(`${BASE}/`)
@@ -402,8 +568,8 @@ try {
   r = await finish()
   check((await pageCount(r.bytes)) === 5, 'offline: merge works with the network off')
   await page.goto(`${BASE}/ocr`)
-  await page.locator('input[type=file]').setInputFiles([scannedFile])
   check(await page.getByText('offline hazırdır').first().waitFor({ timeout: 10000 }).then(() => true, () => false), 'offline: OCR languages still marked offline')
+  await page.locator('input[type=file]').setInputFiles([scannedFile])
   await page.getByRole('radio', { name: 'Mətn (.txt)' }).evaluate((el) => el.click())
   await page.getByRole('button', { name: 'OCR et' }).click()
   await page.getByRole('heading', { name: 'Hazırdır!' }).waitFor({ timeout: 120000 })

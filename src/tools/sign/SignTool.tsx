@@ -57,7 +57,7 @@ export default function SignTool() {
         <div className="">
           <PagePreview
             pdf={pdf}
-            width={620}
+            maxWidth={900}
             page={pageIndex}
             onPage={(i) => { setPageIndex(i); setSelected(null) }}
             overlay={(size) => (

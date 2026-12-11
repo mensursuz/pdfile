@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Circle, Eraser, Highlighter, ImagePlus, Minus, MousePointer2, PenLine, Square, Trash2, Type, type LucideIcon } from 'lucide-react'
+import { Circle, Eraser, Highlighter, ImagePlus, Minus, MousePointer2, PenLine, RotateCcw, Square, TextCursorInput, Trash2, Type, type LucideIcon } from 'lucide-react'
 import './edit-font.css'
 import { ToolShell } from '@/components/tool/ToolShell'
 import { PagePreview } from '@/components/tool/PagePreview'
@@ -14,40 +14,61 @@ import { Segmented } from '@/components/ui/segmented'
 import { useToolFiles } from '@/hooks/useToolFiles'
 import { throwIfAborted, useJob, yieldToUI } from '@/hooks/useJob'
 import { newId } from '@/lib/files'
-import { pageSize } from '@/lib/pdfjs'
-import { loadFont } from '@/lib/fonts'
+import { pageSize, pageTextBlocks, releaseThumbnails, type PageBlock } from '@/lib/pdfjs'
+import { loadFace, loadFont } from '@/lib/fonts'
+import * as Comlink from 'comlink'
 import { flattenPage } from '@/lib/flatten-page'
 import { runInWorker } from '@/lib/worker-client'
 import { outputName } from '@/lib/download'
-import { LINE_HEIGHT, type EditItem } from '@/lib/pdf/annotate'
+import type { EditItem } from '@/lib/pdf/annotate'
+import type { TextEdit } from '@/lib/pdf/text-edit'
+import { LINE_HEIGHT } from '@/lib/pdf/constants'
 import type { VisualRect } from '@/lib/pdf/geometry'
 import type { FlatPage } from '@/lib/pdf/redact'
+import { wrapText } from '@/lib/text/wrap'
 import { cn } from '@/lib/utils'
 
 type Item = EditItem & { id: string; url?: string }
 type Kind = Item['kind']
-type Mode = 'select' | Exclude<Kind, 'image'>
+type Mode = 'select' | 'retext' | Exclude<Kind, 'image'>
+/** An edit of existing text: the block as found and its new text. */
+type Retext = { page: number; block: PageBlock; text: string }
 const FONT = '"Noto Sans PDF", "Noto Sans", sans-serif'
 
 const MODES: { mode: Mode; icon: LucideIcon }[] = [
-  { mode: 'select', icon: MousePointer2 }, { mode: 'text', icon: Type }, { mode: 'rect', icon: Square },
+  { mode: 'select', icon: MousePointer2 }, { mode: 'retext', icon: TextCursorInput }, { mode: 'text', icon: Type }, { mode: 'rect', icon: Square },
   { mode: 'ellipse', icon: Circle }, { mode: 'line', icon: Minus }, { mode: 'highlight', icon: Highlighter }, { mode: 'whiteout', icon: Eraser },
 ]
 
 let measurer: CanvasRenderingContext2D | null = null
-/** Box size of a text item, measured with the same font the PDF gets. */
-function textBox(text: string, size: number, bold?: boolean) {
+function measureWith(size: number, bold?: boolean) {
   measurer ??= document.createElement('canvas').getContext('2d')
   const ctx = measurer!
   ctx.font = `${bold ? 700 : 400} ${size}px ${FONT}`
-  const lines = text.split('\n')
-  return { w: Math.max(size, ...lines.map((l) => ctx.measureText(l).width)) + 2, h: lines.length * size * LINE_HEIGHT }
+  return (s: string) => ctx.measureText(s).width
 }
+/** Lines of a text item exactly as the PDF will break them. */
+function textLines(i: { text: string; size: number; bold?: boolean; wrap?: boolean; w: number }) {
+  return i.wrap ? wrapText(i.text, i.w, measureWith(i.size, i.bold)) : i.text.split('\n')
+}
+/** Box size of a text item, measured with the same font the PDF gets. Wrapped boxes keep their width. */
+function textBox(i: { text: string; size: number; bold?: boolean; wrap?: boolean; w: number }) {
+  const measure = measureWith(i.size, i.bold)
+  const lines = textLines(i)
+  const w = i.wrap ? Math.max(i.size, i.w) : Math.max(i.size, ...lines.map(measure)) + 2
+  return { w, h: Math.max(1, lines.length) * i.size * LINE_HEIGHT }
+}
+const MIN_WRAP = 40
 
-function create(kind: Mode, r: VisualRect, page: number): Item | null {
+function create(kind: Mode, r: VisualRect, page: number, pageW: number): Item | null {
   const id = newId()
   switch (kind) {
-    case 'text': return { id, page, kind, text: 'Mətn', size: 14, color: '#111111', x: r.x, y: r.y, ...textBox('Mətn', 14) }
+    case 'text': {
+      // A drawn box sets the wrap width; a click gives a box to the page's right margin (max 250 pt).
+      const w = r.w >= MIN_WRAP ? r.w : Math.max(MIN_WRAP, Math.min(250, pageW - r.x - 20))
+      const base = { text: 'Mətn', size: 14, wrap: true, w }
+      return { id, page, kind, color: '#111111', x: r.x, y: r.y, ...base, ...textBox(base) }
+    }
     case 'rect': case 'ellipse': return { id, page, kind, stroke: '#e11d48', width: 2, ...r }
     case 'line': return { id, page, kind, color: '#e11d48', width: 2, dir: r.h < 12 ? 'h' : r.w < 12 ? 'v' : 'down', ...r }
     case 'highlight': return { id, page, kind, color: '#facc15', ...r }
@@ -59,7 +80,7 @@ function create(kind: Mode, r: VisualRect, page: number): Item | null {
 function Preview({ item, scale }: { item: Item; scale: number }) {
   switch (item.kind) {
     case 'text':
-      return <div style={{ fontFamily: FONT, fontSize: item.size * scale, color: item.color, fontWeight: item.bold ? 700 : 400, lineHeight: LINE_HEIGHT, whiteSpace: 'pre' }}>{item.text}</div>
+      return <div style={{ fontFamily: FONT, fontSize: item.size * scale, color: item.color, fontWeight: item.bold ? 700 : 400, lineHeight: LINE_HEIGHT, whiteSpace: 'pre' }}>{textLines(item).join('\n')}</div>
     case 'image': return <img src={item.url} alt="" className="h-full w-full" draggable={false} />
     case 'rect': case 'ellipse':
       return <div className={cn('h-full w-full', item.kind === 'ellipse' && 'rounded-[50%]')} style={{ border: `${Math.max(1, item.width * scale)}px solid ${item.stroke}`, background: item.fill }} />
@@ -86,21 +107,37 @@ export default function EditTool() {
   const [pageIndex, setPageIndex] = useState(0)
   const [selected, setSelected] = useState<string | null>(null)
   const [trueDelete, setTrueDelete] = useState(false)
+  const [retexts, setRetexts] = useState<Record<string, Retext>>({})
+  const [selBlock, setSelBlock] = useState<string | null>(null)
+  const [blocks, setBlocks] = useState<{ key: string; list: PageBlock[] } | null>(null)
 
   const [forId, setForId] = useState<string | undefined>()
-  if (pdf?.id !== forId) { setForId(pdf?.id); setItems([]); setPageIndex(0); setSelected(null) }
+  if (pdf?.id !== forId) { setForId(pdf?.id); setItems([]); setPageIndex(0); setSelected(null); setRetexts({}); setSelBlock(null); setBlocks(null) }
+
+  // Existing text of the current page, for "edit text" mode.
+  const blocksKey = pdf && mode === 'retext' ? `${pdf.id}:${pageIndex}` : null
+  useEffect(() => {
+    if (!pdf || !blocksKey || blocks?.key === blocksKey) return
+    let live = true
+    void pageTextBlocks(pdf.id, pdf.bytes, pageIndex).then((list) => { if (live) setBlocks({ key: blocksKey, list }) }, () => live && setBlocks({ key: blocksKey, list: [] }))
+    return () => { live = false }
+  }, [pdf, pageIndex, blocksKey, blocks?.key])
+  const pageBlocks = blocks?.key === blocksKey ? blocks.list : null
+  const rkey = (page: number, b: PageBlock) => `${page}:${b.key}`
+  const curRetext = selBlock ? retexts[selBlock] : undefined
+  const changedRetexts = Object.values(retexts).filter((r) => r.text !== r.block.str)
 
   // Re-measure text boxes once the real font has loaded (measuring falls back until then).
   useEffect(() => {
     void Promise.all([document.fonts.load(`400 14px ${FONT}`), document.fonts.load(`700 14px ${FONT}`)]).then(() =>
-      setItems((s) => s.map((i) => (i.kind === 'text' ? { ...i, ...textBox(i.text, i.size, i.bold) } : i))))
+      setItems((s) => s.map((i) => (i.kind === 'text' ? { ...i, ...textBox(i) } : i))))
   }, [])
 
   const sel = items.find((i) => i.id === selected)
   const update = (id: string, patch: Partial<Item>) => setItems((s) => s.map((i) => {
     if (i.id !== id) return i
     const next = { ...i, ...patch } as Item
-    if (next.kind === 'text') Object.assign(next, textBox(next.text, next.size, next.bold))
+    if (next.kind === 'text') Object.assign(next, textBox(next))
     return next
   }))
   const remove = (id: string) => { setItems((s) => s.filter((i) => i.id !== id)); setSelected(null) }
@@ -130,23 +167,35 @@ export default function EditTool() {
   const save = () =>
     job.run(outputName(pdf.file.name, 'edited'), async (signal, progress) => {
       let bytes = pdf.bytes
+      let note: string | undefined
+      const fonts = { regular: await loadFont('regular'), bold: await loadFont('bold') }
+      if (changedRetexts.length) {
+        const tedits: TextEdit[] = changedRetexts.map(({ page, block, text }) => ({ page, origin: block.origin, dir: block.dir, width: block.width, height: block.height, text }))
+        const r = await runInWorker((api) => api.editText(bytes, tedits, Comlink.proxy(loadFace)), signal)
+        bytes = r.bytes
+        if (r.covered) note = t('edit.retextCovered', { count: r.covered })
+        if (r.fonts.similar) note = [note, t('edit.retextSimilarFont', { count: r.fonts.similar })].filter(Boolean).join(' ')
+        progress(0.3)
+      }
       let edits: EditItem[] = items.map(({ id: _id, url: _url, ...rest }) => rest as EditItem)
       const wipes = items.filter((i) => i.kind === 'whiteout')
       if (trueDelete && wipes.length) {
         const pages = [...new Set(wipes.map((w) => w.page))]
+        // Flatten what the text edits produced, not the original.
+        const src = bytes === pdf.bytes ? pdf : { ...pdf, id: newId(), bytes }
         const flats: FlatPage[] = []
         for (const p of pages) {
           throwIfAborted(signal)
-          flats.push(await flattenPage(pdf, p, wipes.filter((w) => w.page === p), '#fff'))
+          flats.push(await flattenPage(src, p, wipes.filter((w) => w.page === p), '#fff'))
           await yieldToUI()
         }
+        if (src !== pdf) releaseThumbnails(src.id)
         bytes = await runInWorker((api) => api.applyRedactions(bytes, flats, { clean: false }), signal)
         edits = edits.filter((e) => e.kind !== 'whiteout')
         progress(0.5)
       }
-      const fonts = edits.some((e) => e.kind === 'text') ? { regular: await loadFont('regular'), bold: await loadFont('bold') } : undefined
-      const out = await runInWorker((api) => api.applyEdits(bytes, edits, fonts), signal)
-      return [{ name: outputName(pdf.file.name, 'edited'), data: out }]
+      const out = edits.length ? await runInWorker((api) => api.applyEdits(bytes, edits, fonts), signal) : bytes
+      return { results: [{ name: outputName(pdf.file.name, 'edited'), data: out }], note }
     })
 
   const hasWipes = items.some((i) => i.kind === 'whiteout')
@@ -160,7 +209,7 @@ export default function EditTool() {
         <div className="space-y-2">
           <div role="toolbar" aria-label={t('edit.tools')} className="flex flex-wrap gap-1 rounded-lg border bg-card p-1">
             {MODES.map(({ mode: m, icon: Icon }) => (
-              <Button key={m} variant={mode === m ? 'default' : 'ghost'} size="sm" aria-pressed={mode === m} onClick={() => setMode(m)} title={t(`edit.mode.${m}`)}>
+              <Button key={m} variant={mode === m ? 'default' : 'ghost'} size="sm" aria-pressed={mode === m} onClick={() => { setMode(m); setSelected(null); setSelBlock(null) }} title={t(`edit.mode.${m}`)}>
                 <Icon /> <span className="hidden sm:inline">{t(`edit.mode.${m}`)}</span>
               </Button>
             ))}
@@ -170,13 +219,14 @@ export default function EditTool() {
                 onChange={(e) => { void addImage(e.target.files?.[0]); e.target.value = '' }} />
             </label>
           </div>
-          <p className="text-xs text-muted-foreground">{mode === 'select' ? t('edit.selectHint') : t('edit.drawHint')}</p>
+          <p className="text-xs text-muted-foreground">{mode === 'select' ? t('edit.selectHint') : mode === 'retext' ? t('edit.retextHint') : t('edit.drawHint')}</p>
           <PagePreview
             pdf={pdf}
-            width={620}
+            maxWidth={900}
             page={pageIndex}
-            onPage={(i) => { setPageIndex(i); setSelected(null) }}
+            onPage={(i) => { setPageIndex(i); setSelected(null); setSelBlock(null) }}
             overlay={(size) => (
+              <>
               <BoxLayer
                 items={items.filter((i) => i.page === pageIndex)}
                 scale={size.scale}
@@ -185,11 +235,11 @@ export default function EditTool() {
                 onSelect={setSelected}
                 onChange={(id, r) => {
                   const it = items.find((i) => i.id === id)
-                  // Text boxes are sized by their content: only move them.
-                  update(id, it?.kind === 'text' ? { x: r.x, y: r.y } : r)
+                  // Text height follows the content; resizing sets the wrap width.
+                  update(id, it?.kind === 'text' ? { x: r.x, y: r.y, ...(r.w !== it.w ? { w: Math.max(MIN_WRAP, r.w), wrap: true } : {}) } : r)
                 }}
-                onCreate={mode === 'select' ? undefined : (r) => {
-                  const it = create(mode, r, pageIndex)
+                onCreate={mode === 'select' || mode === 'retext' ? undefined : (r) => {
+                  const it = create(mode, r, pageIndex, size.width)
                   if (!it) return
                   setItems((s) => [...s, it])
                   setSelected(it.id)
@@ -200,13 +250,44 @@ export default function EditTool() {
                 label={(i) => `${t(`edit.mode.${i.kind}`)}, ${t('common.page', { n: i.page + 1 })}`}
                 render={(i) => <Preview item={i} scale={size.scale} />}
               />
+              <RetextLayer
+                retexts={Object.values(retexts).filter((r) => r.page === pageIndex)}
+                blocks={mode === 'retext' ? pageBlocks : null}
+                scale={size.scale}
+                selected={selBlock}
+                keyOf={(b) => rkey(pageIndex, b)}
+                label={(b) => `${t('edit.mode.retext')}: ${retexts[rkey(pageIndex, b)]?.text ?? b.str}`}
+                onSelect={(b) => {
+                  const k = rkey(pageIndex, b)
+                  setRetexts((s) => (s[k] ? s : { ...s, [k]: { page: pageIndex, block: b, text: b.str } }))
+                  setSelBlock(k)
+                }}
+              />
+              </>
             )}
           />
         </div>
       )}
       options={
         <>
-          {sel ? (
+          {mode === 'retext' && (curRetext ? (
+            <div className="space-y-3">
+              <p className="text-sm font-medium">{t('edit.mode.retext')}</p>
+              <p className="text-xs text-muted-foreground">{t('edit.original')}: <span className="text-foreground">{curRetext.block.str}</span></p>
+              <textarea aria-label={t('edit.newText')} value={curRetext.text} autoFocus rows={3}
+                onChange={(e) => setRetexts((s) => ({ ...s, [selBlock!]: { ...curRetext, text: e.target.value } }))}
+                className="w-full rounded-md border bg-background p-2 text-sm" style={{ fontFamily: FONT }} />
+              <div className="flex flex-wrap gap-2">
+                <Button variant="outline" size="sm" disabled={curRetext.text === curRetext.block.str}
+                  onClick={() => setRetexts((s) => ({ ...s, [selBlock!]: { ...curRetext, text: curRetext.block.str } }))}><RotateCcw /> {t('edit.revert')}</Button>
+                <Button variant="outline" size="sm" onClick={() => setRetexts((s) => ({ ...s, [selBlock!]: { ...curRetext, text: '' } }))}><Trash2 /> {t('edit.deleteText')}</Button>
+              </div>
+              <p className="text-xs text-muted-foreground">{t('edit.retextFont')}</p>
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">{pageBlocks && !pageBlocks.length ? t('edit.noTextOnPage') : t('edit.retextHint')}</p>
+          ))}
+          {mode !== 'retext' && (sel ? (
             <div className="space-y-3">
               <p className="text-sm font-medium">{t(`edit.mode.${sel.kind}`)}</p>
               {sel.kind === 'text' && (
@@ -219,6 +300,11 @@ export default function EditTool() {
                     <Input id="size" type="number" min={4} max={200} value={sel.size} onChange={(e) => update(sel.id, { size: Math.max(4, Math.min(200, Number(e.target.value) || 12)) })} />
                     <Button variant={sel.bold ? 'default' : 'outline'} size="sm" aria-pressed={!!sel.bold} onClick={() => update(sel.id, { bold: !sel.bold })}><b>B</b></Button>
                   </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <Label htmlFor="wrap">{t('edit.wrap')}</Label>
+                    <Switch id="wrap" checked={!!sel.wrap} onCheckedChange={(wrap) => update(sel.id, { wrap })} />
+                  </div>
+                  {sel.wrap && <p className="text-xs text-muted-foreground">{t('edit.wrapHint')}</p>}
                 </>
               )}
               {(sel.kind === 'text' || sel.kind === 'line' || sel.kind === 'highlight') && (
@@ -249,8 +335,8 @@ export default function EditTool() {
               <Button variant="outline" size="sm" onClick={() => remove(sel.id)}><Trash2 /> {t('common.remove')}</Button>
             </div>
           ) : (
-            <p className="text-sm text-muted-foreground">{items.length ? t('edit.count', { count: items.length }) : t('edit.empty')}</p>
-          )}
+            <p className="text-sm text-muted-foreground">{items.length + changedRetexts.length ? t('edit.count', { count: items.length + changedRetexts.length }) : t('edit.empty')}</p>
+          ))}
           {hasWipes && (
             <div className="space-y-2 rounded-lg border p-3">
               <p className="text-xs text-muted-foreground">{t('edit.whiteoutWarn')}</p>
@@ -261,7 +347,7 @@ export default function EditTool() {
               {trueDelete && <Alert kind="warning">{t('redact.rasterNote')}</Alert>}
             </div>
           )}
-          <Button size="lg" className="w-full" disabled={!items.length} onClick={() => void save()}><PenLine /> {t('edit.action')}</Button>
+          <Button size="lg" className="w-full" disabled={!items.length && !changedRetexts.length} onClick={() => void save()}><PenLine /> {t('edit.action')}</Button>
         </>
       }
     />
@@ -273,6 +359,43 @@ function ColorField({ label, value, onChange }: { label: string; value: string; 
     <div className="flex items-center justify-between gap-3">
       <Label>{label}</Label>
       <input type="color" aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className="h-8 w-10 cursor-pointer rounded border" />
+    </div>
+  )
+}
+
+/** Existing text: outlines to click (in "edit text" mode) and previews of edited text. */
+function RetextLayer({ retexts, blocks, scale, selected, keyOf, label, onSelect }: {
+  retexts: Retext[]
+  blocks: PageBlock[] | null
+  scale: number
+  selected: string | null
+  keyOf: (b: PageBlock) => string
+  label: (b: PageBlock) => string
+  onSelect: (b: PageBlock) => void
+}) {
+  const box = (r: PageBlock['rect']) => ({ left: r.x * scale, top: r.y * scale, width: r.w * scale, height: r.h * scale })
+  return (
+    <div className="pointer-events-none absolute inset-0">
+      {retexts.filter((r) => r.text !== r.block.str).map((r) => {
+        const horizontal = Math.abs(r.block.dir[1]) < 0.01 && r.block.dir[0] > 0
+        return (
+          <div key={keyOf(r.block)} aria-hidden className="pointer-events-none absolute bg-white"
+            style={{ ...box(r.block.rect), fontFamily: r.block.font ?? FONT, color: '#111', whiteSpace: 'pre', fontSize: r.block.height * scale,
+              lineHeight: `${r.block.rect.h * scale}px`, minWidth: r.block.rect.w * scale, width: horizontal ? 'auto' : undefined }}>
+            {horizontal ? r.text : ''}
+          </div>
+        )
+      })}
+      {blocks?.map((b) => {
+        const k = keyOf(b)
+        return (
+          <button key={k} type="button" aria-label={label(b)} aria-pressed={selected === k}
+            onClick={() => onSelect(b)}
+            className={cn('pointer-events-auto absolute rounded-sm outline-1 outline-dashed outline-sky-500/60 hover:bg-sky-400/15 focus-visible:outline-2 focus-visible:outline-sky-600',
+              selected === k && 'bg-sky-400/20 outline-2 outline-solid outline-sky-600')}
+            style={box(b.rect)} />
+        )
+      })}
     </div>
   )
 }
