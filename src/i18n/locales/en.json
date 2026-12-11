@@ -334,7 +334,20 @@
     "done": "{{count}} page(s) recognised.",
     "nothing": "Every page already has text — no OCR needed.",
     "hint": "Recognition runs on your device and may take a few seconds per page.",
-    "saveFailed": "Could not store the language files. Browser storage may be full."
+    "saveFailed": "Could not store the language files. Browser storage may be full.",
+    "moreLangs": "More languages",
+    "tur": "Turkish",
+    "chi_sim": "Chinese (Simplified)",
+    "hin": "Hindi",
+    "spa": "Spanish",
+    "fra": "French",
+    "ara": "Arabic",
+    "ben": "Bengali",
+    "por": "Portuguese",
+    "urd": "Urdu",
+    "ind": "Indonesian",
+    "deu": "German",
+    "jpn": "Japanese"
   },
   "unlock": {
     "password": "Password",

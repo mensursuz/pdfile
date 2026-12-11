@@ -334,7 +334,20 @@
     "done": "{{count}} səhifə tanındı.",
     "nothing": "Bütün səhifələrdə artıq mətn var — OCR lazım deyil.",
     "hint": "Tanınma kompüterinizdə gedir və səhifə başına bir neçə saniyə çəkə bilər.",
-    "saveFailed": "Dil faylları yadda saxlanmadı. Brauzer yaddaşı dolu ola bilər."
+    "saveFailed": "Dil faylları yadda saxlanmadı. Brauzer yaddaşı dolu ola bilər.",
+    "moreLangs": "Daha çox dil",
+    "tur": "Türk",
+    "chi_sim": "Çin (sadələşdirilmiş)",
+    "hin": "Hind",
+    "spa": "İspan",
+    "fra": "Fransız",
+    "ara": "Ərəb",
+    "ben": "Benqal",
+    "por": "Portuqal",
+    "urd": "Urdu",
+    "ind": "İndoneziya",
+    "deu": "Alman",
+    "jpn": "Yapon"
   },
   "unlock": {
     "password": "Şifrə",

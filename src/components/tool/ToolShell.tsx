@@ -20,6 +20,8 @@ interface Props {
   files: ShellFiles
   /** Replaces the big dropzone when no files are loaded (e.g. camera). */
   emptyState?: ReactNode
+  /** Extra content under the dropzone before any file is chosen. */
+  intro?: ReactNode
   /** Extra content on the result screen (e.g. text preview). */
   resultExtra?: ReactNode
   job: Job
@@ -30,7 +32,7 @@ interface Props {
 }
 
 /** Shared flow for every tool: select → options → process → download. */
-export function ToolShell({ toolId, multiple, accept = 'pdf', files, job, workspace, options, emptyState, resultExtra }: Props) {
+export function ToolShell({ toolId, multiple, accept = 'pdf', files, job, workspace, options, emptyState, intro, resultExtra }: Props) {
   const { t } = useTranslation()
   const { state } = job
   const totalBytes = files.files.reduce((s, f) => s + f.bytes.byteLength, 0)
@@ -64,6 +66,7 @@ export function ToolShell({ toolId, multiple, accept = 'pdf', files, job, worksp
           {emptyState ?? <FileDropzone accept={accept} multiple={multiple} onFiles={onFiles} disabled={files.loading} />}
           {files.loading && <Progress indeterminate aria-label={t('common.loading')} />}
           <FileErrors errors={files.errors} />
+          {intro}
         </div>
       ) : (
         <div className="grid gap-6 lg:grid-cols-[1fr_320px]">

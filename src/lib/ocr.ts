@@ -9,10 +9,17 @@ const LANG_DIR = `${BASE}lang`
 /** Cache Storage bucket the service worker serves OCR files from (offline use). */
 export const OCR_CACHE = 'pdfile-ocr'
 
-export const OCR_LANGS = ['aze', 'aze_cyrl', 'eng', 'rus'] as const
+/** Shown first: the languages most users of this site need. */
+export const MAIN_LANGS = ['aze', 'aze_cyrl', 'eng', 'rus', 'tur'] as const
+/** The world's most widely spoken languages (keep in sync with scripts/copy-assets.mjs). */
+export const MORE_LANGS = ['chi_sim', 'hin', 'spa', 'fra', 'ara', 'ben', 'por', 'urd', 'ind', 'deu', 'jpn'] as const
+export const OCR_LANGS = [...MAIN_LANGS, ...MORE_LANGS] as const
 export type OcrLang = (typeof OCR_LANGS)[number]
 /** Approximate download size of each language model in MB. */
-export const LANG_MB: Record<OcrLang, number> = { aze: 1.6, aze_cyrl: 1, eng: 2.9, rus: 2.7 }
+export const LANG_MB: Record<OcrLang, number> = {
+  aze: 1.6, aze_cyrl: 1, eng: 2.9, rus: 2.7, tur: 2.1, chi_sim: 1.7, hin: 1.4, spa: 2.1, fra: 0.7,
+  ara: 1.7, ben: 1.4, por: 1.4, urd: 1, ind: 1.2, deu: 1.3, jpn: 2,
+}
 
 export const langUrl = (l: OcrLang) => `${LANG_DIR}/${l}.traineddata.gz`
 
