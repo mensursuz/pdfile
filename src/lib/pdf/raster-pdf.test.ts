@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { PDFDocument, PDFName, PDFRawStream } from 'pdf-lib'
 import { fixture } from '@/test/images'
 import { fontBytes, pageTexts } from '@/test/pdftext'
@@ -22,7 +22,6 @@ describe('rasterPdf', () => {
 
   it('writes PDF/A-2b essentials when asked', async () => {
     const out = await rasterPdf([{ jpg: fixture('plain.jpg'), width: 300, height: 300, words: [{ str: 'a', x: 1, y: 1, size: 5, angle: 0, width: 3 }] }], fontBytes(), { icc: icc(), title: 'Müqavilə' })
-    writeFileSync('/tmp/claude-0/s/010908845430/scratchpad/pdfa-test.pdf', out)
     const doc = await PDFDocument.load(out, { updateMetadata: false })
     const meta = doc.catalog.lookup(PDFName.of('Metadata')) as PDFRawStream
     const xmp = new TextDecoder().decode(meta.contents)
