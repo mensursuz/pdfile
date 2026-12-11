@@ -1,4 +1,3 @@
-import JSZip from 'jszip'
 
 export type OutputFile = { name: string; data: Uint8Array }
 
@@ -20,6 +19,7 @@ function uniqueNames(names: string[]): string[] {
 }
 
 export async function zipFiles(files: OutputFile[]): Promise<Blob> {
+  const { default: JSZip } = await import('jszip')
   const zip = new JSZip()
   const names = uniqueNames(files.map((f) => f.name))
   files.forEach((f, i) => zip.file(names[i], f.data))

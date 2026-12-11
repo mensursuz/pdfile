@@ -4,7 +4,8 @@ import { loadPdf } from './load'
 import { marginsToUser, normRotation, toUser, visualSize, type Box, type Margins } from './geometry'
 import type { PdfImage } from './images-to-pdf'
 
-export type Position = 'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right'
+import { formatPageNumber, type Position } from './constants'
+export { formatPageNumber, type Position }
 
 export type PageNumberOpts = {
   indices: number[]
@@ -37,8 +38,7 @@ export function hexColor(hex: string) {
   return rgb(r, g, b)
 }
 
-export const formatPageNumber = (template: string, n: number, total: number) =>
-  template.replaceAll('{n}', String(n)).replaceAll('{total}', String(total))
+
 
 async function withFont(bytes: Uint8Array, fontBytes: Uint8Array): Promise<[PDFDocument, PDFFont]> {
   const doc = await loadPdf(bytes)

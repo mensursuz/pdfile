@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { useToolFiles } from '@/hooks/useToolFiles'
 import { useJob } from '@/hooks/useJob'
-import { ALL_PERMISSIONS, type Permissions } from '@/lib/pdf/security'
+import { ALL_PERMISSIONS, type Permissions } from '@/lib/pdf/constants'
 import { runInWorker } from '@/lib/worker-client'
 import { outputName } from '@/lib/download'
 

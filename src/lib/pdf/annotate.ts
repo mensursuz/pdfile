@@ -16,7 +16,8 @@ export type EditItem = VisualRect & { page: number } & (
   | { kind: 'whiteout' }
 )
 
-export const LINE_HEIGHT = 1.25
+import { LINE_HEIGHT } from './constants'
+export { LINE_HEIGHT }
 
 /** Draw the items onto the PDF. `fonts` (Noto Sans regular/bold) are needed only for text. */
 export async function applyEdits(bytes: Uint8Array, items: EditItem[], fonts?: { regular: Uint8Array; bold: Uint8Array }): Promise<Uint8Array> {
