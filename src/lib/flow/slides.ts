@@ -1,8 +1,10 @@
-import { PDFDocument, rgb, type PDFImage, type PDFPage } from 'pdf-lib'
+import { PDFDocument, concatTransformationMatrix, popGraphicsState, pushGraphicsState, rgb, type PDFImage, type PDFPage } from 'pdf-lib'
+import { drawChart } from './chart'
+import { presetPath, textInsets } from './geometry'
 import { color, drawLine, embedFaces, tokenize, wrap, ASCENT, LINE, type Ctx } from './layout'
 import type { FaceSet } from './faces'
 import { deckFaces } from './slides-faces'
-import type { Align, FlowImage, Inline } from './types'
+import type { Align, Chart, FlowImage, Inline } from './types'
 
 // A slide deck as positioned shapes (from a .pptx), drawn one PDF page per slide.
 
@@ -11,9 +13,21 @@ export type SlideText = { paras: SlidePara[]; anchor?: 't' | 'ctr' | 'b'; inset?
 export type SlideShape = {
   /** Box in pt, origin at the slide's top-left. */
   x: number; y: number; w: number; h: number
-  geom?: 'rect' | 'roundRect' | 'ellipse' | 'line'
+  /** DrawingML preset name ('rect', 'ellipse', 'rightArrow', …) or 'line'. */
+  geom?: string
+  /** Preset adjust values (1/100000). */
+  adj?: Record<string, number>
+  /** Custom geometry as an SVG path in the box (pt, y down). */
+  path?: string
   flipH?: boolean; flipV?: boolean
+  /** Clockwise rotation in degrees, around the box centre. */
+  rot?: number
   fill?: string
+  fillOpacity?: number
+  shadow?: { dx: number; dy: number; color: string; opacity: number }
+  /** Arrowheads on a line's start (head) and end (tail). */
+  arrows?: { head?: boolean; tail?: boolean }
+  chart?: Chart
   line?: { color: string; width: number }
   image?: FlowImage
   text?: SlideText
@@ -97,23 +111,50 @@ export async function slidesPdf(deck: Deck, faces: FaceSet, progress?: (f: numbe
     if (slide.bgImage) page.drawImage(await embed(ctx, slide.bgImage), { x: 0, y: 0, width: deck.width, height: H })
     for (const s of slide.shapes) {
       const x = s.x, top = H - s.y, y = top - s.h
+      const cx = x + s.w / 2, cy = y + s.h / 2
+      // Rotation (clockwise on the slide) around the box centre; flips mirror the shape but not its text.
+      const rotate = () => {
+        if (!s.rot) return false
+        const t = (-s.rot * Math.PI) / 180, c = Math.cos(t), si = Math.sin(t)
+        page.pushOperators(pushGraphicsState(), concatTransformationMatrix(c, si, -si, c, cx - c * cx + si * cy, cy - si * cx - c * cy))
+        return true
+      }
+      const flip = () => {
+        if (!s.flipH && !s.flipV) return false
+        page.pushOperators(pushGraphicsState(), concatTransformationMatrix(s.flipH ? -1 : 1, 0, 0, s.flipV ? -1 : 1, s.flipH ? 2 * cx : 0, s.flipV ? 2 * cy : 0))
+        return true
+      }
+      const rotated = rotate()
+      const flipped = flip()
       const border = s.line ? { borderColor: color(s.line.color), borderWidth: s.line.width } : {}
       if (s.geom === 'line') {
         if (s.line) {
-          const [x1, x2] = s.flipH ? [x + s.w, x] : [x, x + s.w]
-          const [y1, y2] = s.flipV ? [y, top] : [top, y]
-          page.drawLine({ start: { x: x1, y: y1 }, end: { x: x2, y: y2 }, thickness: s.line.width, color: color(s.line.color) })
+          const lc = color(s.line.color), lw = s.line.width
+          page.drawLine({ start: { x, y: top }, end: { x: x + s.w, y }, thickness: lw, color: lc })
+          const head = (px: number, py: number, dx: number, dy: number) => {
+            const len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len, k = Math.max(4, lw * 3)
+            const bx = px - ux * k * 1.5, by = py - uy * k * 1.5
+            page.drawSvgPath(`M${px} ${-py} L${bx - uy * k} ${-(by + ux * k)} L${bx + uy * k} ${-(by - ux * k)} Z`, { x: 0, y: 0, color: lc })
+          }
+          if (s.arrows?.tail) head(x + s.w, y, s.w, -s.h)
+          if (s.arrows?.head) head(x, top, -s.w, s.h)
         }
       } else if (s.fill || s.line) {
-        const fill = s.fill ? { color: color(s.fill) } : {}
-        if (s.geom === 'ellipse') page.drawEllipse({ x: x + s.w / 2, y: y + s.h / 2, xScale: s.w / 2, yScale: s.h / 2, ...fill, ...border })
-        else if (s.geom === 'roundRect') {
-          const r = Math.min(s.w, s.h) * 0.16667
-          const path = `M ${r} 0 H ${s.w - r} Q ${s.w} 0 ${s.w} ${r} V ${s.h - r} Q ${s.w} ${s.h} ${s.w - r} ${s.h} H ${r} Q 0 ${s.h} 0 ${s.h - r} V ${r} Q 0 0 ${r} 0 Z`
-          page.drawSvgPath(path, { x, y: top, ...fill, ...border })
-        } else page.drawRectangle({ x, y, width: s.w, height: s.h, ...fill, ...border })
+        const d = s.path ?? presetPath(s.geom ?? 'rect', s.w, s.h, s.adj)
+        const draw = (dx: number, dy: number, fill: ReturnType<typeof color> | undefined, opacity: number | undefined, withBorder: boolean) => {
+          const opts = { ...(fill ? { color: fill, opacity } : {}), ...(withBorder ? border : {}) }
+          if (d) page.drawSvgPath(d, { x: x + dx, y: top + dy, ...opts })
+          else page.drawRectangle({ x: x + dx, y: y + dy, width: s.w, height: s.h, ...opts })
+        }
+        if (s.shadow && (s.fill || s.line)) draw(s.shadow.dx, -s.shadow.dy, color(s.shadow.color), Math.min(1, s.shadow.opacity), false)
+        draw(0, 0, s.fill ? color(s.fill) : undefined, s.fillOpacity, !!s.line)
       }
-      if (s.image) page.drawImage(await embed(ctx, s.image), { x, y, width: s.w, height: s.h })
+      if (s.image) {
+        if (s.shadow && !s.fill) page.drawRectangle({ x: x + s.shadow.dx, y: y - s.shadow.dy, width: s.w, height: s.h, color: color(s.shadow.color), opacity: Math.min(1, s.shadow.opacity) })
+        page.drawImage(await embed(ctx, s.image), { x, y, width: s.w, height: s.h })
+      }
+      if (flipped) page.pushOperators(popGraphicsState())
+      if (s.chart) drawChart(page, s.chart, x, top, s.w, s.h, { regular: font({}).font, bold: font({ bold: true }).font }, false)
       if (s.table) {
         let ry = top
         for (const row of s.table.rows) {
@@ -130,7 +171,11 @@ export async function slidesPdf(deck: Deck, faces: FaceSet, progress?: (f: numbe
           ry -= row.h
         }
       }
-      if (s.text) drawText(ctx, page, s.text, x, top, s.w, s.h)
+      if (s.text) {
+        const [il, it, ir, ib] = s.path ? [0, 0, 0, 0] : textInsets(s.geom, s.w, s.h, s.adj)
+        drawText(ctx, page, s.text, x + il, top - it, s.w - il - ir, s.h - it - ib)
+      }
+      if (rotated) page.pushOperators(popGraphicsState())
     }
     progress?.((i + 1) / deck.slides.length)
   }

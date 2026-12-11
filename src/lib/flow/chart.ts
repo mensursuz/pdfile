@@ -53,10 +53,10 @@ function polygon(page: PDFPage, pts: [number, number][], fill: ReturnType<typeof
 
 type Fonts = { regular: PDFFont; bold: PDFFont }
 
-export function drawChart(page: PDFPage, chart: Chart, x: number, top: number, w: number, h: number, fonts: Fonts) {
+export function drawChart(page: PDFPage, chart: Chart, x: number, top: number, w: number, h: number, fonts: Fonts, frame = true) {
   const fs = Math.max(5.5, Math.min(9, Math.min(w, h) / 30))
   const { regular, bold } = fonts
-  page.drawRectangle({ x, y: top - h, width: w, height: h, color: rgb(1, 1, 1), borderColor: GRID, borderWidth: 0.5 })
+  if (frame) page.drawRectangle({ x, y: top - h, width: w, height: h, color: rgb(1, 1, 1), borderColor: GRID, borderWidth: 0.5 })
   let plotTop = top - 6, plotBottom = top - h + 6, plotLeft = x + 6, plotRight = x + w - 6
 
   if (chart.title) {

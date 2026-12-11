@@ -86,3 +86,15 @@ export function applyTint(hex: string, tint: number) {
   const [h, s, l] = rgbToHsl(parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16))
   return hslToHex(h, s, tint < 0 ? l * (1 + tint) : l * (1 - tint) + tint)
 }
+
+/** A colour element's alpha (0–1), if it has one. */
+export function alphaOf(c: Element | undefined): number | undefined {
+  const a = c ? kids(c).find((k) => k.localName === 'alpha') : undefined
+  return a ? Number(a.getAttribute('val')) / 100000 : undefined
+}
+
+/** The average of #rrggbb colours. */
+export function mix(colors: string[]): string | undefined {
+  if (!colors.length) return
+  return '#' + [1, 3, 5].map((i) => hex2(colors.reduce((s, c) => s + parseInt(c.slice(i, i + 2), 16), 0) / colors.length)).join('')
+}

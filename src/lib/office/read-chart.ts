@@ -115,7 +115,7 @@ function read(doc: Document, theme: Theme): Chart | undefined {
   if (!groups.length) return
   const titleEl = kid(chart, 'title')
   let title = richText(titleEl)
-  if (!title && titleEl && val(kid(chart, 'autoTitleDeleted')) !== '1' && groups.flatMap((g) => g.series).length === 1) title = groups[0].series[0].name
+  if (!title && (titleEl || groups[0].type === 'pie' || groups[0].type === 'doughnut') && val(kid(chart, 'autoTitleDeleted')) !== '1' && groups.flatMap((g) => g.series).length === 1) title = groups[0].series[0].name
   const legendPos = val(path(chart, 'legend', 'legendPos'))
   const legend = kid(chart, 'legend') ? ((legendPos as Chart['legend']) ?? 'r') : undefined
   const maxLen = Math.max(0, ...groups.flatMap((g) => g.series.map((s) => s.values.length)))

@@ -153,3 +153,30 @@ describe('readDocx', () => {
     expect(s8.x).toBeGreaterThan(297)
   })
 })
+
+describe('readPptx shapes, charts and SmartArt', () => {
+  it('keeps rotation, preset shapes, shadows, arrows, charts and SmartArt shapes', async () => {
+    const { deck, skipped } = await readPptx(fx('shapes.pptx'), parser, loadImage)
+    expect(skipped).toBe(0)
+    const s1 = deck.slides[0].shapes
+    expect(s1.find((s) => s.geom === 'star5')!.rot).toBe(20)
+    expect(s1.some((s) => s.geom === 'chevron')).toBe(true)
+    const rr = s1.find((s) => s.geom === 'roundRect')!
+    expect(rr.rot).toBe(-15 + 360)
+    expect(rr.shadow).toMatchObject({ color: '#000000', opacity: 0.4 })
+    expect(s1.find((s) => s.geom === 'line')!.arrows).toEqual({ tail: true })
+    const s2 = deck.slides[1].shapes
+    const charts = s2.filter((s) => s.chart).map((s) => s.chart!)
+    expect(charts.map((c) => c.groups[0].type)).toEqual(['bar', 'pie'])
+    expect(charts[0].groups[0].series[1].values).toEqual([12, 15, 13, 20])
+    const smart = s2.filter((s) => s.text?.paras[0]?.inlines[0]?.text && ['Plan', 'İcra', 'Nəticə'].includes(s.text.paras[0].inlines[0].text))
+    expect(smart).toHaveLength(3)
+    expect(smart[1].x).toBeGreaterThan(smart[0].x)
+    expect(smart[0].y).toBeCloseTo(396, 0)
+
+    const out = await slidesPdf(deck, fonts())
+    if (OUT) writeFileSync(`${OUT}/shapes.pdf`, out)
+    const text = (await pageTexts(out)).flat().map((t) => t.str).join(' ')
+    for (const w of ['Fırlanmış mətn', 'Nəticə', 'Q4', 'Pay']) expect(text).toContain(w)
+  })
+})

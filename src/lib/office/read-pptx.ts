@@ -1,6 +1,8 @@
 import JSZip from 'jszip'
 import { el, els, relsOf } from './read-xlsx'
-import { colorChild, colorOf, hex2, solid, type Theme } from './dml-color'
+import { alphaOf, colorChild, colorOf, hex2, mix, solid, type Theme } from './dml-color'
+import { readChart } from './read-chart'
+import { customPath } from '@/lib/flow/geometry'
 import type { Deck, Slide, SlidePara, SlideShape, SlideText } from '@/lib/flow/slides'
 import type { Align, FlowImage, Inline, Style } from '@/lib/flow/types'
 
@@ -19,7 +21,7 @@ const rid = (e: Element, name: string) => e.getAttributeNS(R_NS, name) ?? e.getA
 type Part = { path: string; doc: Document; rels: Map<string, string> }
 
 type PhInfo = { xfrm?: Box; bodyPr?: Element; lstStyle?: Element; spPr?: Element }
-type Box = { x: number; y: number; w: number; h: number; flipH?: boolean; flipV?: boolean }
+type Box = { x: number; y: number; w: number; h: number; flipH?: boolean; flipV?: boolean; rot?: number }
 type Master = { part: Part; ph: Map<string, PhInfo>; txStyles?: Element; theme: Theme }
 type Layout = { part: Part; ph: Map<string, PhInfo>; master: Master }
 
@@ -29,7 +31,7 @@ function readXfrm(x: Element | undefined): Box | undefined {
   if (!x) return
   const off = kid(x, 'off'), ext = kid(x, 'ext')
   if (!off || !ext) return
-  return { x: pt(off.getAttribute('x')), y: pt(off.getAttribute('y')), w: pt(ext.getAttribute('cx')), h: pt(ext.getAttribute('cy')), flipH: x.getAttribute('flipH') === '1' || undefined, flipV: x.getAttribute('flipV') === '1' || undefined }
+  return { x: pt(off.getAttribute('x')), y: pt(off.getAttribute('y')), w: pt(ext.getAttribute('cx')), h: pt(ext.getAttribute('cy')), flipH: x.getAttribute('flipH') === '1' || undefined, flipV: x.getAttribute('flipV') === '1' || undefined, rot: Number(x.getAttribute('rot') ?? 0) / 60000 || undefined }
 }
 
 function placeholders(doc: Document): Map<string, PhInfo> {
@@ -267,7 +269,20 @@ export async function readPptx(bytes: Uint8Array, parser: Parser, loadImage: Ima
             const cx = pt(chOff.getAttribute('x')), cy = pt(chOff.getAttribute('y'))
             const sx = pt(chExt.getAttribute('cx')) ? box.w / pt(chExt.getAttribute('cx')) : 1
             const sy = pt(chExt.getAttribute('cy')) ? box.h / pt(chExt.getAttribute('cy')) : 1
-            await walk(kids(n), p, (b) => map({ ...b, x: box.x + (b.x - cx) * sx, y: box.y + (b.y - cy) * sy, w: b.w * sx, h: b.h * sy }), decoOnly)
+            const gcx = box.x + box.w / 2, gcy = box.y + box.h / 2
+            const turn = ((box.rot ?? 0) * Math.PI) / 180
+            await walk(kids(n), p, (b) => {
+              let nb: Box = { ...b, x: box.x + (b.x - cx) * sx, y: box.y + (b.y - cy) * sy, w: b.w * sx, h: b.h * sy }
+              // Group flips mirror the child's place; group rotation turns it around the group's centre.
+              if (box.flipH) nb = { ...nb, x: 2 * gcx - nb.x - nb.w, flipH: !nb.flipH || undefined }
+              if (box.flipV) nb = { ...nb, y: 2 * gcy - nb.y - nb.h, flipV: !nb.flipV || undefined }
+              if (turn) {
+                const mx = nb.x + nb.w / 2 - gcx, my = nb.y + nb.h / 2 - gcy
+                const rx = mx * Math.cos(turn) - my * Math.sin(turn), ry = mx * Math.sin(turn) + my * Math.cos(turn)
+                nb = { ...nb, x: gcx + rx - nb.w / 2, y: gcy + ry - nb.h / 2, rot: ((nb.rot ?? 0) + (box.rot ?? 0)) % 360 }
+              }
+              return map(nb)
+            }, decoOnly)
           } else await walk(kids(n), p, map, decoOnly)
           continue
         }
@@ -285,6 +300,29 @@ export async function readPptx(bytes: Uint8Array, parser: Parser, loadImage: Ima
 
         if (n.localName === 'graphicFrame') {
           const tbl = el(n, 'tbl')
+          const chartEl = el(n, 'chart')
+          if (!tbl && chartEl) {
+            const cp = p.rels.get(rid(chartEl, 'id'))
+            const cpart = cp ? await part(cp) : undefined
+            const chart = cpart && readChart(cpart.doc, theme)
+            if (chart) slide.shapes.push({ ...shape, chart }); else skipped++
+            continue
+          }
+          const relIds = el(n, 'relIds')
+          if (!tbl && relIds) {
+            // SmartArt: PowerPoint stores the drawn shapes next to the diagram data.
+            const dm = p.rels.get(rid(relIds, 'dm'))
+            const dmPart = dm ? await part(dm) : undefined
+            const ext = dmPart ? el(dmPart.doc, 'dataModelExt') : undefined
+            let drawPath = ext ? p.rels.get(ext.getAttribute('relId') ?? '') : undefined
+            const drawings = [...p.rels.values()].filter((v) => /diagrams\/drawing[^/]*\.xml$/.test(v))
+            if (!drawPath && drawings.length === 1) drawPath = drawings[0]
+            const dpart = drawPath ? await part(drawPath) : undefined
+            const tree = dpart ? el(dpart.doc, 'spTree') : undefined
+            if (dpart && tree) await walk(kids(tree), dpart, (b) => map({ ...b, x: box0.x + b.x, y: box0.y + b.y }), decoOnly)
+            else skipped++
+            continue
+          }
           if (!tbl) { skipped++; continue }
           const cols = els(tbl, 'gridCol').map((g) => pt(g.getAttribute('w')))
           const sxT = box.w / (cols.reduce((a, b) => a + b, 0) || 1)
@@ -325,8 +363,13 @@ export async function readPptx(bytes: Uint8Array, parser: Parser, loadImage: Ima
         const style = kid(n, 'style')
         const inherit = fromLayout?.spPr ?? fromMaster?.spPr
         const fillSrc = [spPr, inherit].find((e) => e && (kid(e, 'solidFill') || kid(e, 'noFill') || kid(e, 'gradFill')))
-        if (fillSrc && !kid(fillSrc, 'noFill')) shape.fill = solid(fillSrc, theme) ?? colorOf(colorChild(el(kid(fillSrc, 'gradFill') ?? fillSrc, 'gs')), theme)
-        else if (!fillSrc && style && n.localName === 'sp') shape.fill = colorOf(colorChild(kid(style, 'fillRef')), theme)
+        if (fillSrc && !kid(fillSrc, 'noFill')) {
+          const grad = kid(fillSrc, 'gradFill')
+          // Gradients are drawn in their average colour.
+          shape.fill = grad ? mix(els(grad, 'gs').map((g) => colorOf(colorChild(g), theme)).filter((c): c is string => !!c)) : solid(fillSrc, theme)
+          const a = alphaOf(colorChild(kid(fillSrc, 'solidFill')))
+          if (a !== undefined && a < 1) shape.fillOpacity = a
+        } else if (!fillSrc && style && n.localName === 'sp') shape.fill = colorOf(colorChild(kid(style, 'fillRef')), theme)
         if (kid(style, 'fillRef')?.getAttribute('idx') === '0' && !fillSrc) shape.fill = undefined
         const ln = kid(spPr, 'ln') ?? kid(inherit, 'ln')
         if (ln && !kid(ln, 'noFill')) {
@@ -336,9 +379,27 @@ export async function readPptx(bytes: Uint8Array, parser: Parser, loadImage: Ima
           const c = colorOf(colorChild(kid(style, 'lnRef')), theme)
           if (c) shape.line = { color: c, width: 0.75 }
         }
-        const geom = path(spPr, 'prstGeom')?.getAttribute('prst')
-        shape.geom = n.localName === 'cxnSp' || geom === 'line' || geom?.includes('Connector') ? 'line' : geom === 'ellipse' ? 'ellipse' : geom === 'roundRect' ? 'roundRect' : 'rect'
-        if (path(spPr, 'custGeom') && !shape.fill) shape.line = undefined
+        const prst = kid(spPr, 'prstGeom')
+        const geom = prst?.getAttribute('prst') ?? undefined
+        shape.geom = n.localName === 'cxnSp' || geom === 'line' || geom === 'straightConnector1' || geom?.includes('Connector') ? 'line' : geom ?? 'rect'
+        const adj: Record<string, number> = {}
+        for (const gd of els(prst ?? spPr ?? n, 'gd')) { const m = /^val (-?\d+)/.exec(gd.getAttribute('fmla') ?? ''); if (m) adj[gd.getAttribute('name') ?? ''] = Number(m[1]) }
+        if (Object.keys(adj).length) shape.adj = adj
+        const cust = kid(spPr, 'custGeom')
+        if (cust) {
+          const cp = customPath(cust, box.w, box.h)
+          if (cp) { shape.path = cp.d; if (!cp.filled) shape.fill = undefined }
+        }
+        if (ln) {
+          const end = (k: string) => { const t = kid(ln, k)?.getAttribute('type'); return !!t && t !== 'none' }
+          if (end('headEnd') || end('tailEnd')) shape.arrows = { head: end('headEnd') || undefined, tail: end('tailEnd') || undefined }
+        }
+        const shdw = path(spPr, 'effectLst', 'outerShdw')
+        if (shdw) {
+          const dist = pt(shdw.getAttribute('dist')), dir = (Number(shdw.getAttribute('dir') ?? 0) / 60000) * (Math.PI / 180)
+          const c = colorChild(shdw)
+          shape.shadow = { dx: dist * Math.cos(dir), dy: dist * Math.sin(dir), color: colorOf(c, theme) ?? '#000000', opacity: alphaOf(c) ?? 0.35 }
+        }
 
         if (n.localName === 'pic' || path(spPr, 'blipFill') || kid(n, 'blipFill')) {
           const blip = el(kid(n, 'blipFill') ?? n, 'blip')
