@@ -1,0 +1,455 @@
+{
+  "app": {
+    "tagline": "Bütün PDF alətləri bir yerdə — pulsuz və tam məxfi",
+    "privacy": "Fayllarınız kompüterinizdən çıxmır. Bütün emal brauzerinizdə gedir.",
+    "footer": "pdfile — açıq mənbəli, MIT lisenziyası. Server yoxdur, qeydiyyat yoxdur.",
+    "language": "Dil",
+    "toggleTheme": "Temanı dəyiş",
+    "home": "Ana səhifə",
+    "notFound": "Səhifə tapılmadı"
+  },
+  "groups": {
+    "organize": "PDF-i təşkil et",
+    "optimize": "Optimallaşdır",
+    "toPdf": "PDF-ə çevir",
+    "fromPdf": "PDF-dən çevir",
+    "edit": "Redaktə et",
+    "security": "Təhlükəsizlik"
+  },
+  "tools": {
+    "merge": {
+      "title": "Birləşdir",
+      "desc": "Bir neçə PDF-i istədiyiniz sırada bir fayla birləşdirin."
+    },
+    "split": {
+      "title": "Böl",
+      "desc": "PDF-i aralıqlara, hər N səhifəyə və ya ayrı səhifələrə bölün."
+    },
+    "removePages": {
+      "title": "Səhifələri sil",
+      "desc": "Lazımsız səhifələri seçib silin."
+    },
+    "extractPages": {
+      "title": "Səhifələri çıxar",
+      "desc": "Seçdiyiniz səhifələrdən yeni PDF yaradın."
+    },
+    "organize": {
+      "title": "Təşkil et",
+      "desc": "Səhifələri sürüşdürüb sıralayın, fırladın, silin, boş səhifə əlavə edin."
+    },
+    "scan": {
+      "title": "Skan → PDF",
+      "desc": "Telefon kamerası ilə sənədləri çəkib PDF düzəldin."
+    },
+    "compress": {
+      "title": "Sıx",
+      "desc": "Keyfiyyəti qoruyaraq PDF-in ölçüsünü kiçildin."
+    },
+    "ocr": {
+      "title": "OCR",
+      "desc": "Skan edilmiş PDF-i axtarıla bilən edin (az, en, ru)."
+    },
+    "imageToPdf": {
+      "title": "Şəkil → PDF",
+      "desc": "JPG, PNG və WebP şəkillərini PDF-ə çevirin."
+    },
+    "pdfToImage": {
+      "title": "PDF → JPG/PNG",
+      "desc": "Hər səhifəni yüksək keyfiyyətli şəkilə çevirin."
+    },
+    "extractImages": {
+      "title": "Şəkilləri çıxar",
+      "desc": "PDF-in içindəki orijinal şəkilləri yükləyin."
+    },
+    "pdfToText": {
+      "title": "PDF → Mətn",
+      "desc": "Mətni TXT və ya Markdown kimi çıxarın."
+    },
+    "rotate": {
+      "title": "Fırlat",
+      "desc": "Bütün və ya seçilmiş səhifələri fırladın."
+    },
+    "pageNumbers": {
+      "title": "Səhifə nömrəsi",
+      "desc": "Səhifələrə istədiyiniz yerdə nömrə əlavə edin."
+    },
+    "watermark": {
+      "title": "Su nişanı",
+      "desc": "Mətn və ya şəkil su nişanı əlavə edin."
+    },
+    "crop": {
+      "title": "Kəs",
+      "desc": "Səhifələrin kənarlarını kəsin."
+    },
+    "edit": {
+      "title": "PDF-i redaktə et",
+      "desc": "Mətn, şəkil, fiqur və vurğulama əlavə edin."
+    },
+    "forms": {
+      "title": "PDF formları",
+      "desc": "Form sahələrini doldurun və istəsəniz düzləşdirin."
+    },
+    "unlock": {
+      "title": "Şifrəni aç",
+      "desc": "Şifrəsini bildiyiniz PDF-dən şifrəni götürün."
+    },
+    "protect": {
+      "title": "Şifrə qoy",
+      "desc": "PDF-i AES-256 şifrəsi ilə qoruyun."
+    },
+    "sign": {
+      "title": "İmzala",
+      "desc": "İmzanızı çəkin, yazın və ya şəkil kimi əlavə edin."
+    },
+    "redact": {
+      "title": "Gizlət",
+      "desc": "Həssas məlumatı birdəfəlik silin."
+    },
+    "compare": {
+      "title": "Müqayisə et",
+      "desc": "İki PDF arasındakı mətn və vizual fərqləri görün."
+    }
+  },
+  "common": {
+    "comingSoon": "Tezliklə",
+    "selectPdf": "PDF faylı seçin",
+    "selectPdfs": "PDF fayllarını seçin",
+    "orDrop": "və ya faylları bura atın",
+    "dropNow": "Faylları buraxın",
+    "addFiles": "Fayl əlavə et",
+    "changeFile": "Başqa fayl",
+    "cancel": "Ləğv et",
+    "processing": "Emal olunur…",
+    "loading": "Yüklənir…",
+    "done": "Hazırdır!",
+    "download": "Yüklə",
+    "downloadZip": "Hamısını ZIP kimi yüklə",
+    "startOver": "Yenidən başla",
+    "remove": "Sil",
+    "pages": "Səhifə: {{count}}",
+    "page": "Səhifə {{n}}",
+    "selected": "Seçilib: {{count}}",
+    "selectAll": "Hamısını seç",
+    "clearSelection": "Seçimi təmizlə",
+    "dragHint": "Sıranı dəyişmək üçün sürüşdürün",
+    "rangePlaceholder": "məs. 1-3, 5, 8-10",
+    "resultFiles": "Nəticə: {{count}} fayl",
+    "selectImages": "Şəkilləri seçin",
+    "copy": "Kopyala",
+    "copied": "Kopyalandı",
+    "allPages": "Bütün səhifələr",
+    "somePages": "Seçilmiş səhifələr",
+    "pagesToProcess": "Səhifələr",
+    "color": "Rəng"
+  },
+  "errors": {
+    "encrypted": "«{{name}}» şifrəlidir. Əvvəlcə «Şifrəni aç» alətindən istifadə edin.",
+    "invalid": "«{{name}}» düzgün PDF deyil və ya zədələnib.",
+    "empty": "«{{name}}» boşdur.",
+    "generic": "Xəta baş verdi: {{message}}",
+    "notPdf": "«{{name}}» PDF faylı deyil.",
+    "notImage": "«{{name}}» dəstəklənən şəkil deyil (JPG, PNG, WebP).",
+    "image": "«{{name}}» şəkli oxuna bilmədi.",
+    "password": "Şifrə yanlışdır. Yenidən yoxlayın.",
+    "notEncrypted": "«{{name}}» şifrəli deyil — açmağa ehtiyac yoxdur."
+  },
+  "warnings": {
+    "large": "Fayl çox böyükdür ({{size}}, {{pages}} səhifə). Emal yavaş ola bilər və cihazın yaddaşı çatmaya bilər."
+  },
+  "merge": {
+    "action": "PDF-ləri birləşdir",
+    "minFiles": "Birləşdirmək üçün ən azı 2 fayl seçin."
+  },
+  "split": {
+    "action": "PDF-i böl",
+    "mode": "Bölmə üsulu",
+    "modeRanges": "Aralıqlar",
+    "modeEvery": "Hər N səhifə",
+    "modeSingle": "Hər səhifə ayrıca",
+    "rangesLabel": "Aralıqlar (hər biri ayrı fayl olacaq)",
+    "everyLabel": "Neçə səhifədən bir",
+    "preview": "{{count}} fayl yaranacaq",
+    "errors": {
+      "syntax": "Format səhvdir. Nümunə: 1-3, 5, 8-10",
+      "outOfBounds": "Səhifə nömrəsi 1 ilə {{max}} arasında olmalıdır.",
+      "reversed": "Aralığın əvvəli sonundan böyük ola bilməz (məs. 5-3).",
+      "empty": "Ən azı bir aralıq yazın."
+    }
+  },
+  "removePages": {
+    "action": "Seçilmiş səhifələri sil",
+    "hint": "Silmək istədiyiniz səhifələri seçin.",
+    "allSelected": "Bütün səhifələri silmək olmaz — ən azı bir səhifə qalmalıdır."
+  },
+  "extractPages": {
+    "action": "Seçilmiş səhifələri çıxar",
+    "hint": "Yeni PDF-ə daxil ediləcək səhifələri seçin.",
+    "separate": "Hər səhifəni ayrı fayl kimi saxla"
+  },
+  "pageSelect": {
+    "typeRanges": "Və ya aralıq yazın",
+    "noneSelected": "Heç bir səhifə seçilməyib."
+  },
+  "organize": {
+    "action": "Dəyişiklikləri tətbiq et",
+    "rotate": "Fırlat",
+    "delete": "Sil",
+    "insertBlank": "Boş səhifə əlavə et",
+    "blank": "Boş səhifə",
+    "lastPage": "Ən azı bir səhifə qalmalıdır.",
+    "reset": "Sıfırla"
+  },
+  "imageToPdf": {
+    "action": "PDF-ə çevir",
+    "pageSize": "Səhifə ölçüsü",
+    "fit": "Şəkil ölçüsü",
+    "orientation": "İstiqamət",
+    "auto": "Avtomatik",
+    "portrait": "Şaquli",
+    "landscape": "Üfüqi",
+    "margin": "Kənar boşluq",
+    "marginNone": "Yox",
+    "marginSmall": "Kiçik",
+    "marginLarge": "Böyük"
+  },
+  "scan": {
+    "openCamera": "Kameranı aç",
+    "pickPhotos": "Şəkil çək və ya seç",
+    "capture": "Çək",
+    "closeCamera": "Kameranı bağla",
+    "noCamera": "Kameraya giriş yoxdur. Şəkilləri fayl kimi seçə bilərsiniz.",
+    "filter": "Filtr",
+    "filterOriginal": "Orijinal",
+    "filterGray": "Boz",
+    "filterBw": "Ağ-qara",
+    "action": "PDF yarat",
+    "shots": "Çəkilmiş: {{count}}",
+    "hint": "Sənədi düz, işıqlı yerdə çəkin. Sonra sıranı dəyişə və artıq şəkilləri silə bilərsiniz."
+  },
+  "pdfToImage": {
+    "action": "Şəkillərə çevir",
+    "format": "Format",
+    "dpi": "Keyfiyyət (DPI)",
+    "dpiLow": "72 — ekran",
+    "dpiMid": "150 — standart",
+    "dpiHigh": "300 — çap",
+    "quality": "JPG keyfiyyəti: {{q}}%",
+    "reduced": "Bəzi səhifələr çox böyük olduğu üçün daha aşağı ölçüdə yaradıldı."
+  },
+  "extractImages": {
+    "action": "Şəkilləri çıxar",
+    "info": "PDF-in içindəki orijinal şəkillər olduğu kimi çıxarılır (JPG olduğu kimi, digərləri PNG).",
+    "none": "Bu PDF-də çıxarıla bilən şəkil tapılmadı.",
+    "skipped": "{{count}} şəkil dəstəklənməyən formatda olduğu üçün buraxıldı.",
+    "found": "{{count}} şəkil tapıldı."
+  },
+  "pdfToText": {
+    "action": "Mətni çıxar",
+    "format": "Format",
+    "txt": "Sadə mətn (.txt)",
+    "md": "Markdown (.md)",
+    "noText": "Bu PDF-də mətn qatı yoxdur (skan edilmiş sənəddir). Mətni almaq üçün OCR alətindən istifadə edin.",
+    "useOcr": "OCR alətinə keç",
+    "preview": "Önizləmə"
+  },
+  "positions": {
+    "top-left": "Yuxarı sol",
+    "top-center": "Yuxarı orta",
+    "top-right": "Yuxarı sağ",
+    "bottom-left": "Aşağı sol",
+    "bottom-center": "Aşağı orta",
+    "bottom-right": "Aşağı sağ"
+  },
+  "rotate": {
+    "hint": "Səhifənin üzərinə gəlib fırladın və ya hamısını birdən fırladın.",
+    "left": "Sola fırlat",
+    "right": "Sağa fırlat",
+    "allLeft": "Hamısı sola",
+    "allRight": "Hamısı sağa",
+    "action": "Fırlat və yüklə"
+  },
+  "pageNumbers": {
+    "position": "Mövqe",
+    "start": "Başlanğıc nömrə",
+    "fontSize": "Şrift ölçüsü",
+    "format": "Format",
+    "custom": "Öz formatım",
+    "word": "Səhifə",
+    "templateHint": "{n} — səhifə nömrəsi, {total} — ümumi say",
+    "margin": "Kənardan məsafə (pt)",
+    "action": "Nömrələri əlavə et"
+  },
+  "watermark": {
+    "type": "Su nişanı növü",
+    "text": "Mətn",
+    "image": "Şəkil",
+    "default": "MƏXFİ",
+    "pickImage": "Şəkil seç",
+    "imageSize": "Şəkil eni: səhifənin {{pct}}%-i",
+    "opacity": "Şəffaflıq: {{pct}}%",
+    "angle": "Bucaq: {{deg}}°",
+    "layout": "Yerləşmə",
+    "center": "Mərkəzdə",
+    "tile": "Bütün səhifədə",
+    "action": "Su nişanı əlavə et"
+  },
+  "crop": {
+    "hint": "Hər tərəfdən nə qədər kəsiləcəyini yazın. Önizləmədə qalan hissə görünür.",
+    "top": "Yuxarı",
+    "right": "Sağ",
+    "bottom": "Aşağı",
+    "left": "Sol",
+    "action": "Kəs"
+  },
+  "compress": {
+    "level": "Sıxma səviyyəsi",
+    "low": "Az sıxma",
+    "lowDesc": "Keyfiyyət dəyişmir, yalnız faylın quruluşu optimallaşdırılır.",
+    "medium": "Tövsiyə olunan",
+    "mediumDesc": "Şəkillər 150 DPI-yə endirilir. Yaxşı keyfiyyət, kiçik fayl.",
+    "high": "Güclü sıxma",
+    "highDesc": "Şəkillər 100 DPI və aşağı keyfiyyət. Ən kiçik fayl.",
+    "action": "PDF-i sıx",
+    "result": "{{before}} → {{after}} ({{pct}}% kiçik)",
+    "already": "Fayl artıq optimaldır — daha kiçik etmək mümkün olmadı, orijinal saxlanıldı."
+  },
+  "ocr": {
+    "languages": "Sənədin dili",
+    "aze": "Azərbaycan (latın)",
+    "aze_cyrl": "Azərbaycan (kiril)",
+    "eng": "İngilis",
+    "rus": "Rus",
+    "offline": "offline hazırdır",
+    "download": "Offline üçün yüklə",
+    "downloading": "Dil faylları yüklənir…",
+    "output": "Nəticə",
+    "outPdf": "Axtarıla bilən PDF",
+    "outTxt": "Mətn (.txt)",
+    "skipText": "Artıq mətni olan səhifələri ötür",
+    "action": "OCR et",
+    "noLang": "Ən azı bir dil seçin.",
+    "page": "Səhifə {{n}} / {{total}} tanınır…",
+    "done": "{{count}} səhifə tanındı.",
+    "nothing": "Bütün səhifələrdə artıq mətn var — OCR lazım deyil.",
+    "hint": "Tanınma kompüterinizdə gedir və səhifə başına bir neçə saniyə çəkə bilər.",
+    "saveFailed": "Dil faylları yadda saxlanmadı. Brauzer yaddaşı dolu ola bilər."
+  },
+  "unlock": {
+    "password": "Şifrə",
+    "show": "Şifrəni göstər",
+    "locked": "Açmaq üçün şifrə lazımdır",
+    "restricted": "Açılış şifrəsi yoxdur, yalnız məhdudiyyətlər var (çap, kopyalama və s.). Onlar götürüləcək.",
+    "note": "Yalnız şifrəsini bildiyiniz faylları aça bilərsiniz. Şifrə kompüterinizdən çıxmır.",
+    "action": "Şifrəni götür"
+  },
+  "protect": {
+    "password": "Şifrə",
+    "confirm": "Şifrəni təkrarlayın",
+    "mismatch": "Şifrələr eyni deyil.",
+    "weak": "Şifrə qısadır — ən azı 8 simvol tövsiyə olunur.",
+    "permissions": "Faylı açan şəxs nə edə bilər",
+    "print": "Çap etmək",
+    "copy": "Mətni kopyalamaq",
+    "modify": "Dəyişmək",
+    "annotate": "Şərh və forma doldurmaq",
+    "permHint": "Məhdudiyyətlərə bütün proqramlar əməl etmir — həssas məlumat üçün şifrəyə güvənin.",
+    "warning": "Şifrəni unutsanız faylı açmaq mümkün olmayacaq. Biz onu bərpa edə bilmərik.",
+    "action": "Şifrə qoy"
+  },
+  "redact": {
+    "drawHint": "Gizlətmək istədiyiniz sahənin üzərində siçanla düzbucaqlı çəkin.",
+    "search": "Mətn axtar",
+    "searchPlaceholder": "məs. ad, telefon, FİN",
+    "markAll": "Hamısını işarələ",
+    "found": "{{count}} nəticə tapıldı və işarələndi.",
+    "notFound": "Heç nə tapılmadı (skan edilmiş səhifələrdə mətn axtarışı işləmir).",
+    "areas": "İşarələnmiş sahələr: {{count}} ({{pages}} səhifədə)",
+    "area": "Gizlədiləcək sahə, səhifə {{n}}",
+    "removeArea": "Seçilmiş sahəni sil",
+    "clearAll": "Hamısını təmizlə",
+    "clean": "Metadata, əlfəcinlər, şərhlər və qoşmaları da sil",
+    "rasterNote": "İşarələnmiş səhifələr şəkilə çevrilir ki, altdakı mətn həqiqətən silinsin. Həmin səhifələrdə mətn seçilə bilməyəcək.",
+    "action": "Gizlət və yüklə",
+    "done": "{{pages}} səhifədə {{count}} sahə həmişəlik silindi.",
+    "ocrOffer": "Səhifələri yenidən axtarıla bilən etmək üçün OCR"
+  },
+  "sign": {
+    "create": "İmza yarat",
+    "draw": "Çək",
+    "type": "Yaz",
+    "upload": "Şəkil",
+    "pad": "İmza sahəsi — siçan və ya barmaqla imzalayın",
+    "name": "Adınız",
+    "sample": "İmza",
+    "chooseImage": "İmzanın şəklini seçin",
+    "removeWhite": "Ağ fonu şəffaf et",
+    "clear": "Təmizlə",
+    "use": "Bu imzanı istifadə et",
+    "yours": "Sizin imzanız",
+    "addToPage": "Səhifə {{n}}-ə əlavə et",
+    "new": "Yenisi",
+    "placed": "İmza, səhifə {{n}}",
+    "count": "Yerləşdirilib: {{count}}",
+    "legal": "Bu, imzanın şəklidir — hüquqi elektron imza (məs. ASAN İmza) deyil.",
+    "action": "İmzala və yüklə"
+  },
+  "compare": {
+    "needTwo": "Müqayisə üçün iki PDF seçin.",
+    "onlyTwo": "Yalnız ilk iki fayl müqayisə olunacaq.",
+    "original": "Orijinal",
+    "changedDoc": "Yeni versiya",
+    "action": "Müqayisə et",
+    "summary": "{{total}} səhifədən {{pages}}-də vizual fərq var. Mətn: +{{added}} / −{{removed}} söz.",
+    "same": "Fərq tapılmadı — sənədlər eynidir.",
+    "view": "Görünüş",
+    "overlay": "Fərqlər",
+    "side": "Yan-yana",
+    "legendRemoved": "silinib və ya dəyişib",
+    "legendAdded": "əlavə olunub",
+    "changed": "{{pct}}% dəyişib",
+    "noChange": "Dəyişiklik yoxdur",
+    "onlyA": "Yalnız orijinalda var",
+    "onlyB": "Yalnız yeni versiyada var",
+    "noPage": "Bu səhifə yoxdur",
+    "pages": "Səhifələr",
+    "textDiff": "Mətn fərqi",
+    "words": "+{{added}} söz əlavə olunub, −{{removed}} söz silinib",
+    "noText": "Sənədlərdə mətn qatı yoxdur — yalnız vizual müqayisə edildi."
+  },
+  "edit": {
+    "tools": "Alətlər",
+    "mode": {
+      "select": "Seç",
+      "text": "Mətn",
+      "image": "Şəkil",
+      "rect": "Düzbucaqlı",
+      "ellipse": "Ellips",
+      "line": "Xətt",
+      "highlight": "Vurğula",
+      "whiteout": "Ağ örtük"
+    },
+    "selectHint": "Elementi seçib sürüşdürün, küncündən böyüdün. Delete — silmək.",
+    "drawHint": "Səhifədə sürüşdürərək sahə çəkin.",
+    "text": "Mətn",
+    "size": "Ölçü",
+    "stroke": "Xətt rəngi",
+    "fill": "Doldur",
+    "width": "Qalınlıq",
+    "direction": "İstiqamət",
+    "count": "Əlavə edilib: {{count}}. Dəyişmək üçün elementi seçin.",
+    "empty": "Yuxarıdakı alətlərdən birini seçin və səhifədə çəkin.",
+    "whiteoutWarn": "Ağ örtük mətni yalnız gizlədir — altındakı mətn faylda qalır və kopyalana bilər.",
+    "trueDelete": "Altdakı mətni həqiqətən sil",
+    "action": "Yadda saxla və yüklə"
+  },
+  "forms": {
+    "none": "Bu PDF-də doldurula bilən sahə yoxdur. Mətni əl ilə yazmaq üçün «PDF-i redaktə et» alətindən istifadə edin.",
+    "useEdit": "PDF-i redaktə et",
+    "other": "Digər sahələr",
+    "readOnly": "yalnız oxumaq üçün",
+    "count": "Sahələr: {{count}}",
+    "flatten": "Düzləşdir (dəyişdirilə bilməsin)",
+    "flattenHint": "Düzləşdirmədən sonra dəyərlər səhifənin bir hissəsinə çevrilir və sahələr silinir.",
+    "action": "Doldur və yüklə"
+  }
+}

@@ -1,0 +1,455 @@
+{
+  "app": {
+    "tagline": "Every PDF tool in one place — free and fully private",
+    "privacy": "Your files never leave your device. Everything runs in your browser.",
+    "footer": "pdfile — open source, MIT licence. No server, no sign-up.",
+    "language": "Language",
+    "toggleTheme": "Toggle theme",
+    "home": "Home",
+    "notFound": "Page not found"
+  },
+  "groups": {
+    "organize": "Organize PDF",
+    "optimize": "Optimize",
+    "toPdf": "Convert to PDF",
+    "fromPdf": "Convert from PDF",
+    "edit": "Edit",
+    "security": "Security"
+  },
+  "tools": {
+    "merge": {
+      "title": "Merge PDF",
+      "desc": "Combine several PDFs into one file in the order you want."
+    },
+    "split": {
+      "title": "Split PDF",
+      "desc": "Split a PDF by ranges, every N pages or into single pages."
+    },
+    "removePages": {
+      "title": "Remove pages",
+      "desc": "Select and delete the pages you don't need."
+    },
+    "extractPages": {
+      "title": "Extract pages",
+      "desc": "Create a new PDF from the pages you select."
+    },
+    "organize": {
+      "title": "Organize PDF",
+      "desc": "Drag to reorder, rotate, delete pages and add blank ones."
+    },
+    "scan": {
+      "title": "Scan to PDF",
+      "desc": "Capture documents with your phone camera and make a PDF."
+    },
+    "compress": {
+      "title": "Compress PDF",
+      "desc": "Reduce PDF size while keeping quality."
+    },
+    "ocr": {
+      "title": "OCR PDF",
+      "desc": "Make scanned PDFs searchable (az, en, ru)."
+    },
+    "imageToPdf": {
+      "title": "Image to PDF",
+      "desc": "Convert JPG, PNG and WebP images to PDF."
+    },
+    "pdfToImage": {
+      "title": "PDF to JPG/PNG",
+      "desc": "Turn every page into a high-quality image."
+    },
+    "extractImages": {
+      "title": "Extract images",
+      "desc": "Download the original images inside a PDF."
+    },
+    "pdfToText": {
+      "title": "PDF to text",
+      "desc": "Extract text as TXT or Markdown."
+    },
+    "rotate": {
+      "title": "Rotate PDF",
+      "desc": "Rotate all or selected pages."
+    },
+    "pageNumbers": {
+      "title": "Page numbers",
+      "desc": "Add page numbers wherever you like."
+    },
+    "watermark": {
+      "title": "Watermark",
+      "desc": "Stamp text or an image over your PDF."
+    },
+    "crop": {
+      "title": "Crop PDF",
+      "desc": "Trim the margins of pages."
+    },
+    "edit": {
+      "title": "Edit PDF",
+      "desc": "Add text, images, shapes and highlights."
+    },
+    "forms": {
+      "title": "PDF forms",
+      "desc": "Fill in form fields and optionally flatten them."
+    },
+    "unlock": {
+      "title": "Unlock PDF",
+      "desc": "Remove the password from a PDF you know the password of."
+    },
+    "protect": {
+      "title": "Protect PDF",
+      "desc": "Protect a PDF with AES-256 encryption."
+    },
+    "sign": {
+      "title": "Sign PDF",
+      "desc": "Draw, type or upload your signature."
+    },
+    "redact": {
+      "title": "Redact PDF",
+      "desc": "Permanently remove sensitive information."
+    },
+    "compare": {
+      "title": "Compare PDF",
+      "desc": "See text and visual differences between two PDFs."
+    }
+  },
+  "common": {
+    "comingSoon": "Coming soon",
+    "selectPdf": "Select PDF file",
+    "selectPdfs": "Select PDF files",
+    "orDrop": "or drop files here",
+    "dropNow": "Drop the files",
+    "addFiles": "Add files",
+    "changeFile": "Change file",
+    "cancel": "Cancel",
+    "processing": "Processing…",
+    "loading": "Loading…",
+    "done": "Done!",
+    "download": "Download",
+    "downloadZip": "Download all as ZIP",
+    "startOver": "Start over",
+    "remove": "Remove",
+    "pages": "Pages: {{count}}",
+    "page": "Page {{n}}",
+    "selected": "Selected: {{count}}",
+    "selectAll": "Select all",
+    "clearSelection": "Clear selection",
+    "dragHint": "Drag to change the order",
+    "rangePlaceholder": "e.g. 1-3, 5, 8-10",
+    "resultFiles": "Result: {{count}} file(s)",
+    "selectImages": "Select images",
+    "copy": "Copy",
+    "copied": "Copied",
+    "allPages": "All pages",
+    "somePages": "Selected pages",
+    "pagesToProcess": "Pages",
+    "color": "Colour"
+  },
+  "errors": {
+    "encrypted": "“{{name}}” is password-protected. Use the Unlock tool first.",
+    "invalid": "“{{name}}” is not a valid PDF or is damaged.",
+    "empty": "“{{name}}” is empty.",
+    "generic": "Something went wrong: {{message}}",
+    "notPdf": "“{{name}}” is not a PDF file.",
+    "notImage": "“{{name}}” is not a supported image (JPG, PNG, WebP).",
+    "image": "“{{name}}” could not be read as an image.",
+    "password": "Wrong password. Please try again.",
+    "notEncrypted": "“{{name}}” is not encrypted — nothing to unlock."
+  },
+  "warnings": {
+    "large": "This file is very large ({{size}}, {{pages}} pages). Processing may be slow and your device may run out of memory."
+  },
+  "merge": {
+    "action": "Merge PDFs",
+    "minFiles": "Select at least 2 files to merge."
+  },
+  "split": {
+    "action": "Split PDF",
+    "mode": "Split mode",
+    "modeRanges": "Ranges",
+    "modeEvery": "Every N pages",
+    "modeSingle": "Every page",
+    "rangesLabel": "Ranges (each becomes a file)",
+    "everyLabel": "Pages per file",
+    "preview": "{{count}} file(s) will be created",
+    "errors": {
+      "syntax": "Invalid format. Example: 1-3, 5, 8-10",
+      "outOfBounds": "Page numbers must be between 1 and {{max}}.",
+      "reversed": "A range cannot start after it ends (e.g. 5-3).",
+      "empty": "Enter at least one range."
+    }
+  },
+  "removePages": {
+    "action": "Remove selected pages",
+    "hint": "Select the pages you want to remove.",
+    "allSelected": "You can't remove every page — at least one must remain."
+  },
+  "extractPages": {
+    "action": "Extract selected pages",
+    "hint": "Select the pages for the new PDF.",
+    "separate": "Save each page as a separate file"
+  },
+  "pageSelect": {
+    "typeRanges": "Or type ranges",
+    "noneSelected": "No pages selected."
+  },
+  "organize": {
+    "action": "Apply changes",
+    "rotate": "Rotate",
+    "delete": "Delete",
+    "insertBlank": "Insert blank page",
+    "blank": "Blank page",
+    "lastPage": "At least one page must remain.",
+    "reset": "Reset"
+  },
+  "imageToPdf": {
+    "action": "Convert to PDF",
+    "pageSize": "Page size",
+    "fit": "Same as image",
+    "orientation": "Orientation",
+    "auto": "Auto",
+    "portrait": "Portrait",
+    "landscape": "Landscape",
+    "margin": "Margin",
+    "marginNone": "None",
+    "marginSmall": "Small",
+    "marginLarge": "Large"
+  },
+  "scan": {
+    "openCamera": "Open camera",
+    "pickPhotos": "Take or choose photos",
+    "capture": "Capture",
+    "closeCamera": "Close camera",
+    "noCamera": "Camera unavailable. You can still choose photos as files.",
+    "filter": "Filter",
+    "filterOriginal": "Original",
+    "filterGray": "Grayscale",
+    "filterBw": "Black & white",
+    "action": "Create PDF",
+    "shots": "Captured: {{count}}",
+    "hint": "Shoot the document flat in good light. You can reorder or delete shots afterwards."
+  },
+  "pdfToImage": {
+    "action": "Convert to images",
+    "format": "Format",
+    "dpi": "Resolution (DPI)",
+    "dpiLow": "72 — screen",
+    "dpiMid": "150 — standard",
+    "dpiHigh": "300 — print",
+    "quality": "JPG quality: {{q}}%",
+    "reduced": "Some pages were too large and were rendered at a lower resolution."
+  },
+  "extractImages": {
+    "action": "Extract images",
+    "info": "Original embedded images are extracted as-is (JPG stays JPG, others become PNG).",
+    "none": "No extractable images were found in this PDF.",
+    "skipped": "{{count}} image(s) in unsupported formats were skipped.",
+    "found": "{{count}} image(s) found."
+  },
+  "pdfToText": {
+    "action": "Extract text",
+    "format": "Format",
+    "txt": "Plain text (.txt)",
+    "md": "Markdown (.md)",
+    "noText": "This PDF has no text layer (it is a scan). Use the OCR tool to get its text.",
+    "useOcr": "Go to OCR",
+    "preview": "Preview"
+  },
+  "positions": {
+    "top-left": "Top left",
+    "top-center": "Top centre",
+    "top-right": "Top right",
+    "bottom-left": "Bottom left",
+    "bottom-center": "Bottom centre",
+    "bottom-right": "Bottom right"
+  },
+  "rotate": {
+    "hint": "Hover a page to rotate it, or rotate all at once.",
+    "left": "Rotate left",
+    "right": "Rotate right",
+    "allLeft": "All left",
+    "allRight": "All right",
+    "action": "Rotate PDF"
+  },
+  "pageNumbers": {
+    "position": "Position",
+    "start": "First number",
+    "fontSize": "Font size",
+    "format": "Format",
+    "custom": "Custom",
+    "word": "Page",
+    "templateHint": "{n} — page number, {total} — total",
+    "margin": "Distance from edge (pt)",
+    "action": "Add page numbers"
+  },
+  "watermark": {
+    "type": "Watermark type",
+    "text": "Text",
+    "image": "Image",
+    "default": "CONFIDENTIAL",
+    "pickImage": "Choose image",
+    "imageSize": "Image width: {{pct}}% of page",
+    "opacity": "Opacity: {{pct}}%",
+    "angle": "Angle: {{deg}}°",
+    "layout": "Layout",
+    "center": "Centre",
+    "tile": "Tiled",
+    "action": "Add watermark"
+  },
+  "crop": {
+    "hint": "Enter how much to trim from each side. The preview shows what remains.",
+    "top": "Top",
+    "right": "Right",
+    "bottom": "Bottom",
+    "left": "Left",
+    "action": "Crop PDF"
+  },
+  "compress": {
+    "level": "Compression level",
+    "low": "Light",
+    "lowDesc": "No quality loss — only the file structure is optimised.",
+    "medium": "Recommended",
+    "mediumDesc": "Images reduced to 150 DPI. Good quality, smaller file.",
+    "high": "Strong",
+    "highDesc": "Images at 100 DPI, lower quality. Smallest file.",
+    "action": "Compress PDF",
+    "result": "{{before}} → {{after}} ({{pct}}% smaller)",
+    "already": "The file is already optimal — it could not be made smaller, so the original was kept."
+  },
+  "ocr": {
+    "languages": "Document language",
+    "aze": "Azerbaijani (Latin)",
+    "aze_cyrl": "Azerbaijani (Cyrillic)",
+    "eng": "English",
+    "rus": "Russian",
+    "offline": "available offline",
+    "download": "Download for offline",
+    "downloading": "Downloading language data…",
+    "output": "Output",
+    "outPdf": "Searchable PDF",
+    "outTxt": "Text (.txt)",
+    "skipText": "Skip pages that already have text",
+    "action": "Run OCR",
+    "noLang": "Choose at least one language.",
+    "page": "Recognising page {{n}} of {{total}}…",
+    "done": "{{count}} page(s) recognised.",
+    "nothing": "Every page already has text — no OCR needed.",
+    "hint": "Recognition runs on your device and may take a few seconds per page.",
+    "saveFailed": "Could not store the language files. Browser storage may be full."
+  },
+  "unlock": {
+    "password": "Password",
+    "show": "Show password",
+    "locked": "Password required to open",
+    "restricted": "No open password, only restrictions (printing, copying, etc.). They will be removed.",
+    "note": "You can only unlock files whose password you know. The password never leaves your computer.",
+    "action": "Remove password"
+  },
+  "protect": {
+    "password": "Password",
+    "confirm": "Repeat password",
+    "mismatch": "Passwords do not match.",
+    "weak": "Short password — at least 8 characters recommended.",
+    "permissions": "What people who open it may do",
+    "print": "Print",
+    "copy": "Copy text",
+    "modify": "Edit",
+    "annotate": "Comment and fill forms",
+    "permHint": "Not every app honours restrictions — rely on the password for sensitive data.",
+    "warning": "If you forget the password the file cannot be opened. We cannot recover it.",
+    "action": "Protect PDF"
+  },
+  "redact": {
+    "drawHint": "Drag a rectangle over each area you want to hide.",
+    "search": "Find text",
+    "searchPlaceholder": "e.g. name, phone, ID",
+    "markAll": "Mark all",
+    "found": "{{count}} matches found and marked.",
+    "notFound": "Nothing found (search does not work on scanned pages).",
+    "areas": "Marked areas: {{count}} (on {{pages}} pages)",
+    "area": "Area to hide, page {{n}}",
+    "removeArea": "Remove selected area",
+    "clearAll": "Clear all",
+    "clean": "Also remove metadata, bookmarks, comments and attachments",
+    "rasterNote": "Marked pages are turned into images so the text underneath is truly removed. Text on those pages will no longer be selectable.",
+    "action": "Redact and download",
+    "done": "{{count}} areas permanently removed on {{pages}} pages.",
+    "ocrOffer": "Make the pages searchable again with OCR"
+  },
+  "sign": {
+    "create": "Create signature",
+    "draw": "Draw",
+    "type": "Type",
+    "upload": "Image",
+    "pad": "Signature pad — sign with mouse or finger",
+    "name": "Your name",
+    "sample": "Signature",
+    "chooseImage": "Choose a picture of your signature",
+    "removeWhite": "Make white background transparent",
+    "clear": "Clear",
+    "use": "Use this signature",
+    "yours": "Your signature",
+    "addToPage": "Add to page {{n}}",
+    "new": "New",
+    "placed": "Signature, page {{n}}",
+    "count": "Placed: {{count}}",
+    "legal": "This is a picture of a signature — not a legal electronic signature.",
+    "action": "Sign and download"
+  },
+  "compare": {
+    "needTwo": "Choose two PDFs to compare.",
+    "onlyTwo": "Only the first two files will be compared.",
+    "original": "Original",
+    "changedDoc": "New version",
+    "action": "Compare",
+    "summary": "{{pages}} of {{total}} pages differ visually. Text: +{{added}} / −{{removed}} words.",
+    "same": "No differences found — the documents are identical.",
+    "view": "View",
+    "overlay": "Differences",
+    "side": "Side by side",
+    "legendRemoved": "removed or changed",
+    "legendAdded": "added",
+    "changed": "{{pct}}% changed",
+    "noChange": "No changes",
+    "onlyA": "Only in the original",
+    "onlyB": "Only in the new version",
+    "noPage": "No such page",
+    "pages": "Pages",
+    "textDiff": "Text differences",
+    "words": "+{{added}} words added, −{{removed}} removed",
+    "noText": "The documents have no text layer — compared visually only."
+  },
+  "edit": {
+    "tools": "Tools",
+    "mode": {
+      "select": "Select",
+      "text": "Text",
+      "image": "Image",
+      "rect": "Rectangle",
+      "ellipse": "Ellipse",
+      "line": "Line",
+      "highlight": "Highlight",
+      "whiteout": "White-out"
+    },
+    "selectHint": "Select an element to drag it; resize from its corner. Delete removes it.",
+    "drawHint": "Drag on the page to draw.",
+    "text": "Text",
+    "size": "Size",
+    "stroke": "Stroke colour",
+    "fill": "Fill",
+    "width": "Thickness",
+    "direction": "Direction",
+    "count": "Added: {{count}}. Select an element to change it.",
+    "empty": "Pick a tool above and draw on the page.",
+    "whiteoutWarn": "White-out only covers text — the text underneath stays in the file and can be copied.",
+    "trueDelete": "Truly delete the text underneath",
+    "action": "Save and download"
+  },
+  "forms": {
+    "none": "This PDF has no fillable fields. Use “Edit PDF” to type text onto it.",
+    "useEdit": "Edit PDF",
+    "other": "Other fields",
+    "readOnly": "read-only",
+    "count": "Fields: {{count}}",
+    "flatten": "Flatten (make uneditable)",
+    "flattenHint": "After flattening the values become part of the page and the fields are removed.",
+    "action": "Fill and download"
+  }
+}

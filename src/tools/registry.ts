@@ -1,0 +1,47 @@
+import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
+import {
+  Combine, Scissors, Trash2, FileOutput, LayoutGrid, Camera, Minimize2, ScanText, Image,
+  FileImage, Images, FileText, RotateCw, ListOrdered, Stamp, Crop, PenLine, FormInput,
+  Unlock, Lock, Signature, EyeOff, GitCompare, type LucideIcon,
+} from 'lucide-react'
+
+export type ToolGroup = 'organize' | 'optimize' | 'toPdf' | 'fromPdf' | 'edit' | 'security'
+
+export interface ToolDef {
+  id: string
+  path: string
+  group: ToolGroup
+  icon: LucideIcon
+  /** Absent → shown on the home page as "coming soon". */
+  component?: LazyExoticComponent<ComponentType>
+}
+
+export const groups: ToolGroup[] = ['organize', 'optimize', 'toPdf', 'fromPdf', 'edit', 'security']
+
+export const tools: ToolDef[] = [
+  { id: 'merge', path: 'merge', group: 'organize', icon: Combine, component: lazy(() => import('./merge/MergeTool')) },
+  { id: 'split', path: 'split', group: 'organize', icon: Scissors, component: lazy(() => import('./split/SplitTool')) },
+  { id: 'removePages', path: 'remove-pages', group: 'organize', icon: Trash2, component: lazy(() => import('./pages/RemovePagesTool')) },
+  { id: 'extractPages', path: 'extract-pages', group: 'organize', icon: FileOutput, component: lazy(() => import('./pages/ExtractPagesTool')) },
+  { id: 'organize', path: 'organize', group: 'organize', icon: LayoutGrid, component: lazy(() => import('./organize/OrganizeTool')) },
+  { id: 'scan', path: 'scan', group: 'organize', icon: Camera, component: lazy(() => import('./scan/ScanTool')) },
+  { id: 'compress', path: 'compress', group: 'optimize', icon: Minimize2, component: lazy(() => import('./compress/CompressTool')) },
+  { id: 'ocr', path: 'ocr', group: 'optimize', icon: ScanText, component: lazy(() => import('./ocr/OcrTool')) },
+  { id: 'imageToPdf', path: 'image-to-pdf', group: 'toPdf', icon: Image, component: lazy(() => import('./image-to-pdf/ImageToPdfTool')) },
+  { id: 'pdfToImage', path: 'pdf-to-image', group: 'fromPdf', icon: FileImage, component: lazy(() => import('./pdf-to-image/PdfToImageTool')) },
+  { id: 'extractImages', path: 'extract-images', group: 'fromPdf', icon: Images, component: lazy(() => import('./extract-images/ExtractImagesTool')) },
+  { id: 'pdfToText', path: 'pdf-to-text', group: 'fromPdf', icon: FileText, component: lazy(() => import('./pdf-to-text/PdfToTextTool')) },
+  { id: 'rotate', path: 'rotate', group: 'edit', icon: RotateCw, component: lazy(() => import('./rotate/RotateTool')) },
+  { id: 'pageNumbers', path: 'page-numbers', group: 'edit', icon: ListOrdered, component: lazy(() => import('./page-numbers/PageNumbersTool')) },
+  { id: 'watermark', path: 'watermark', group: 'edit', icon: Stamp, component: lazy(() => import('./watermark/WatermarkTool')) },
+  { id: 'crop', path: 'crop', group: 'edit', icon: Crop, component: lazy(() => import('./crop/CropTool')) },
+  { id: 'edit', path: 'edit', group: 'edit', icon: PenLine, component: lazy(() => import('./edit/EditTool')) },
+  { id: 'forms', path: 'forms', group: 'edit', icon: FormInput, component: lazy(() => import('./forms/FormsTool')) },
+  { id: 'unlock', path: 'unlock', group: 'security', icon: Unlock, component: lazy(() => import('./unlock/UnlockTool')) },
+  { id: 'protect', path: 'protect', group: 'security', icon: Lock, component: lazy(() => import('./protect/ProtectTool')) },
+  { id: 'sign', path: 'sign', group: 'security', icon: Signature, component: lazy(() => import('./sign/SignTool')) },
+  { id: 'redact', path: 'redact', group: 'security', icon: EyeOff, component: lazy(() => import('./redact/RedactTool')) },
+  { id: 'compare', path: 'compare', group: 'security', icon: GitCompare, component: lazy(() => import('./compare/CompareTool')) },
+]
+
+export const toolById = (id: string) => tools.find((t) => t.id === id)
