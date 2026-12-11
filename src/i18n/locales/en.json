@@ -108,6 +108,14 @@
     "compare": {
       "title": "Compare PDF",
       "desc": "See text and visual differences between two PDFs."
+    },
+    "repair": {
+      "title": "Repair PDF",
+      "desc": "Fix a damaged PDF that won't open."
+    },
+    "pdfa": {
+      "title": "PDF to PDF/A",
+      "desc": "Make a PDF/A-2b file for long-term archiving."
     }
   },
   "common": {
@@ -481,5 +489,21 @@
     "flatten": "Flatten (make uneditable)",
     "flattenHint": "After flattening the values become part of the page and the fields are removed.",
     "action": "Fill and download"
+  },
+  "repair": {
+    "about": "The file is rebuilt: the broken table is reconstructed and unreadable parts are dropped. The original is not changed.",
+    "action": "Repair",
+    "unreadable": "Won't open",
+    "healthy": "No problems found; the file was rewritten ({{pages}} pages).",
+    "fixed": "{{count}} problem(s) fixed ({{pages}} pages).",
+    "rebuilt": "The file was rebuilt object by object ({{pages}} pages). Please check the result.",
+    "rendered": "The structure couldn't be repaired, but the pages could be read: {{pages}} pages were recreated as pictures with hidden text."
+  },
+  "pdfa": {
+    "quality": "Quality",
+    "how": "Each page is stored as a picture with its text as a hidden layer (search and copy work). Links, forms and comments are not kept. The file is written to PDF/A-2b requirements.",
+    "action": "Convert to PDF/A",
+    "done": "The PDF/A-2b file is ready, and its text is searchable.",
+    "noText": "PDF/A-2b is ready, but the file had no text layer (a scan). Run OCR first to make it searchable."
   }
 }

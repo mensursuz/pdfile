@@ -108,6 +108,14 @@
     "compare": {
       "title": "Müqayisə et",
       "desc": "İki PDF arasındakı mətn və vizual fərqləri görün."
+    },
+    "repair": {
+      "title": "PDF-i bərpa et",
+      "desc": "Zədələnmiş və açılmayan PDF-i düzəldin."
+    },
+    "pdfa": {
+      "title": "PDF/A-ya çevir",
+      "desc": "Uzunmüddətli arxiv üçün PDF/A-2b faylı yaradın."
     }
   },
   "common": {
@@ -481,5 +489,21 @@
     "flatten": "Düzləşdir (dəyişdirilə bilməsin)",
     "flattenHint": "Düzləşdirmədən sonra dəyərlər səhifənin bir hissəsinə çevrilir və sahələr silinir.",
     "action": "Doldur və yüklə"
+  },
+  "repair": {
+    "about": "Fayl yenidən qurulur: xarab cədvəl bərpa olunur, oxunmayan hissələr atılır. Orijinal dəyişmir.",
+    "action": "Bərpa et",
+    "unreadable": "Açılmır",
+    "healthy": "Faylda problem tapılmadı, yenidən yazıldı ({{pages}} səhifə).",
+    "fixed": "{{count}} problem düzəldildi ({{pages}} səhifə).",
+    "rebuilt": "Fayl obyekt-obyekt yenidən quruldu ({{pages}} səhifə). Nəticəni yoxlayın.",
+    "rendered": "Strukturu bərpa olunmadı, amma səhifələr oxunurdu: {{pages}} səhifə şəkil + gizli mətn kimi yenidən yaradıldı."
+  },
+  "pdfa": {
+    "quality": "Keyfiyyət",
+    "how": "Hər səhifə şəkil kimi yazılır, mətn isə gizli qat kimi saxlanılır (axtarış və kopyalama işləyir). Linklər, formlar və şərhlər qalmır. Fayl PDF/A-2b tələblərinə uyğun yazılır.",
+    "action": "PDF/A-ya çevir",
+    "done": "PDF/A-2b faylı hazırdır, mətn axtarıla bilir.",
+    "noText": "PDF/A-2b hazırdır, amma faylda mətn qatı yox idi (skan). Axtarış üçün əvvəlcə OCR edin."
   }
 }

@@ -433,6 +433,30 @@ try {
   check(await page.getByText(/5 səhifədən 1-də vizual fərq var.*Səhifələr: 1 əlavə olunub, 0 silinib/).isVisible(), 'compare: inserted middle page detected, later pages paired')
   check(await page.getByRole('button', { name: 'Orijinal s. 4 ↔ yeni s. 5' }).isVisible(), 'compare: page 4 paired with new page 5')
 
+  // Repair: a file whose cross-reference table points to the wrong places
+  {
+    const good = await PDFDocument.create()
+    const font = await good.embedFont(StandardFonts.Helvetica)
+    for (let i = 0; i < 3; i++) good.addPage([300, 400]).drawText(`page ${i + 1}`, { x: 30, y: 300, size: 14, font })
+    const latin = Buffer.from(await good.save({ useObjectStreams: false })).toString('latin1')
+    const broken = latin.replace(/(\d{10}) 00000 n/g, (_, n) => `${String(Number(n) + 7).padStart(10, '0')} 00000 n`)
+    await page.goto(`${BASE}/repair`)
+    await page.locator('input[type=file]').setInputFiles([{ name: 'xarab.pdf', mimeType: 'application/pdf', buffer: Buffer.from(broken, 'latin1') }])
+    await page.getByRole('button', { name: 'Bərpa et' }).click()
+    r = await finish()
+    const rt = await pdfText(r.bytes)
+    check(r.name === 'xarab-repaired.pdf' && rt.length === 3 && rt[2].includes('page 3'), `repair: broken xref rebuilt (${JSON.stringify(rt)})`)
+  }
+
+  // PDF/A
+  await page.goto(`${BASE}/pdf-to-pdfa`)
+  await page.locator('input[type=file]').setInputFiles([b])
+  await page.getByRole('button', { name: 'PDF/A-ya çevir' }).click()
+  r = await finish()
+  saveTo('pdfa.pdf', r.bytes)
+  const pt = await pdfText(r.bytes)
+  check(r.name === 'b-pdfa.pdf' && pt.length === 3 && pt[1].includes('page 2') && r.bytes.toString('latin1').includes('pdfaid:part'), `pdfa: PDF/A with hidden text (${JSON.stringify(pt)})`)
+
   // ---- Phase 7: offline (service worker) ----
   await page.goto(`${BASE}/`)
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => true))

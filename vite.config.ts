@@ -53,7 +53,7 @@ export default defineConfig({
       },
       workbox: {
         // App, pdf.js (fonts, CMaps, decoders) and qpdf are cached on first visit.
-        globPatterns: ['**/*.{js,mjs,css,html,svg,png,ttf,woff2,wasm,bcmap,pfb,json}'],
+        globPatterns: ['**/*.{js,mjs,css,html,svg,png,ttf,woff2,wasm,bcmap,pfb,json,icc}'],
         globIgnores: ['vendor/tesseract/**'],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         navigateFallback: 'index.html',
