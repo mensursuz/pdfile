@@ -116,6 +116,18 @@
     "pdfa": {
       "title": "PDF/A-ya çevir",
       "desc": "Uzunmüddətli arxiv üçün PDF/A-2b faylı yaradın."
+    },
+    "pdfToWord": {
+      "title": "PDF-dən Word-ə",
+      "desc": "PDF mətnini redaktə edilə bilən DOCX faylına çevirin."
+    },
+    "pdfToExcel": {
+      "title": "PDF-dən Excel-ə",
+      "desc": "PDF-dəki cədvəlləri XLSX sütunlarına köçürün."
+    },
+    "pdfToPpt": {
+      "title": "PDF-dən PowerPoint-ə",
+      "desc": "Hər səhifəni PPTX slaydına çevirin."
     }
   },
   "common": {
@@ -505,5 +517,23 @@
     "action": "PDF/A-ya çevir",
     "done": "PDF/A-2b faylı hazırdır, mətn axtarıla bilir.",
     "noText": "PDF/A-2b hazırdır, amma faylda mətn qatı yox idi (skan). Axtarış üçün əvvəlcə OCR edin."
+  },
+  "pdfToOffice": {
+    "pictures": "Səhifə şəkillərini də əlavə et",
+    "sheets": "Vərəqlər",
+    "sheetPerPage": "Hər səhifə ayrı vərəq",
+    "oneSheet": "Hamısı bir vərəqdə",
+    "about": {
+      "docx": "Mətn başlıqlar, abzaslar və siyahılar kimi köçürülür. Mürəkkəb tərtibat (sütunlar, cədvəllər) sadələşdirilir; mətni olmayan səhifələr şəkil kimi əlavə olunur.",
+      "xlsx": "Mətn sətir-sətir köçürülür, sütunlar mətnin yerinə görə təyin olunur; rəqəmlər rəqəm kimi yazılır.",
+      "pptx": "Hər səhifə slayda şəkil kimi yerləşdirilir, səhifənin mətni slaydın qeydlərinə yazılır."
+    },
+    "action": {
+      "docx": "Word-ə çevir",
+      "xlsx": "Excel-ə çevir",
+      "pptx": "PowerPoint-ə çevir"
+    },
+    "scanPages": "{{count}} səhifədə mətn yox idi (skan) — onlar şəkil kimi əlavə olundu. Mətn üçün əvvəlcə OCR edin.",
+    "noText": "PDF-də mətn qatı yoxdur (skan) — cədvəl boş çıxdı. Əvvəlcə OCR edin."
   }
 }

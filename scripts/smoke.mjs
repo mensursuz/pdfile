@@ -457,6 +457,40 @@ try {
   const pt = await pdfText(r.bytes)
   check(r.name === 'b-pdfa.pdf' && pt.length === 3 && pt[1].includes('page 2') && r.bytes.toString('latin1').includes('pdfaid:part'), `pdfa: PDF/A with hidden text (${JSON.stringify(pt)})`)
 
+  // PDF → Word / Excel / PowerPoint
+  {
+    const { default: JSZip } = await import('jszip')
+    const zipText = async (bytes, re) => {
+      const z = await JSZip.loadAsync(bytes)
+      const names = Object.keys(z.files).filter((n) => re.test(n))
+      return { names, text: (await Promise.all(names.map((n) => z.file(n).async('string')))).join('\n') }
+    }
+    await page.goto(`${BASE}/pdf-to-word`)
+    await page.locator('input[type=file]').setInputFiles([c])
+    await page.getByRole('button', { name: 'Word-ə çevir' }).click()
+    r = await finish()
+    const w = await zipText(r.bytes, /^word\/document\.xml$/)
+    check(r.name === 'c.docx' && w.text.includes('page 1') && w.text.includes('page 5'), 'pdf-to-word: DOCX with the page text')
+
+    const tdoc = await PDFDocument.create()
+    const tf = await tdoc.embedFont(StandardFonts.Helvetica)
+    const tp = tdoc.addPage([500, 400])
+    ;[['Name', 'Amount'], ['Ali', '1,500.25'], ['Aynur', '750']].forEach((row, i) => row.forEach((v, k) => tp.drawText(v, { x: 40 + k * 200, y: 350 - i * 20, size: 12, font: tf })))
+    await page.goto(`${BASE}/pdf-to-excel`)
+    await page.locator('input[type=file]').setInputFiles([{ name: 'cedvel.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await tdoc.save()) }])
+    await page.getByRole('button', { name: 'Excel-ə çevir' }).click()
+    r = await finish()
+    const x = await zipText(r.bytes, /^xl\/worksheets\/sheet1\.xml$/)
+    check(r.name === 'cedvel.xlsx' && x.text.includes('<c r="B2"><v>1500.25</v></c>') && x.text.includes('<c r="A3" t="inlineStr"><is><t xml:space="preserve">Aynur</t>'), 'pdf-to-excel: table cells and numbers in columns')
+
+    await page.goto(`${BASE}/pdf-to-powerpoint`)
+    await page.locator('input[type=file]').setInputFiles([b])
+    await page.getByRole('button', { name: 'PowerPoint-ə çevir' }).click()
+    r = await finish()
+    const pp = await zipText(r.bytes, /^ppt\/(slides\/slide\d+|notesSlides\/notesSlide\d+)\.xml$/)
+    check(r.name === 'b.pptx' && pp.names.filter((n) => n.includes('slides/slide')).length === 3 && pp.text.includes('page 2'), 'pdf-to-powerpoint: a slide per page, text in notes')
+  }
+
   // ---- Phase 7: offline (service worker) ----
   await page.goto(`${BASE}/`)
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => true))

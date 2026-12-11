@@ -6,7 +6,7 @@ import ru from '@/i18n/locales/ru.json'
 
 describe('tool registry', () => {
   it('lists the 23 v1 tools from the spec plus the later ones', () => {
-    const later = ['repair', 'pdfa']
+    const later = ['repair', 'pdfa', 'pdfToWord', 'pdfToExcel', 'pdfToPpt']
     expect(tools).toHaveLength(23 + later.length)
     for (const id of later) expect(tools.some((t) => t.id === id)).toBe(true)
   })

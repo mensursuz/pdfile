@@ -116,6 +116,18 @@
     "pdfa": {
       "title": "PDF to PDF/A",
       "desc": "Make a PDF/A-2b file for long-term archiving."
+    },
+    "pdfToWord": {
+      "title": "PDF to Word",
+      "desc": "Turn PDF text into an editable DOCX file."
+    },
+    "pdfToExcel": {
+      "title": "PDF to Excel",
+      "desc": "Move tables from a PDF into XLSX columns."
+    },
+    "pdfToPpt": {
+      "title": "PDF to PowerPoint",
+      "desc": "Turn every page into a PPTX slide."
     }
   },
   "common": {
@@ -505,5 +517,23 @@
     "action": "Convert to PDF/A",
     "done": "The PDF/A-2b file is ready, and its text is searchable.",
     "noText": "PDF/A-2b is ready, but the file had no text layer (a scan). Run OCR first to make it searchable."
+  },
+  "pdfToOffice": {
+    "pictures": "Also add page pictures",
+    "sheets": "Sheets",
+    "sheetPerPage": "A sheet per page",
+    "oneSheet": "All on one sheet",
+    "about": {
+      "docx": "Text comes across as headings, paragraphs and lists. Complex layouts (columns, tables) are simplified; pages without text are added as pictures.",
+      "xlsx": "Text is copied row by row, columns follow where the text sits; numbers are stored as numbers.",
+      "pptx": "Each page is placed on a slide as a picture, and its text goes into the slide notes."
+    },
+    "action": {
+      "docx": "Convert to Word",
+      "xlsx": "Convert to Excel",
+      "pptx": "Convert to PowerPoint"
+    },
+    "scanPages": "{{count}} page(s) had no text (scans) — they were added as pictures. Run OCR first to get text.",
+    "noText": "The PDF has no text layer (a scan) — the sheet is empty. Run OCR first."
   }
 }
