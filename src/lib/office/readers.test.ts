@@ -55,7 +55,7 @@ describe('readXlsx', () => {
     expect(r1[4]).toBe('TRUE')
     expect(s.rows[2][3].text).toBe('50%')
     expect(s.rows[4][0]).toMatchObject({ text: 'Birləşmiş xana', colspan: 3 })
-    expect(sheets[1].rows).toEqual([[{ text: '' }, { text: '' }], [{ text: '' }, { text: 'Salam' }]])
+    expect(sheets[1].rows.map((r) => r.map((c) => c.text))).toEqual([['', ''], ['', 'Salam']])
   })
 
   it('lays the sheets out as tables', async () => {
@@ -65,6 +65,29 @@ describe('readXlsx', () => {
     expect(pages).toHaveLength(2)
     const text = pages[0].map((t) => t.str).join(' ')
     for (const s of ['Satış', 'Məbləğ', 'Əli', '15.03.2026', 'Birləşmiş xana']) expect(text).toContain(s)
+  })
+})
+
+describe('readXlsx styles and drawings', () => {
+  it('reads fills, fonts, widths, pictures and charts (values from the cells when uncached)', async () => {
+    const [sheet] = await readXlsx(fx('charts.xlsx'), parser, loadImage)
+    expect(sheet.rows[0][0].look).toMatchObject({ bg: '#1f4e78', align: 'center', font: { bold: true, color: '#ffffff' } })
+    expect(sheet.rows[2][1].look).toMatchObject({ bg: '#ffc7ce', font: { italic: true, color: '#9c0006' } })
+    expect(Math.round(sheet.widths![0])).toBe(77)
+    const charts = sheet.drawings!.filter((d) => 'chart' in d).map((d) => ('chart' in d ? d.chart : undefined)!)
+    expect(charts.map((c) => c.groups[0].type)).toEqual(['bar', 'line', 'pie'])
+    expect(charts[0].title).toBe('Şəhərlər üzrə satış')
+    expect(charts[0].categories).toEqual(['Yan', 'Fev', 'Mar', 'Apr', 'May', 'İyn'])
+    expect(charts[0].groups[0].series.map((s) => s.name)).toEqual(['Bakı', 'Gəncə', 'Sumqayıt'])
+    expect(charts[0].groups[0].series[0].values).toHaveLength(6)
+    expect(sheet.drawings!.some((d) => 'image' in d)).toBe(true)
+
+    const out = await layoutPdf(sheetsToFlow([sheet]), fonts())
+    if (OUT) writeFileSync(`${OUT}/charts.pdf`, out)
+    const text = (await pageTexts(out)).flat().map((t) => t.str).join(' ')
+    expect(text).toContain('Şəhərlər üzrə satış')
+    expect(text).toContain('Trend')
+    expect(text).toContain('Sumqayıt')
   })
 })
 

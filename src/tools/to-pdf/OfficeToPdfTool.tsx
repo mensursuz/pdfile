@@ -22,8 +22,8 @@ const pdfName = (name: string) => name.replace(/\.[^.]+$/, '') + '.pdf'
 
 async function toFlow(kind: Exclude<DocKind, 'pptx'>, bytes: Uint8Array, orientation: Orientation, title: string): Promise<{ flow: FlowDoc; skipped: number }> {
   if (kind === 'xlsx') {
-    const [{ readXlsx }, { sheetsToFlow }] = await Promise.all([import('@/lib/office/read-xlsx'), import('@/lib/office/sheets-flow')])
-    return { flow: sheetsToFlow(await readXlsx(bytes, new DOMParser()), orientation, title), skipped: 0 }
+    const [{ readXlsx }, { sheetsToFlow }, { imageFromBytes }] = await Promise.all([import('@/lib/office/read-xlsx'), import('@/lib/office/sheets-flow'), import('@/lib/flow/html')])
+    return { flow: sheetsToFlow(await readXlsx(bytes, new DOMParser(), imageFromBytes), orientation, title), skipped: 0 }
   }
   if (kind === 'docx') {
     const [{ readDocx }, { imageFromBytes }] = await Promise.all([import('@/lib/office/read-docx'), import('@/lib/flow/html')])

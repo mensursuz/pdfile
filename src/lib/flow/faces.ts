@@ -24,6 +24,8 @@ export function facesUsed(flow: FlowDoc): Face[] {
         const italic = b.tag === 'quote'
         out.add(faceOf({ bold }, fam))
         for (const i of b.inlines) out.add(faceOf({ ...i.style, bold: i.style?.bold || bold, italic: i.style?.italic || italic, mono: i.style?.mono || b.tag === 'pre' }, fam))
+      } else if (b.kind === 'chart') {
+        out.add(faceOf({}, fam)); out.add(faceOf({ bold: true }, fam))
       } else if (b.kind === 'table') {
         for (const r of b.rows) for (const c of r.cells) {
           if (c.header || r.header) for (const x of c.blocks) if (x.kind === 'para') for (const i of x.inlines) out.add(faceOf({ ...i.style, bold: true }, fam))

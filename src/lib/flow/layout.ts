@@ -1,3 +1,4 @@
+import { drawChart } from './chart'
 import fontkit from '@pdf-lib/fontkit'
 import { PDFDocument, PDFString, degrees, rgb, type PDFFont, type PDFImage, type PDFPage } from 'pdf-lib'
 import type { Face } from '@/lib/fonts'
@@ -264,6 +265,15 @@ async function imageItem(b: Extract<Block, { kind: 'image' }>, width: number, ct
   return { h, before: 4, after: 6, draw: (page, x, top) => page.drawImage(img, { x: x + dx, y: top - h, width: w, height: h }) }
 }
 
+function chartItem(b: Extract<Block, { kind: 'chart' }>, width: number, ctx: Ctx): Item {
+  let w = Math.min(width, b.width), h = (b.height * w) / b.width
+  const maxH = ctx.pageH * 0.95
+  if (h > maxH) { w *= maxH / h; h = maxH }
+  const dx = b.align === 'center' ? (width - w) / 2 : b.align === 'right' ? width - w : 0
+  const fonts = { regular: ctx.font?.({}).font ?? ctx.fonts.regular, bold: ctx.font?.({ bold: true }).font ?? ctx.fonts.bold }
+  return { h, before: 4, after: 6, draw: (page, x, top) => drawChart(page, b.chart, x + dx, top, w, h, fonts) }
+}
+
 /** Natural (one line) and minimum (longest word) widths of a cell's text. */
 function cellWidths(blocks: Block[], ctx: Ctx, base: number): { min: number; max: number } {
   let min = 0, max = 0
@@ -302,9 +312,21 @@ async function tableItems(t: Table, width: number, ctx: Ctx): Promise<Item[]> {
   const ncols = Math.max(1, t.widths?.length ?? 0, ...t.rows.map((r) => r.cells.reduce((n, c) => n + (c.colspan ?? 1), 0)))
   const avail = width - (t.indent ?? 0)
   let widths: number[]
-  if (t.widths && t.widths.length === ncols && t.widths.every((w) => w > 0)) {
-    const sum = t.widths.reduce((a, b) => a + b, 0)
-    widths = sum > avail ? t.widths.map((w) => (w / sum) * avail) : t.widths
+  if (t.widths && t.widths.length === ncols && t.widths.every((w) => w >= 0)) {
+    let fixed = t.widths
+    if (t.fitWords) {
+      // Widen a column that cannot hold its longest word (Excel would show ### there).
+      fixed = [...fixed]
+      for (const r of t.rows) {
+        let col = 0
+        for (const c of r.cells) {
+          if ((c.colspan ?? 1) === 1 && col < ncols && fixed[col] > 0) fixed[col] = Math.max(fixed[col], cellWidths(c.blocks, ctx, base).min + 2 * padH)
+          col += c.colspan ?? 1
+        }
+      }
+    }
+    const sum = fixed.reduce((a, b) => a + b, 0)
+    widths = sum > avail ? fixed.map((w) => (w / sum) * avail) : fixed
   } else {
     const min = new Array(ncols).fill(12), max = new Array(ncols).fill(12)
     for (const r of t.rows) {
@@ -374,6 +396,7 @@ async function blockItems(blocks: Block[], width: number, ctx: Ctx, base?: numbe
     switch (b.kind) {
       case 'para': out.push(...paraItems(b, width, ctx, base)); break
       case 'image': out.push(await imageItem(b, width, ctx)); break
+      case 'chart': out.push(chartItem(b, width, ctx)); break
       case 'table': out.push(...(await tableItems(b, width, ctx))); break
       case 'hr': out.push({ h: 1, before: 8, after: 8, draw: (page, x, top) => page.drawLine({ start: { x, y: top }, end: { x: x + width, y: top }, thickness: 0.75, color: rgb(0.75, 0.75, 0.78) }) }); break
       case 'pagebreak': out.push({ h: 0, before: 0, after: 0, pageBreak: true, draw: () => {} }); break

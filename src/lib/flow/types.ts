@@ -69,12 +69,21 @@ export type Table = {
   /** Cell padding [vertical, horizontal] in pt. */
   pad?: [number, number]
   indent?: number
+  /** Widen fixed columns to their longest word. */
+  fitWords?: boolean
 }
+
+export type ChartType = 'bar' | 'line' | 'area' | 'pie' | 'doughnut' | 'scatter'
+export type ChartSeries = { name: string; values: (number | null)[]; /** Scatter x values. */ x?: (number | null)[]; color?: string; /** Per-point colours (pie slices). */ colors?: (string | undefined)[] }
+export type ChartGroup = { type: ChartType; series: ChartSeries[]; /** Horizontal bars. */ horizontal?: boolean; stacked?: 'stacked' | 'percent'; /** Lines between scatter points. */ lines?: boolean }
+/** A chart from Excel/PowerPoint, drawn as vector graphics. */
+export type Chart = { title?: string; categories: string[]; groups: ChartGroup[]; legend?: 'r' | 'b' | 't' | 'l'; percentLabels?: boolean }
 
 export type Block =
   | Para
   | Table
   | { kind: 'image'; image: FlowImage; /** Wanted width in pt (else the natural size, px × 0.75). */ width?: number; height?: number; align?: Align }
+  | { kind: 'chart'; chart: Chart; width: number; height: number; align?: Align }
   | { kind: 'pagebreak' }
   | { kind: 'columnbreak' }
   | { kind: 'hr' }
