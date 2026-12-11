@@ -2,8 +2,10 @@ import fontkit from '@pdf-lib/fontkit'
 import { Encodings, Font as StdFont, type FontNames } from '@pdf-lib/standard-fonts'
 import {
   PDFArray, PDFDict, PDFName, PDFNumber, PDFRawStream, PDFStream, PDFContentStream, decodePDFRawStream,
-  degrees, rgb, type PDFDocument, type PDFFont, type PDFPage,
+  degrees, rgb, pushGraphicsState, popGraphicsState, concatTransformationMatrix, type PDFDocument, type PDFFont, type PDFPage,
 } from 'pdf-lib'
+import type { Face } from '@/lib/fonts'
+import { closestFace, embeddedProgram, fontEncoder } from './font-encode'
 import { loadPdf } from './load'
 import { formatNumber, lexContent, writeTJ, type Op, type Operand } from './content-lexer'
 
@@ -132,7 +134,11 @@ function inBox(e: TextEdit, p: [number, number]) {
   return u >= -0.5 && u <= e.width + 0.5 && v >= -e.height * 0.35 && v <= e.height * 0.6
 }
 
-type Found = { origin: [number, number]; size: number; angle: number; color: [number, number, number]; bold: boolean }
+type Found = {
+  origin: [number, number]; size: number; angle: number; color: [number, number, number]; bold: boolean
+  /** The original font (resource name and dict) and text state, to write the new text the same way. */
+  font?: { key: string; dict?: PDFDict; matrix: M; fs: number; th: number; rise: number }
+}
 
 /** Remove the glyphs inside the edits' boxes from one page's content; report where each edit's text was. */
 function stripPage(doc: PDFDocument, page: PDFPage, edits: TextEdit[]): (Found | null)[] {
@@ -140,6 +146,7 @@ function stripPage(doc: PDFDocument, page: PDFPage, edits: TextEdit[]): (Found |
   const ops = lexContent(src)
   const fontsDict = page.node.Resources()?.lookup(PDFName.of('Font'))
   const fonts = new Map<string, FontInfo>()
+  const fontDict = (name: string) => (fontsDict instanceof PDFDict ? fontsDict.lookup(PDFName.of(name), PDFDict) : undefined)
   const font = (name: string) => {
     let f = fonts.get(name)
     if (!f) { f = fontInfo(fontsDict instanceof PDFDict ? fontsDict.lookup(PDFName.of(name), PDFDict) : undefined); fonts.set(name, f) }
@@ -193,6 +200,7 @@ function stripPage(doc: PDFDocument, page: PDFPage, edits: TextEdit[]): (Found |
               angle: (Math.atan2(m[1], m[0]) * 180) / Math.PI,
               color: g.fill,
               bold: f.bold,
+              font: { key: g.font, dict: fontDict(g.font), matrix: mul(tm, g.ctm), fs: g.fs, th: g.th, rise: g.rise },
             }
           }
         } else {
@@ -267,23 +275,36 @@ function stripPage(doc: PDFDocument, page: PDFPage, edits: TextEdit[]): (Found |
   return found
 }
 
-/** Replace existing text runs with new text (Noto Sans, same position, size and colour). */
-export async function editText(bytes: Uint8Array, edits: TextEdit[], fonts: { regular: Uint8Array; bold: Uint8Array }): Promise<TextEditResult> {
+/** Bytes as a PDF hex string. */
+const hex = (b: Uint8Array) => '<' + Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('') + '>'
+
+export type FaceLoader = (face: Face) => Promise<Uint8Array>
+
+/**
+ * Replace existing text runs with new text at the same position, size and colour, in the same font:
+ * the font's own codes when it has every glyph, else its embedded program, else the closest bundled face.
+ */
+export async function editText(bytes: Uint8Array, edits: TextEdit[], loadFace: FaceLoader): Promise<TextEditResult & { fonts: { same: number; embedded: number; similar: number } }> {
   const doc = await loadPdf(bytes)
   doc.registerFontkit(fontkit)
-  let regular: PDFFont | undefined, bold: PDFFont | undefined
-  const getFont = async (b: boolean) => (b
-    ? (bold ??= await doc.embedFont(fonts.bold, { subset: true }))
-    : (regular ??= await doc.embedFont(fonts.regular, { subset: true })))
+  const faces = new Map<string, Promise<PDFFont>>()
+  const face = (f: Face) => {
+    let p = faces.get(f)
+    if (!p) { p = loadFace(f).then((b) => doc.embedFont(b, { subset: false })); faces.set(f, p) }
+    return p
+  }
+  const programs = new Map<PDFDict, PDFFont | null>()
 
   const pages = doc.getPages()
   let replaced = 0, covered = 0
+  const used = { same: 0, embedded: 0, similar: 0 }
   const byPage = new Map<number, TextEdit[]>()
   for (const e of edits) if (pages[e.page]) byPage.set(e.page, [...(byPage.get(e.page) ?? []), e])
 
   for (const [p, list] of byPage) {
     const page = pages[p]
     const found = stripPage(doc, page, list)
+    const extra: string[] = []
     for (let i = 0; i < list.length; i++) {
       const e = list[i]
       let f = found[i]
@@ -301,13 +322,43 @@ export async function editText(bytes: Uint8Array, edits: TextEdit[], fonts: { re
         f = { origin: e.origin, size: e.height, angle, color: [0, 0, 0], bold: false }
       }
       if (!e.text) continue
-      const font = await getFont(f.bold)
       const [r, g, b] = f.color.map((v) => Math.min(1, Math.max(0, v || 0)))
-      page.drawText(e.text, {
-        x: f.origin[0], y: f.origin[1], size: f.size, font, color: rgb(r, g, b),
-        rotate: degrees(f.angle), lineHeight: f.size * 1.2,
-      })
+
+      // 1. The same font, through its own encoding.
+      const codes = f.font?.dict ? fontEncoder(f.font.dict)?.encode(e.text) : undefined
+      if (f.font && codes) {
+        const m = f.font.matrix.map(formatNumber).join(' ')
+        extra.push(`q BT /${f.font.key} ${formatNumber(f.font.fs)} Tf ${formatNumber(f.font.th * 100)} Tz ${formatNumber(f.font.rise)} Ts 0 Tc 0 Tw 0 Tr ` +
+          `${[r, g, b].map(formatNumber).join(' ')} rg ${m} Tm ${hex(codes)} Tj ET Q`)
+        used.same++
+        continue
+      }
+      // 2. Its embedded font program, embedded again so the new characters can be drawn.
+      let font: PDFFont | undefined
+      const dict = f.font?.dict
+      if (dict) {
+        if (!programs.has(dict)) {
+          const prog = embeddedProgram(dict, e.text)
+          programs.set(dict, prog ? await doc.embedFont(prog, { subset: false }).catch(() => null) : null)
+        }
+        const pf = programs.get(dict)
+        if (pf && embeddedProgram(dict, e.text)) { font = pf; used.embedded++ }
+      }
+      // 3. The closest bundled face.
+      if (!font) { font = await face(closestFace(dict ?? undefined)); used.similar++ }
+      const fm = f.font?.matrix
+      // Keep the original horizontal scaling (Tz) by stretching through the text matrix.
+      if (fm && f.font) {
+        const th = f.font.th
+        const [a, bb, c, d, x, y] = fm
+        page.pushOperators(pushGraphicsState(), concatTransformationMatrix(a * th, bb * th, c, d, x, y))
+        page.drawText(e.text, { x: 0, y: f.font.rise, size: f.font.fs, font, color: rgb(r, g, b) })
+        page.pushOperators(popGraphicsState())
+      } else {
+        page.drawText(e.text, { x: f.origin[0], y: f.origin[1], size: f.size, font, color: rgb(r, g, b), rotate: degrees(f.angle) })
+      }
     }
+    if (extra.length) page.node.addContentStream(doc.context.register(doc.context.flateStream(new TextEncoder().encode(extra.join('\n')))))
   }
-  return { bytes: await doc.save(), replaced, covered }
+  return { bytes: await doc.save(), replaced, covered, fonts: used }
 }

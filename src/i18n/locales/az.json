@@ -507,9 +507,10 @@
     "newText": "Yeni mətn",
     "revert": "Geri qaytar",
     "deleteText": "Mətni sil",
-    "retextFont": "Yeni mətn eyni yerdə, eyni ölçü və rəngdə Noto Sans şrifti ilə yazılır.",
+    "retextFont": "Yeni mətn eyni yerdə, PDF-in öz şrifti ilə, eyni ölçü və rəngdə yazılır. Şriftdə lazımi hərf yoxdursa, ən yaxın şrift seçilir.",
     "noTextOnPage": "Bu səhifədə seçilə bilən mətn yoxdur (skan ola bilər — əvvəlcə OCR edin).",
-    "retextCovered": "{{count}} mətn hissəsi səhifənin məzmununda tapılmadı: köhnə mətn ağ fonla örtüldü (altında qalır)."
+    "retextCovered": "{{count}} mətn hissəsi səhifənin məzmununda tapılmadı: köhnə mətn ağ fonla örtüldü (altında qalır).",
+    "retextSimilarFont": "{{count}} mətn hissəsi üçün PDF-in öz şriftində lazımi hərflər yox idi: ən yaxın şrift (serif, sans və ya mono, eyni qalınlıq və maillik) istifadə olundu."
   },
   "forms": {
     "none": "Bu PDF-də doldurula bilən sahə yoxdur. Mətni əl ilə yazmaq üçün «PDF-i redaktə et» alətindən istifadə edin.",

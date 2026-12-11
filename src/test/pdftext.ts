@@ -33,3 +33,10 @@ export async function pageTexts(bytes: Uint8Array): Promise<PlacedText[][]> {
 
 export const fontBytes = (name = 'NotoSans-Regular.ttf') =>
   new Uint8Array(readFileSync(join(__dirname, '..', 'assets', 'fonts', name)))
+
+/** A face loader for editText, reading the bundled fonts from disk. */
+export const faceLoader = async (face: string) => fontBytes({
+  sans: 'NotoSans-Regular.ttf', 'sans-b': 'NotoSans-Bold.ttf', 'sans-i': 'NotoSans-Italic.ttf', 'sans-bi': 'NotoSans-BoldItalic.ttf',
+  serif: 'NotoSerif-Regular.ttf', 'serif-b': 'NotoSerif-Bold.ttf', 'serif-i': 'NotoSerif-Italic.ttf', 'serif-bi': 'NotoSerif-BoldItalic.ttf',
+  mono: 'NotoSansMono-Regular.ttf', 'mono-b': 'NotoSansMono-Bold.ttf',
+}[face] ?? 'NotoSans-Regular.ttf')

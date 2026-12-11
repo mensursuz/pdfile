@@ -15,7 +15,8 @@ import { useToolFiles } from '@/hooks/useToolFiles'
 import { throwIfAborted, useJob, yieldToUI } from '@/hooks/useJob'
 import { newId } from '@/lib/files'
 import { pageSize, pageTextBlocks, releaseThumbnails, type PageBlock } from '@/lib/pdfjs'
-import { loadFont } from '@/lib/fonts'
+import { loadFace, loadFont } from '@/lib/fonts'
+import * as Comlink from 'comlink'
 import { flattenPage } from '@/lib/flatten-page'
 import { runInWorker } from '@/lib/worker-client'
 import { outputName } from '@/lib/download'
@@ -170,9 +171,10 @@ export default function EditTool() {
       const fonts = { regular: await loadFont('regular'), bold: await loadFont('bold') }
       if (changedRetexts.length) {
         const tedits: TextEdit[] = changedRetexts.map(({ page, block, text }) => ({ page, origin: block.origin, dir: block.dir, width: block.width, height: block.height, text }))
-        const r = await runInWorker((api) => api.editText(bytes, tedits, fonts), signal)
+        const r = await runInWorker((api) => api.editText(bytes, tedits, Comlink.proxy(loadFace)), signal)
         bytes = r.bytes
         if (r.covered) note = t('edit.retextCovered', { count: r.covered })
+        if (r.fonts.similar) note = [note, t('edit.retextSimilarFont', { count: r.fonts.similar })].filter(Boolean).join(' ')
         progress(0.3)
       }
       let edits: EditItem[] = items.map(({ id: _id, url: _url, ...rest }) => rest as EditItem)
@@ -378,7 +380,7 @@ function RetextLayer({ retexts, blocks, scale, selected, keyOf, label, onSelect 
         const horizontal = Math.abs(r.block.dir[1]) < 0.01 && r.block.dir[0] > 0
         return (
           <div key={keyOf(r.block)} aria-hidden className="pointer-events-none absolute bg-white"
-            style={{ ...box(r.block.rect), fontFamily: FONT, color: '#111', whiteSpace: 'pre', fontSize: r.block.height * scale,
+            style={{ ...box(r.block.rect), fontFamily: r.block.font ?? FONT, color: '#111', whiteSpace: 'pre', fontSize: r.block.height * scale,
               lineHeight: `${r.block.rect.h * scale}px`, minWidth: r.block.rect.w * scale, width: horizontal ? 'auto' : undefined }}>
             {horizontal ? r.text : ''}
           </div>

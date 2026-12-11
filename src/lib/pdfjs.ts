@@ -101,7 +101,7 @@ export async function pageSize(id: string, bytes: Uint8Array, pageIndex: number)
   return { width: vp.width, height: vp.height }
 }
 
-export type PageBlock = TextBlock & { rect: { x: number; y: number; w: number; h: number } }
+export type PageBlock = TextBlock & { rect: { x: number; y: number; w: number; h: number }; /** CSS font-family: the PDF's own font (loaded by pdf.js when the page is drawn), then its generic family. */ font?: string }
 
 /** Editable text blocks of a page, with their visual boxes. */
 export async function pageTextBlocks(id: string, bytes: Uint8Array, pageIndex: number): Promise<PageBlock[]> {
@@ -109,6 +109,16 @@ export async function pageTextBlocks(id: string, bytes: Uint8Array, pageIndex: n
   const page = await doc.getPage(pageIndex + 1)
   const vp = page.getViewport({ scale: 1 })
   const tc = await page.getTextContent()
-  const items = (tc.items as RawItem[]).filter((i) => 'str' in i)
-  return groupTextItems(items).map((b) => ({ ...b, rect: blockRect(b, (x, y) => vp.convertToViewportPoint(x, y)) }))
+  const items = (tc.items as (RawItem & { fontName?: string })[]).filter((i) => 'str' in i)
+  const styles = tc.styles as Record<string, { fontFamily?: string }>
+  const fontAt = (o: [number, number]) => {
+    let best: (typeof items)[number] | undefined, d = Infinity
+    for (const i of items) {
+      const dd = Math.hypot(i.transform[4] - o[0], i.transform[5] - o[1])
+      if (dd < d) { d = dd; best = i }
+    }
+    const name = best?.fontName
+    return name ? `"${name}", ${styles[name]?.fontFamily ?? 'sans-serif'}` : undefined
+  }
+  return groupTextItems(items).map((b) => ({ ...b, font: fontAt(b.origin), rect: blockRect(b, (x, y) => vp.convertToViewportPoint(x, y)) }))
 }

@@ -507,9 +507,10 @@
     "newText": "New text",
     "revert": "Revert",
     "deleteText": "Delete text",
-    "retextFont": "The new text is written in Noto Sans at the same place, size and colour.",
+    "retextFont": "The new text is written in the same place with the PDF’s own font, size and colour. If the font lacks a letter, the closest font is used.",
     "noTextOnPage": "This page has no selectable text (it may be a scan — run OCR first).",
-    "retextCovered": "{{count}} text part(s) were not found in the page content: the old text was covered with white (it remains underneath)."
+    "retextCovered": "{{count}} text part(s) were not found in the page content: the old text was covered with white (it remains underneath).",
+    "retextSimilarFont": "For {{count}} text part(s) the PDF’s own font lacked the needed letters: the closest font (serif, sans or mono, same weight and slant) was used."
   },
   "forms": {
     "none": "This PDF has no fillable fields. Use “Edit PDF” to type text onto it.",

@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import fontkit from '@pdf-lib/fontkit'
-import { PDFDocument, PDFName, StandardFonts, degrees } from 'pdf-lib'
+import { PDFDict, PDFDocument, PDFName, StandardFonts, degrees } from 'pdf-lib'
 import { editText, type TextEdit } from './text-edit'
 import { lexContent } from './content-lexer'
-import { fontBytes, pageTexts } from '@/test/pdftext'
+import { faceLoader, fontBytes, pageTexts } from '@/test/pdftext'
 
-const fonts = () => ({ regular: fontBytes(), bold: fontBytes('NotoSans-Bold.ttf') })
+const fonts = () => faceLoader
 
 /** A page whose content stream is exactly `content`, with Helvetica as /F1. */
 async function rawPage(content: string, rotate = 0) {
@@ -116,5 +116,42 @@ describe('editText', () => {
     const r = await editText(bytes, [edit(300, 300, 50, 'Yeni')], fonts())
     expect(r).toMatchObject({ replaced: 0, covered: 1 })
     expect((await strs(r.bytes)).sort()).toEqual(['Elsewhere', 'Yeni'])
+  })
+
+  it('writes with the same font when it has every glyph', async () => {
+    const { bytes, font } = await rawPage('BT /F1 12 Tf 50 700 Td (Hello) Tj ET')
+    const r = await editText(bytes, [edit(50, 700, font.widthOfTextAtSize('Hello', 12), 'Göz önü')], fonts())
+    expect(r.fonts).toEqual({ same: 1, embedded: 0, similar: 0 })
+    const doc = await PDFDocument.load(r.bytes)
+    // No font was added: the new text uses /F1 (Helvetica).
+    expect(doc.context.enumerateIndirectObjects().filter(([, o]) => o.toString().includes('/Type /Font')).length).toBe(1)
+    const t = (await pageTexts(r.bytes))[0]
+    expect(t.map((x) => x.str)).toEqual(['Göz önü'])
+    expect(t[0].x).toBeCloseTo(50, 0)
+  })
+
+  it('falls back to the closest bundled face (serif for Times) when the font lacks a letter', async () => {
+    const doc = await PDFDocument.create()
+    const times = await doc.embedFont(StandardFonts.TimesRomanBold)
+    doc.addPage([600, 800]).drawText('Baki', { x: 50, y: 700, size: 14, font: times })
+    const r = await editText(await doc.save(), [edit(50, 700, times.widthOfTextAtSize('Baki', 14), 'Bakı şəhəri', 14)], fonts())
+    expect(r.fonts.similar).toBe(1)
+    const out = await PDFDocument.load(r.bytes)
+    const names = out.context.enumerateIndirectObjects().map(([, o]) => o.toString()).filter((s) => s.includes('/BaseFont')).join(' ')
+    expect(names).toContain('NotoSerif-Bold')
+    expect((await strs(r.bytes))).toEqual(['Bakı şəhəri'])
+  })
+
+  it('reuses the embedded font program for letters the PDF has not used yet', async () => {
+    const doc = await PDFDocument.create()
+    doc.registerFontkit(fontkit)
+    const serif = await doc.embedFont(fontBytes('NotoSerif-Italic.ttf'), { subset: false })
+    doc.addPage([600, 800]).drawText('Abc', { x: 50, y: 700, size: 16, font: serif })
+    await doc.flush()
+    // Without ToUnicode the font's own codes can't be reused, but its program has every glyph.
+    doc.context.enumerateIndirectObjects().forEach(([, o]) => { if (o instanceof PDFDict && o.get(PDFName.of('Subtype'))?.toString() === '/Type0') o.delete(PDFName.of('ToUnicode')) })
+    const r = await editText(await doc.save(), [edit(50, 700, serif.widthOfTextAtSize('Abc', 16), 'Əzizə', 16)], fonts())
+    expect(r.fonts).toEqual({ same: 0, embedded: 1, similar: 0 })
+    expect((await strs(r.bytes))).toEqual(['Əzizə'])
   })
 })
