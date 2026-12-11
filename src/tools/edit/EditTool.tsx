@@ -173,7 +173,7 @@ export default function EditTool() {
           <p className="text-xs text-muted-foreground">{mode === 'select' ? t('edit.selectHint') : t('edit.drawHint')}</p>
           <PagePreview
             pdf={pdf}
-            width={620}
+            maxWidth={900}
             page={pageIndex}
             onPage={(i) => { setPageIndex(i); setSelected(null) }}
             overlay={(size) => (

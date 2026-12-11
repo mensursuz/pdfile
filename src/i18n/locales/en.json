@@ -140,7 +140,9 @@
     "allPages": "All pages",
     "somePages": "Selected pages",
     "pagesToProcess": "Pages",
-    "color": "Colour"
+    "color": "Colour",
+    "prevPage": "Previous page",
+    "nextPage": "Next page"
   },
   "errors": {
     "encrypted": "“{{name}}” is password-protected. Use the Unlock tool first.",

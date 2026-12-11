@@ -140,7 +140,9 @@
     "allPages": "Bütün səhifələr",
     "somePages": "Seçilmiş səhifələr",
     "pagesToProcess": "Səhifələr",
-    "color": "Rəng"
+    "color": "Rəng",
+    "prevPage": "Əvvəlki səhifə",
+    "nextPage": "Növbəti səhifə"
   },
   "errors": {
     "encrypted": "«{{name}}» şifrəlidir. Əvvəlcə «Şifrəni aç» alətindən istifadə edin.",

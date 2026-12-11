@@ -289,19 +289,22 @@ try {
   r = await finish()
   check((await pageCount(r.bytes)) === 3, 'unlock: decrypted file opens')
 
+  // Large pages: make the whole preview fit in the viewport for mouse drags.
+  await page.setViewportSize({ width: 1280, height: 1600 })
   // Redact: text search + a hand-drawn box
   await page.goto(`${BASE}/redact`)
   await page.locator('input[type=file]').setInputFiles([c])
   await page.getByLabel('Mətn axtar').fill('page 3')
   await page.getByRole('button', { name: 'Hamısını işarələ' }).click()
   check(await page.getByText('1 nəticə tapıldı və işarələndi.').waitFor({ timeout: 10000 }).then(() => true, () => false), 'redact: search marks a match')
-  await page.getByRole('button', { name: '›' }).click() // page 4
+  await page.getByRole('button', { name: 'Növbəti səhifə' }).click() // page 4
   const img = page.locator('img[draggable=false]').first()
   await img.waitFor()
   const bb = await img.boundingBox()
-  await page.mouse.move(bb.x + 10, bb.y + bb.height - 85)
+  const rs = bb.width / 403 // CSS px per pt (page 4 is 403 pt wide)
+  await page.mouse.move(bb.x + 5 * rs, bb.y + 430 * rs)
   await page.mouse.down()
-  await page.mouse.move(bb.x + 150, bb.y + bb.height - 30, { steps: 5 })
+  await page.mouse.move(bb.x + 120 * rs, bb.y + 475 * rs, { steps: 5 })
   await page.mouse.up()
   check(await page.getByText('İşarələnmiş sahələr: 2 (2 səhifədə)').isVisible(), 'redact: drawn box added')
   await page.getByRole('button', { name: 'Gizlət və yüklə' }).click()
@@ -320,7 +323,7 @@ try {
   await page.mouse.up()
   await page.getByRole('button', { name: 'Bu imzanı istifadə et' }).click()
   check(await page.getByText('Yerləşdirilib: 1').waitFor({ timeout: 5000 }).then(() => true, () => false), 'sign: drawn signature placed')
-  await page.getByRole('button', { name: '›' }).click()
+  await page.getByRole('button', { name: 'Növbəti səhifə' }).click()
   await page.getByRole('button', { name: 'Yenisi' }).click()
   await page.getByRole('radio', { name: 'Yaz' }).evaluate((el) => el.click())
   await page.getByLabel('Adınız').fill('Məmməd Əliyev')
@@ -334,20 +337,20 @@ try {
   check(r.name === 'b-signed.pdf' && xobjs(0) === 1 && xobjs(1) === 1 && xobjs(2) === 0, 'sign: images on pages 1 and 2')
 
   // ---- Phase 6: edit ----
-  await page.setViewportSize({ width: 1280, height: 1100 })
   await page.goto(`${BASE}/edit`)
   await page.locator('input[type=file]').setInputFiles([c])
   const ei = page.locator('img[draggable=false]').first()
   await ei.waitFor()
   const eb = await ei.boundingBox()
-  const dragOn = async (x1, y1, x2, y2) => { await page.mouse.move(eb.x + x1, eb.y + y1); await page.mouse.down(); await page.mouse.move(eb.x + x2, eb.y + y2, { steps: 4 }); await page.mouse.up() }
+  const es = eb.width / 400 // CSS px per pt
+  const dragOn = async (x1, y1, x2, y2) => { await page.mouse.move(eb.x + x1 * es, eb.y + y1 * es); await page.mouse.down(); await page.mouse.move(eb.x + x2 * es, eb.y + y2 * es, { steps: 4 }); await page.mouse.up() }
   await page.getByRole('button', { name: 'Mətn' }).click()
-  await dragOn(100, 100, 250, 140)
+  await dragOn(80, 80, 200, 110)
   await page.getByLabel('Mətn', { exact: true }).fill('Salam, Şəki!')
   await page.getByRole('button', { name: 'Düzbucaqlı' }).click()
-  await dragOn(100, 200, 300, 300)
+  await dragOn(80, 160, 240, 240)
   await page.getByRole('button', { name: 'Ağ örtük' }).click()
-  await dragOn(40, eb.height - 75, 150, eb.height - 35)
+  await dragOn(30, 430, 120, 475)
   await page.screenshot({ path: join(dir, 'edit.png') })
   await page.getByLabel('Altdakı mətni həqiqətən sil').click()
   await page.getByRole('button', { name: 'Yadda saxla və yüklə' }).click()
