@@ -455,7 +455,9 @@
     "empty": "Pick a tool above and draw on the page.",
     "whiteoutWarn": "White-out only covers text — the text underneath stays in the file and can be copied.",
     "trueDelete": "Truly delete the text underneath",
-    "action": "Save and download"
+    "action": "Save and download",
+    "wrap": "Wrap lines automatically",
+    "wrapHint": "Drag the box corner to change its width."
   },
   "forms": {
     "none": "This PDF has no fillable fields. Use “Edit PDF” to type text onto it.",

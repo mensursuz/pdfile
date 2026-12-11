@@ -3,11 +3,13 @@ import { BlendMode, LineCapStyle, degrees, type PDFFont, type PDFImage, type PDF
 import { loadPdf } from './load'
 import { placeRect, toUser, visualSize, type VisualRect } from './geometry'
 import { hexColor } from './stamp'
+import { wrapText } from '../text/wrap'
 
 /** Things drawn onto pages. Positions are visual page points, top-left origin. */
 export type EditItem = VisualRect & { page: number } & (
   | { kind: 'image'; image: { kind: 'png' | 'jpg'; bytes: Uint8Array }; opacity?: number }
-  | { kind: 'text'; text: string; size: number; color: string; bold?: boolean }
+  /** `wrap`: break lines to fit the box width (`w`); without it only explicit newlines break. */
+  | { kind: 'text'; text: string; size: number; color: string; bold?: boolean; wrap?: boolean }
   | { kind: 'rect' | 'ellipse'; stroke: string; fill?: string; width: number }
   | { kind: 'line'; color: string; width: number; dir: 'h' | 'v' | 'down' | 'up' }
   | { kind: 'highlight'; color: string }
@@ -85,7 +87,8 @@ export async function applyEdits(bytes: Uint8Array, items: EditItem[], fonts?: {
         const vh = visualSize(box, rot).height
         const ascent = font.heightAtSize(it.size, { descender: false })
         const o = toUser(box, rot, it.x, vh - it.y - ascent)
-        page.drawText(it.text, {
+        const text = it.wrap ? wrapText(it.text, it.w, (t) => font.widthOfTextAtSize(t, it.size)).join('\n') : it.text
+        page.drawText(text, {
           x: o.x, y: o.y, size: it.size, font, color: hexColor(it.color), rotate: degrees(o.angle), lineHeight: it.size * LINE_HEIGHT,
         })
         break

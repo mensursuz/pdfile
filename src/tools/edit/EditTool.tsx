@@ -22,6 +22,7 @@ import { outputName } from '@/lib/download'
 import { LINE_HEIGHT, type EditItem } from '@/lib/pdf/annotate'
 import type { VisualRect } from '@/lib/pdf/geometry'
 import type { FlatPage } from '@/lib/pdf/redact'
+import { wrapText } from '@/lib/text/wrap'
 import { cn } from '@/lib/utils'
 
 type Item = EditItem & { id: string; url?: string }
@@ -35,19 +36,34 @@ const MODES: { mode: Mode; icon: LucideIcon }[] = [
 ]
 
 let measurer: CanvasRenderingContext2D | null = null
-/** Box size of a text item, measured with the same font the PDF gets. */
-function textBox(text: string, size: number, bold?: boolean) {
+function measureWith(size: number, bold?: boolean) {
   measurer ??= document.createElement('canvas').getContext('2d')
   const ctx = measurer!
   ctx.font = `${bold ? 700 : 400} ${size}px ${FONT}`
-  const lines = text.split('\n')
-  return { w: Math.max(size, ...lines.map((l) => ctx.measureText(l).width)) + 2, h: lines.length * size * LINE_HEIGHT }
+  return (s: string) => ctx.measureText(s).width
 }
+/** Lines of a text item exactly as the PDF will break them. */
+function textLines(i: { text: string; size: number; bold?: boolean; wrap?: boolean; w: number }) {
+  return i.wrap ? wrapText(i.text, i.w, measureWith(i.size, i.bold)) : i.text.split('\n')
+}
+/** Box size of a text item, measured with the same font the PDF gets. Wrapped boxes keep their width. */
+function textBox(i: { text: string; size: number; bold?: boolean; wrap?: boolean; w: number }) {
+  const measure = measureWith(i.size, i.bold)
+  const lines = textLines(i)
+  const w = i.wrap ? Math.max(i.size, i.w) : Math.max(i.size, ...lines.map(measure)) + 2
+  return { w, h: Math.max(1, lines.length) * i.size * LINE_HEIGHT }
+}
+const MIN_WRAP = 40
 
-function create(kind: Mode, r: VisualRect, page: number): Item | null {
+function create(kind: Mode, r: VisualRect, page: number, pageW: number): Item | null {
   const id = newId()
   switch (kind) {
-    case 'text': return { id, page, kind, text: 'Mətn', size: 14, color: '#111111', x: r.x, y: r.y, ...textBox('Mətn', 14) }
+    case 'text': {
+      // A drawn box sets the wrap width; a click gives a box to the page's right margin (max 250 pt).
+      const w = r.w >= MIN_WRAP ? r.w : Math.max(MIN_WRAP, Math.min(250, pageW - r.x - 20))
+      const base = { text: 'Mətn', size: 14, wrap: true, w }
+      return { id, page, kind, color: '#111111', x: r.x, y: r.y, ...base, ...textBox(base) }
+    }
     case 'rect': case 'ellipse': return { id, page, kind, stroke: '#e11d48', width: 2, ...r }
     case 'line': return { id, page, kind, color: '#e11d48', width: 2, dir: r.h < 12 ? 'h' : r.w < 12 ? 'v' : 'down', ...r }
     case 'highlight': return { id, page, kind, color: '#facc15', ...r }
@@ -59,7 +75,7 @@ function create(kind: Mode, r: VisualRect, page: number): Item | null {
 function Preview({ item, scale }: { item: Item; scale: number }) {
   switch (item.kind) {
     case 'text':
-      return <div style={{ fontFamily: FONT, fontSize: item.size * scale, color: item.color, fontWeight: item.bold ? 700 : 400, lineHeight: LINE_HEIGHT, whiteSpace: 'pre' }}>{item.text}</div>
+      return <div style={{ fontFamily: FONT, fontSize: item.size * scale, color: item.color, fontWeight: item.bold ? 700 : 400, lineHeight: LINE_HEIGHT, whiteSpace: 'pre' }}>{textLines(item).join('\n')}</div>
     case 'image': return <img src={item.url} alt="" className="h-full w-full" draggable={false} />
     case 'rect': case 'ellipse':
       return <div className={cn('h-full w-full', item.kind === 'ellipse' && 'rounded-[50%]')} style={{ border: `${Math.max(1, item.width * scale)}px solid ${item.stroke}`, background: item.fill }} />
@@ -93,14 +109,14 @@ export default function EditTool() {
   // Re-measure text boxes once the real font has loaded (measuring falls back until then).
   useEffect(() => {
     void Promise.all([document.fonts.load(`400 14px ${FONT}`), document.fonts.load(`700 14px ${FONT}`)]).then(() =>
-      setItems((s) => s.map((i) => (i.kind === 'text' ? { ...i, ...textBox(i.text, i.size, i.bold) } : i))))
+      setItems((s) => s.map((i) => (i.kind === 'text' ? { ...i, ...textBox(i) } : i))))
   }, [])
 
   const sel = items.find((i) => i.id === selected)
   const update = (id: string, patch: Partial<Item>) => setItems((s) => s.map((i) => {
     if (i.id !== id) return i
     const next = { ...i, ...patch } as Item
-    if (next.kind === 'text') Object.assign(next, textBox(next.text, next.size, next.bold))
+    if (next.kind === 'text') Object.assign(next, textBox(next))
     return next
   }))
   const remove = (id: string) => { setItems((s) => s.filter((i) => i.id !== id)); setSelected(null) }
@@ -185,11 +201,11 @@ export default function EditTool() {
                 onSelect={setSelected}
                 onChange={(id, r) => {
                   const it = items.find((i) => i.id === id)
-                  // Text boxes are sized by their content: only move them.
-                  update(id, it?.kind === 'text' ? { x: r.x, y: r.y } : r)
+                  // Text height follows the content; resizing sets the wrap width.
+                  update(id, it?.kind === 'text' ? { x: r.x, y: r.y, ...(r.w !== it.w ? { w: Math.max(MIN_WRAP, r.w), wrap: true } : {}) } : r)
                 }}
                 onCreate={mode === 'select' ? undefined : (r) => {
-                  const it = create(mode, r, pageIndex)
+                  const it = create(mode, r, pageIndex, size.width)
                   if (!it) return
                   setItems((s) => [...s, it])
                   setSelected(it.id)
@@ -219,6 +235,11 @@ export default function EditTool() {
                     <Input id="size" type="number" min={4} max={200} value={sel.size} onChange={(e) => update(sel.id, { size: Math.max(4, Math.min(200, Number(e.target.value) || 12)) })} />
                     <Button variant={sel.bold ? 'default' : 'outline'} size="sm" aria-pressed={!!sel.bold} onClick={() => update(sel.id, { bold: !sel.bold })}><b>B</b></Button>
                   </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <Label htmlFor="wrap">{t('edit.wrap')}</Label>
+                    <Switch id="wrap" checked={!!sel.wrap} onCheckedChange={(wrap) => update(sel.id, { wrap })} />
+                  </div>
+                  {sel.wrap && <p className="text-xs text-muted-foreground">{t('edit.wrapHint')}</p>}
                 </>
               )}
               {(sel.kind === 'text' || sel.kind === 'line' || sel.kind === 'highlight') && (

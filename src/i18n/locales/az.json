@@ -455,7 +455,9 @@
     "empty": "Yuxarıdakı alətlərdən birini seçin və səhifədə çəkin.",
     "whiteoutWarn": "Ağ örtük mətni yalnız gizlədir — altındakı mətn faylda qalır və kopyalana bilər.",
     "trueDelete": "Altdakı mətni həqiqətən sil",
-    "action": "Yadda saxla və yüklə"
+    "action": "Yadda saxla və yüklə",
+    "wrap": "Sətirləri avtomatik keçir",
+    "wrapHint": "Qutunun enini küncündən dartıb dəyişin."
   },
   "forms": {
     "none": "Bu PDF-də doldurula bilən sahə yoxdur. Mətni əl ilə yazmaq üçün «PDF-i redaktə et» alətindən istifadə edin.",

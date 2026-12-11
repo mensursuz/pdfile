@@ -347,6 +347,10 @@ try {
   const dragOn = async (x1, y1, x2, y2) => { await page.mouse.move(eb.x + x1 * es, eb.y + y1 * es); await page.mouse.down(); await page.mouse.move(eb.x + x2 * es, eb.y + y2 * es, { steps: 4 }); await page.mouse.up() }
   await page.getByRole('button', { name: 'Mətn' }).click()
   await dragOn(80, 80, 200, 110)
+  const tbox = page.getByRole('button', { name: 'Mətn, Səhifə 1' })
+  await page.getByLabel('Mətn', { exact: true }).fill('Salam, Şəki! Bu cümlə qutuya sığmır və özü keçir')
+  const tb = await tbox.boundingBox()
+  check(Math.abs(tb.width - 120 * es) < 3 && tb.height > 2.5 * 14 * 1.25 * es, `edit: long text wraps inside the drawn box (${Math.round(tb.width)}×${Math.round(tb.height)})`)
   await page.getByLabel('Mətn', { exact: true }).fill('Salam, Şəki!')
   await page.getByRole('button', { name: 'Düzbucaqlı' }).click()
   await dragOn(80, 160, 240, 240)

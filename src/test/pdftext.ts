@@ -3,7 +3,7 @@ import { join } from 'node:path'
 // Node build of pdf.js — reads back what we wrote, as a viewer would.
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs'
 
-export type PlacedText = { str: string; x: number; y: number }
+export type PlacedText = { str: string; x: number; y: number; width: number }
 
 /** Text per page in *viewport* coordinates (rotation applied, origin top-left). */
 export async function pageTexts(bytes: Uint8Array): Promise<PlacedText[][]> {
@@ -19,11 +19,11 @@ export async function pageTexts(bytes: Uint8Array): Promise<PlacedText[][]> {
     const vp = page.getViewport({ scale: 1 })
     const tc = await page.getTextContent()
     out.push(
-      (tc.items as { str: string; transform: number[] }[])
+      (tc.items as { str: string; transform: number[]; width: number }[])
         .filter((t) => t.str?.trim())
         .map((t) => {
           const [x, y] = vp.convertToViewportPoint(t.transform[4], t.transform[5])
-          return { str: t.str, x, y }
+          return { str: t.str, x, y, width: t.width }
         }),
     )
   }
