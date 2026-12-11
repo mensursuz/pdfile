@@ -40,3 +40,13 @@ export const faceLoader = async (face: string) => fontBytes({
   serif: 'NotoSerif-Regular.ttf', 'serif-b': 'NotoSerif-Bold.ttf', 'serif-i': 'NotoSerif-Italic.ttf', 'serif-bi': 'NotoSerif-BoldItalic.ttf',
   mono: 'NotoSansMono-Regular.ttf', 'mono-b': 'NotoSansMono-Bold.ttf',
 }[face] ?? 'NotoSans-Regular.ttf')
+
+/** Every bundled face, for layoutPdf / slidesPdf in tests. */
+export const allFaces = () => Object.fromEntries(
+  ['sans', 'sans-b', 'sans-i', 'sans-bi', 'serif', 'serif-b', 'serif-i', 'serif-bi', 'mono', 'mono-b'].map((f) => [f, null]),
+) as Record<string, null>
+export async function facesFromDisk() {
+  const out: Record<string, Uint8Array> = {}
+  for (const f of Object.keys(allFaces())) out[f] = await faceLoader(f)
+  return out
+}

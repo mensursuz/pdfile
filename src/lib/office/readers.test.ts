@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { DOMParser } from '@xmldom/xmldom'
 import { readFileSync, writeFileSync } from 'node:fs'
-import { fontBytes, pageTexts } from '@/test/pdftext'
+import { pageTexts, facesFromDisk } from '@/test/pdftext'
 import { layoutPdf } from '@/lib/flow/layout'
 import { slidesPdf } from '@/lib/flow/slides'
 import type { FlowImage } from '@/lib/flow/types'
 import { readXlsx } from './read-xlsx'
 import { readPptx } from './read-pptx'
+import { readDocx } from './read-docx'
 import { sheetsToFlow } from './sheets-flow'
 
 const OUT = process.env.OFFICE_OUT
@@ -26,7 +27,8 @@ const parser = {
   },
 }
 const fx = (name: string) => new Uint8Array(readFileSync(`src/test/fixtures/${name}`))
-const fonts = () => ({ regular: fontBytes(), bold: fontBytes('NotoSans-Bold.ttf') })
+const faces = await facesFromDisk()
+const fonts = () => faces
 /** JPEG/PNG only, size from the header (no canvas in Node). */
 const loadImage = async (bytes: Uint8Array, mime: string): Promise<FlowImage | null> => {
   if (mime === 'image/png') return { bytes, kind: 'png', width: (bytes[16] << 24) | (bytes[17] << 16) | (bytes[18] << 8) | bytes[19], height: (bytes[20] << 24) | (bytes[21] << 16) | (bytes[22] << 8) | bytes[23] }
@@ -95,5 +97,36 @@ describe('readPptx', () => {
     expect(pages).toHaveLength(3)
     expect(pages[1].map((t) => t.str).join(' ')).toContain('Qutu mətni')
     expect(pages[2].map((t) => t.str).join(' ')).toContain('21')
+  })
+})
+
+describe('readDocx', () => {
+  it('reads styles, lists, a text box, a table, sections with columns, and header/footer fields', async () => {
+    const { flow } = await readDocx(fx('layout.docx'), parser, loadImage)
+    expect(Math.round(flow.page!.width)).toBe(595)
+    expect(flow.header?.length).toBeGreaterThan(0)
+    expect(flow.footer!.flatMap((b) => (b.kind === 'para' ? b.inlines : [])).some((i) => i.field === 'page')).toBe(true)
+    const paras = flow.blocks.filter((b) => b.kind === 'para')
+    const red = paras.find((p) => p.inlines.some((i) => i.text.startsWith('Qırmızı')))!
+    expect(red.inlines[0].style!.color).toBe('#c00000')
+    expect(red.inlines.find((i) => i.text.startsWith('qalın'))!.style).toMatchObject({ bold: true, size: 16 })
+    expect(red.inlines.find((i) => i.text.startsWith('Times'))!.style!.family ?? flow.family).toBe('serif')
+    expect(red.inlines.find((i) => i.text.startsWith('sarı'))!.style!.highlight).toBe('#ffff00')
+    expect(paras.find((p) => p.inlines.some((i) => i.text.includes('İkinci bənd')))!.marker ?? paras.find((p) => p.inlines.some((i) => i.text.includes('İkinci')))!.inlines[0].text).toMatch(/2\./)
+    const tables = flow.blocks.filter((b) => b.kind === 'table')
+    expect(tables).toHaveLength(2) // text box + grid table
+    expect(tables[1].borders).toBe(true)
+    expect(flow.blocks.some((b) => b.kind === 'columns' && b.count === 2)).toBe(true)
+
+    const out = await layoutPdf(flow, fonts())
+    if (OUT) writeFileSync(`${OUT}/layout-docx.pdf`, out)
+    const pages = await pageTexts(out)
+    const all = pages.flat().map((t) => t.str).join(' ')
+    expect(all).toContain('Mətn qutusunun içi')
+    expect(all).toMatch(/Səhifə 1 \/ \d/)
+    expect(all).toContain('Hesabat başlığı')
+    // Two columns: paragraph 8 starts right of the page middle.
+    const s8 = pages.flat().find((t) => t.str.startsWith('Sütun mətni 8'))!
+    expect(s8.x).toBeGreaterThan(297)
   })
 })

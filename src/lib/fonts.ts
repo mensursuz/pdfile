@@ -35,3 +35,10 @@ export function loadFace(face: Face): Promise<Uint8Array> {
 
 /** Noto Sans regular or bold. */
 export const loadFont = (weight: 'regular' | 'bold' = 'regular') => loadFace(weight === 'bold' ? 'sans-b' : 'sans')
+
+/** Several faces at once, keyed by face. */
+export async function loadFaces(faces: Face[]): Promise<Partial<Record<Face, Uint8Array>>> {
+  const out: Partial<Record<Face, Uint8Array>> = {}
+  await Promise.all(faces.map(async (f) => { out[f] = await loadFace(f) }))
+  return out
+}

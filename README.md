@@ -40,7 +40,7 @@ npm run smoke      # build üzərində brauzer testi (Playwright)
 - `src/lib/pdf/redact.ts` — həqiqi gizlətmə: səhifə şəkilə çevrilir, köhnə məzmun qpdf ilə fayldan atılır.
 - `src/lib/pdf/text-edit.ts` — PDF-dəki mövcud mətni redaktə: content stream oxunur, köhnə qliflər silinir, yeni mətn Noto Sans ilə eyni yerə yazılır.
 - `src/lib/flow/` — Word/HTML/Excel → PDF üçün kiçik səhifə düzümü mühərriki (`layoutPdf`) və PowerPoint slaydlarının çəkilməsi (`slidesPdf`).
-- `src/lib/office/` — DOCX/XLSX/PPTX yazmaq (PDF → Office) və XLSX/PPTX oxumaq (Office → PDF); Word mammoth ilə HTML-ə çevrilir.
+- `src/lib/office/` — DOCX/XLSX/PPTX yazmaq (PDF → Office) və DOCX/XLSX/PPTX oxumaq (Office → PDF, öz oxuyucularımız).
 - Production build-də Content-Security-Policy yalnız saytın öz fayllarına icazə verir; service worker (vite-plugin-pwa) offline iş üçündür.
 
 ## Yayımlamaq (GitHub Pages)
@@ -53,4 +53,4 @@ npm run smoke      # build üzərində brauzer testi (Playwright)
 
 MIT. Bütün asılılıqlar MIT/Apache/BSD/ISC-dir (AGPL yoxdur). Şriftlər (Noto Sans, Caveat, Marck Script) — SIL OFL 1.1.
 PDF/A üçün sRGB ICC profili (`src/assets/icc/`) — International Color Consortium, sərbəst yayılır (pdfkit paketindən, MIT).
-Office: mammoth (BSD-2), pptxgenjs (MIT), JSZip (MIT).
+Office: pptxgenjs (MIT), JSZip (MIT).

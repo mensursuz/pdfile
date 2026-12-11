@@ -10,7 +10,8 @@ import { throwIfAborted, useJob } from '@/hooks/useJob'
 import { decodeHtml, disposeDoc, docLoader, type DocKind } from '@/lib/office/load'
 import type { Orientation } from '@/lib/office/sheets-flow'
 import { A4, A4_LANDSCAPE, type FlowDoc } from '@/lib/flow/types'
-import { loadFont } from '@/lib/fonts'
+import { loadFaces } from '@/lib/fonts'
+import { facesUsed } from '@/lib/flow/faces'
 import { runInWorker } from '@/lib/worker-client'
 import { formatBytes } from '@/lib/utils'
 
@@ -19,23 +20,27 @@ const ICON = { docx: FileText, xlsx: FileSpreadsheet, pptx: Presentation, html: 
 const loaders = { docx: docLoader('docx'), xlsx: docLoader('xlsx'), pptx: docLoader('pptx'), html: docLoader('html') }
 const pdfName = (name: string) => name.replace(/\.[^.]+$/, '') + '.pdf'
 
-async function toFlow(kind: Exclude<DocKind, 'pptx'>, bytes: Uint8Array, orientation: Orientation, title: string): Promise<FlowDoc> {
-  const { htmlToFlow } = await import('@/lib/flow/html')
-  let flow: FlowDoc
+async function toFlow(kind: Exclude<DocKind, 'pptx'>, bytes: Uint8Array, orientation: Orientation, title: string): Promise<{ flow: FlowDoc; skipped: number }> {
   if (kind === 'xlsx') {
     const [{ readXlsx }, { sheetsToFlow }] = await Promise.all([import('@/lib/office/read-xlsx'), import('@/lib/office/sheets-flow')])
-    return sheetsToFlow(await readXlsx(bytes, new DOMParser()), orientation, title)
-  } else if (kind === 'docx') {
-    const mammoth = (await import('mammoth')).default
-    const styleMap = ["p[style-name='Title'] => h1.title:fresh", "p[style-name='Subtitle'] => h2:fresh", "p[style-name='Quote'] => blockquote > p:fresh", "p[style-name='Intense Quote'] => blockquote > p:fresh"]
-    const r = await mammoth.convertToHtml({ arrayBuffer: bytes.slice().buffer }, { styleMap })
-    flow = await htmlToFlow(r.value)
-  } else {
-    flow = await htmlToFlow(decodeHtml(bytes))
+    return { flow: sheetsToFlow(await readXlsx(bytes, new DOMParser()), orientation, title), skipped: 0 }
   }
+  if (kind === 'docx') {
+    const [{ readDocx }, { imageFromBytes }] = await Promise.all([import('@/lib/office/read-docx'), import('@/lib/flow/html')])
+    const r = await readDocx(bytes, new DOMParser(), imageFromBytes)
+    r.flow.title ??= title
+    // "Auto" keeps the document's own page; otherwise turn it to the chosen orientation.
+    const pg = r.flow.page
+    if (pg && orientation !== 'auto' && (orientation === 'landscape') !== (pg.width > pg.height)) {
+      r.flow.page = { ...pg, width: pg.height, height: pg.width }
+    }
+    return r
+  }
+  const { htmlToFlow } = await import('@/lib/flow/html')
+  const flow = await htmlToFlow(decodeHtml(bytes))
   flow.title ??= title
   flow.page = orientation === 'landscape' ? A4_LANDSCAPE : A4
-  return flow
+  return { flow, skipped: 0 }
 }
 
 export function OfficeToPdfTool({ kind }: { kind: DocKind }) {
@@ -48,7 +53,6 @@ export function OfficeToPdfTool({ kind }: { kind: DocKind }) {
 
   const convert = () =>
     job.run('converted.zip', async (signal, progress) => {
-      const [regular, bold] = await Promise.all([loadFont('regular'), loadFont('bold')])
       const results = []
       let skipped = 0
       for (const [i, f] of list.entries()) {
@@ -62,11 +66,15 @@ export function OfficeToPdfTool({ kind }: { kind: DocKind }) {
           r.deck.title ??= title
           skipped += r.skipped
           step(0.3)
-          data = await runInWorker((api) => api.slidesPdf(r.deck, { regular, bold }, Comlink.proxy((p: number) => step(0.3 + 0.7 * p))), signal)
+          const { deckFaces } = await import('@/lib/flow/slides-faces')
+          const faces = await loadFaces(deckFaces(r.deck))
+          data = await runInWorker((api) => api.slidesPdf(r.deck, faces, Comlink.proxy((p: number) => step(0.3 + 0.7 * p))), signal)
         } else {
-          const flow = await toFlow(kind, f.bytes, orientation, title)
+          const { flow, skipped: n } = await toFlow(kind, f.bytes, orientation, title)
+          skipped += n
           step(0.4)
-          data = await runInWorker((api) => api.layoutPdf(flow, { regular, bold }), signal)
+          const faces = await loadFaces(facesUsed(flow))
+          data = await runInWorker((api) => api.layoutPdf(flow, faces), signal)
         }
         results.push({ name: pdfName(f.file.name), data })
         step(1)

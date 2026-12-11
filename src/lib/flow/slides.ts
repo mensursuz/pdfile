@@ -1,6 +1,7 @@
-import fontkit from '@pdf-lib/fontkit'
 import { PDFDocument, rgb, type PDFImage, type PDFPage } from 'pdf-lib'
-import { color, drawLine, tokenize, wrap, ASCENT, LINE, type Ctx } from './layout'
+import { color, drawLine, embedFaces, tokenize, wrap, ASCENT, LINE, type Ctx } from './layout'
+import type { FaceSet } from './faces'
+import { deckFaces } from './slides-faces'
 import type { Align, FlowImage, Inline } from './types'
 
 // A slide deck as positioned shapes (from a .pptx), drawn one PDF page per slide.
@@ -83,13 +84,10 @@ async function embed(ctx: Ctx, img: FlowImage): Promise<PDFImage> {
 }
 
 /** One PDF page per slide, the same size as the slide. */
-export async function slidesPdf(deck: Deck, fonts: { regular: Uint8Array; bold: Uint8Array }, progress?: (f: number) => void): Promise<Uint8Array> {
+export async function slidesPdf(deck: Deck, faces: FaceSet, progress?: (f: number) => void): Promise<Uint8Array> {
   const doc = await PDFDocument.create()
-  doc.registerFontkit(fontkit)
-  const ctx: Ctx = {
-    doc, base: 18, images: new Map(), pageH: deck.height,
-    fonts: { regular: await doc.embedFont(fonts.regular, { subset: true }), bold: await doc.embedFont(fonts.bold, { subset: true }) },
-  }
+  const { font, fonts } = await embedFaces(doc, faces, deckFaces(deck))
+  const ctx: Ctx = { doc, base: 18, images: new Map(), pageH: deck.height, fonts, font }
   if (deck.title) doc.setTitle(deck.title)
   doc.setProducer('pdfile')
   const H = deck.height

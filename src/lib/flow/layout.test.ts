@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { PDFDocument } from 'pdf-lib'
 import { fixture } from '@/test/images'
-import { fontBytes, pageTexts } from '@/test/pdftext'
+import { pageTexts, facesFromDisk } from '@/test/pdftext'
 import { layoutPdf } from './layout'
 import type { Block } from './types'
 
-const fonts = () => ({ regular: fontBytes(), bold: fontBytes('NotoSans-Bold.ttf') })
+const faces = await facesFromDisk()
+const fonts = () => faces
 const para = (text: string, tag: 'p' | 'h1' | 'li' = 'p', extra: Partial<Extract<Block, { kind: 'para' }>> = {}): Block => ({ kind: 'para', tag, inlines: [{ text }], ...extra })
 
 describe('layoutPdf', () => {

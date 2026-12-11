@@ -204,7 +204,7 @@ class Builder {
   }
 }
 
-/** Convert an HTML string (a web page, or Word via mammoth) to the flow model. External resources are ignored. */
+/** Convert an HTML string (a web page) to the flow model. External resources are ignored. */
 export async function htmlToFlow(html: string, base = 11): Promise<FlowDoc> {
   const doc = new DOMParser().parseFromString(html, 'text/html')
   const b = new Builder(base)
