@@ -493,7 +493,7 @@ try {
     // ---- Office / HTML → PDF ----
     const fx = (n, mimeType) => ({ name: n, mimeType, buffer: readFileSync(`src/test/fixtures/${n}`) })
     await page.goto(`${BASE}/word-to-pdf`)
-    check(await page.getByText('Word (.docx) fayllarını seçin').waitFor({ timeout: 5000 }).then(() => true, () => false), 'word-to-pdf: asks for .docx files')
+    check(await page.getByText('Word (.docx, .doc) fayllarını seçin').waitFor({ timeout: 5000 }).then(() => true, () => false), 'word-to-pdf: asks for .docx files')
     await page.locator('input[type=file]').setInputFiles([fx('doc.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document')])
     await page.getByRole('button', { name: 'PDF-ə çevir' }).click()
     r = await finish()
@@ -529,8 +529,32 @@ try {
     check(r.name === 'sehife.pdf' && ['Salam', 'səhifəsidir', 'bir', 'iki'].every((s) => txt.includes(s)), 'html-to-pdf: text, lists and tables; remote images ignored')
 
     await page.goto(`${BASE}/word-to-pdf`)
-    await page.locator('input[type=file]').setInputFiles([{ name: 'kohne.doc', mimeType: 'application/msword', buffer: Buffer.from('x') }])
-    check(await page.getByText('köhnə formatdadır').waitFor({ timeout: 5000 }).then(() => true, () => false), 'word-to-pdf: old .doc gets a clear error')
+    await page.locator('input[type=file]').setInputFiles([fx('old.doc', 'application/msword')])
+    await page.getByRole('button', { name: 'PDF-ə çevir' }).click()
+    r = await finish()
+    keep(r)
+    txt = (await pdfText(r.bytes)).join(' ')
+    check(r.name === 'old.pdf' && txt.includes('Səhifə'), 'word-to-pdf: an old .doc file converts')
+
+    await page.goto(`${BASE}/word-to-pdf`)
+    await page.locator('input[type=file]').setInputFiles([{ name: 'zedeli.doc', mimeType: 'application/msword', buffer: Buffer.from('x') }])
+    check(await page.getByText('fayl zədələnib').waitFor({ timeout: 5000 }).then(() => true, () => false), 'word-to-pdf: a broken .doc gets a clear error')
+    await page.locator('input[type=file]').setInputFiles([{ name: 'metn.rtf', mimeType: 'application/rtf', buffer: Buffer.from('{\\rtf1 x}') }])
+    check(await page.getByText('bu formatda oxuna bilmir').waitFor({ timeout: 5000 }).then(() => true, () => false), 'word-to-pdf: RTF gets a clear error')
+
+    await page.goto(`${BASE}/excel-to-pdf`)
+    await page.locator('input[type=file]').setInputFiles([fx('old.xls', 'application/vnd.ms-excel')])
+    await page.getByRole('button', { name: 'PDF-ə çevir' }).click()
+    r = await finish()
+    keep(r)
+    check(r.name === 'old.pdf' && (await pdfText(r.bytes)).join(' ').length > 20, 'excel-to-pdf: an old .xls file converts')
+
+    await page.goto(`${BASE}/powerpoint-to-pdf`)
+    await page.locator('input[type=file]').setInputFiles([fx('old.ppt', 'application/vnd.ms-powerpoint')])
+    await page.getByRole('button', { name: 'PDF-ə çevir' }).click()
+    r = await finish()
+    keep(r)
+    check(r.name === 'old.pdf' && (await pdfText(r.bytes)).join(' ').includes('Köhnə təqdimat'), 'powerpoint-to-pdf: an old .ppt file converts')
   }
 
   // ---- Phase 7: offline (service worker) ----

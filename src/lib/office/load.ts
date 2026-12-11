@@ -1,27 +1,43 @@
 import { newId, type FileError, type InputFile } from '@/lib/files'
 
 export type DocKind = 'docx' | 'xlsx' | 'pptx' | 'html'
-export type LoadedDoc = InputFile & { kind: DocKind }
+/** `old`: a Word/Excel/PowerPoint 97–2003 file (.doc/.xls/.ppt). */
+export type LoadedDoc = InputFile & { kind: DocKind; old?: boolean }
 
-const EXT: Record<DocKind, RegExp> = { docx: /\.docx$/i, xlsx: /\.xlsx$/i, pptx: /\.pptx$/i, html: /\.html?$/i }
-const OLD = /\.(doc|xls|ppt|rtf|odt|ods|odp)$/i
+const EXT: Record<DocKind, RegExp> = { docx: /\.(docx|doc|dot|docm|dotx)$/i, xlsx: /\.(xlsx|xls|xlsm)$/i, pptx: /\.(pptx|ppt|pps|pptm)$/i, html: /\.html?$/i }
+const OTHER = /\.(rtf|odt|ods|odp|wps|wpd)$/i
 
-/** Load Word/Excel/PowerPoint (OOXML, a zip) or HTML files; old binary formats get a clear error. */
+/** Check an old binary file can be read, so a bad one is refused with a clear reason before converting. */
+async function checkOld(kind: DocKind, bytes: Uint8Array): Promise<FileError['code'] | undefined> {
+  try {
+    if (kind === 'docx') (await import('./read-doc')).readDoc(bytes)
+    else if (kind === 'xlsx') (await import('./read-xls')).readXls(bytes)
+    else if (kind === 'pptx') await (await import('./read-ppt')).readPpt(bytes, async () => null)
+    return undefined
+  } catch (e) {
+    const code = (e as { code?: string }).code
+    const msg = e instanceof Error ? e.message : ''
+    return code === 'encrypted' || msg === 'encrypted' ? 'officeEncrypted' : code === 'tooOld' ? 'oldOffice' : 'officeInvalid'
+  }
+}
+
+/** Load Word/Excel/PowerPoint files (OOXML or 97–2003) or HTML files. */
 export const docLoader = (kind: DocKind) => async (files: File[]): Promise<{ loaded: LoadedDoc[]; errors: FileError[] }> => {
   const loaded: LoadedDoc[] = []
   const errors: FileError[] = []
   for (const file of files) {
-    if (OLD.test(file.name)) { errors.push({ fileName: file.name, code: 'oldOffice' }); continue }
+    if (OTHER.test(file.name)) { errors.push({ fileName: file.name, code: 'oldOffice' }); continue }
     if (!EXT[kind].test(file.name)) { errors.push({ fileName: file.name, code: 'wrongType' }); continue }
     const bytes = new Uint8Array(await file.arrayBuffer())
     if (!bytes.byteLength) { errors.push({ fileName: file.name, code: 'empty' }); continue }
     const zip = bytes[0] === 0x50 && bytes[1] === 0x4b
-    if (kind !== 'html' && !zip) {
-      // A .docx that is really an old .doc (OLE header D0 CF 11 E0), or something else entirely.
-      errors.push({ fileName: file.name, code: bytes[0] === 0xd0 && bytes[1] === 0xcf ? 'oldOffice' : 'invalid' })
-      continue
+    const ole = bytes[0] === 0xd0 && bytes[1] === 0xcf && bytes[2] === 0x11 && bytes[3] === 0xe0
+    if (kind !== 'html' && !zip && !ole) { errors.push({ fileName: file.name, code: 'officeInvalid' }); continue }
+    if (ole) {
+      const bad = await checkOld(kind, bytes)
+      if (bad) { errors.push({ fileName: file.name, code: bad }); continue }
     }
-    loaded.push({ id: newId(), file, bytes, pageCount: 0, kind })
+    loaded.push({ id: newId(), file, bytes, pageCount: 0, kind, old: ole || undefined })
   }
   return { loaded, errors }
 }

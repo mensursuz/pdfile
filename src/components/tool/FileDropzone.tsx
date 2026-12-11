@@ -8,13 +8,14 @@ export type Accept = 'pdf' | 'image' | 'docx' | 'xlsx' | 'pptx' | 'html'
 const ACCEPT: Record<Accept, Record<string, string[]>> = {
   pdf: { 'application/pdf': ['.pdf'] },
   image: { 'image/jpeg': ['.jpg', '.jpeg'], 'image/png': ['.png'], 'image/webp': ['.webp'] },
-  // Old binary formats are let through so the loader can explain how to convert them.
-  docx: { 'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'], 'application/msword': ['.doc'] },
-  xlsx: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'], 'application/vnd.ms-excel': ['.xls'] },
-  pptx: { 'application/vnd.openxmlformats-officedocument.presentationml.presentation': ['.pptx'], 'application/vnd.ms-powerpoint': ['.ppt'] },
+  // Word/Excel/PowerPoint 97–2003 files are read too. RTF and OpenDocument files
+  // are let through only so the loader can say clearly that it cannot read them.
+  docx: { 'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx', '.docm', '.dotx'], 'application/msword': ['.doc', '.dot'], 'application/rtf': ['.rtf'], 'application/vnd.oasis.opendocument.text': ['.odt'] },
+  xlsx: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx', '.xlsm'], 'application/vnd.ms-excel': ['.xls'], 'application/vnd.oasis.opendocument.spreadsheet': ['.ods'] },
+  pptx: { 'application/vnd.openxmlformats-officedocument.presentationml.presentation': ['.pptx', '.pptm'], 'application/vnd.ms-powerpoint': ['.ppt', '.pps'], 'application/vnd.oasis.opendocument.presentation': ['.odp'] },
   html: { 'text/html': ['.html', '.htm'] },
 }
-const LABEL: Record<Accept, string> = { pdf: '', image: '', docx: 'Word (.docx)', xlsx: 'Excel (.xlsx)', pptx: 'PowerPoint (.pptx)', html: 'HTML (.html)' }
+const LABEL: Record<Accept, string> = { pdf: '', image: '', docx: 'Word (.docx, .doc)', xlsx: 'Excel (.xlsx, .xls)', pptx: 'PowerPoint (.pptx, .ppt)', html: 'HTML (.html)' }
 
 interface Props {
   accept?: Accept

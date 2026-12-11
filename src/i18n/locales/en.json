@@ -131,15 +131,15 @@
     },
     "wordToPdf": {
       "title": "Word → PDF",
-      "desc": "Convert DOCX documents to PDF, keeping headings, lists, tables and pictures."
+      "desc": "Convert Word documents (DOCX, DOC) to PDF: headers, footers, columns, tables and pictures are kept."
     },
     "excelToPdf": {
       "title": "Excel → PDF",
-      "desc": "Convert XLSX spreadsheets to PDF, each sheet as a neat table."
+      "desc": "Convert Excel workbooks (XLSX, XLS) to PDF, with colours, pictures and charts."
     },
     "pptToPdf": {
       "title": "PowerPoint → PDF",
-      "desc": "Convert PPTX presentations to PDF, one page per slide."
+      "desc": "Convert PowerPoint presentations (PPTX, PPT) to PDF: one page per slide."
     },
     "htmlToPdf": {
       "title": "HTML → PDF",
@@ -192,7 +192,9 @@
     "password": "Wrong password. Please try again.",
     "notEncrypted": "“{{name}}” is not encrypted — nothing to unlock.",
     "wrongType": "“{{name}}” is not the right file type for this tool.",
-    "oldOffice": "“{{name}}” is in an old format (.doc/.xls/.ppt). Save it as .docx/.xlsx/.pptx in Word, Excel or PowerPoint and try again."
+    "oldOffice": "“{{name}}” cannot be read in this format (RTF, OpenDocument, or Word 95 and older). Save it as .docx/.xlsx/.pptx and try again.",
+    "officeEncrypted": "“{{name}}” is password-protected. Remove the password in Word, Excel or PowerPoint and try again.",
+    "officeInvalid": "“{{name}}” cannot be read: the file is damaged or is not a Word, Excel or PowerPoint file."
   },
   "warnings": {
     "large": "This file is very large ({{size}}, {{pages}} pages). Processing may be slow and your device may run out of memory."
@@ -558,11 +560,11 @@
   },
   "officeToPdf": {
     "action": "Convert to PDF",
-    "skipped": "{{count}} item(s) (charts, SmartArt etc.) could not be drawn in the browser and were left out.",
+    "skipped": "{{count}} item(s) (a chart, picture, video or embedded object in an old-format file) could not be drawn and were left out.",
     "about": {
-      "docx": "Text, headings, lists, tables, pictures and links are carried over. Fonts are replaced with Noto Sans; headers/footers, columns and text boxes are not kept.",
-      "xlsx": "The values of visible sheets (formula results) are laid out as tables. Charts, pictures and cell colours are not carried over.",
-      "pptx": "Text, shapes, pictures, tables and backgrounds are drawn. Charts, SmartArt, effects and rotation are left out; fonts are Noto Sans.",
+      "docx": "Text, lists, tables, pictures, text boxes, headers and footers, page numbers, columns and page size are kept. Fonts are replaced by the Noto font of the same kind (serif/sans/mono). In old .doc files pictures and text boxes are left out.",
+      "xlsx": "Visible sheets keep column widths, cell colours, fonts and alignment; pictures and charts (column, line, area, pie, scatter) are drawn as vectors. In old .xls files charts and pictures are left out.",
+      "pptx": "Text, shapes (with rotation and flips), pictures, tables, charts, SmartArt, shadows and transparency are drawn; gradients are filled with their average colour. In old .ppt files charts and embedded objects are left out.",
       "html": "The page text and structure become a PDF document. External images, styles and scripts are not loaded — only images embedded in the file (data:)."
     }
   }

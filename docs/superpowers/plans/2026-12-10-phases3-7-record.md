@@ -121,10 +121,20 @@ test olunur) → `src/workers/pdf.worker.ts` (Comlink) → `src/tools/<alət>/` 
 - **Word/Excel/PowerPoint/HTML → PDF:**
   - `src/lib/flow/layout.ts`: başlıqlar, abzaslar, siyahılar, cədvəllər (başlıq sətri
     yeni səhifədə təkrarlanır), şəkillər, keçidlər.
-  - Word: mammoth ilə HTML-ə, oradan flow-a. Excel: öz XLSX oxuyucumuz (tarix, faiz,
-    ədəd formatları, birləşmiş xanalar, gizli vərəqlər buraxılır).
+  - Word: öz DOCX oxuyucumuz (`read-docx.ts`): üslublar və irsi, nömrələmə, tablar,
+    kolontitullar (ilk səhifə ayrıca), PAGE/NUMPAGES sahələri, bölmələr və sütunlar,
+    mətn qutuları (wps/VML), cədvəl xətləri və birləşmələri, səhifə ölçüsü, haşiyələr.
+  - Excel: öz XLSX oxuyucumuz (tarix, faiz, ədəd formatları, birləşmiş xanalar, gizli
+    vərəqlər buraxılır), xana rəngləri, şriftlər, xətlər, sütun enləri, şəkillər və
+    diaqramlar (`read-chart.ts` → `flow/chart.ts`, vektor).
   - PowerPoint: öz PPTX oxuyucumuz (placeholder-lərin layout/master-dən irsi, tema
-    rəngləri, qruplar, cədvəllər, şəkillər, fonlar) və hər slayd bir səhifə.
-  - Diaqram/SmartArt buraxılır, istifadəçiyə sayı bildirilir.
-  - Şriftlər Noto Sans-dır (`ySkew` ilə süni kursiv).
-  - Köhnə .doc/.xls/.ppt üçün aydın mesaj var.
+    rəngləri, qruplar, cədvəllər, şəkillər, fonlar), fırlanma və əks etdirmə, ~60 hazır
+    fiqur + custGeom (`flow/geometry.ts`), kölgə, şəffaflıq, oxlar, diaqramlar, SmartArt
+    (hazır çəkilmiş `dsp` forması). Qradiyent orta rəngdir.
+  - Köhnə Office 97–2003: `cfb.ts` (OLE konteyneri), `read-doc.ts` (piece table,
+    FKP, sprm, üslublar, siyahılar, cədvəllər, bölmələr, kolontitullar), `read-xls.ts`
+    (BIFF8: SST, XF, rənglər, birləşmələr, sütun enləri), `read-ppt.ts` (persist
+    directory, slayd mətnləri, OfficeArt fiqurları, şəkillər). .doc-da şəkil/mətn
+    qutusu, .xls-də diaqram/şəkil, .ppt-də diaqram/OLE buraxılır və sayı bildirilir.
+    Word 95 və daha köhnə, RTF və OpenDocument üçün aydın mesaj var; parollu fayl üçün də.
+  - Şriftlər Noto-dur (sans/serif/mono, sənədin şriftinin növünə görə).

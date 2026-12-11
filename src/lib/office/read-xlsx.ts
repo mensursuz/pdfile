@@ -61,7 +61,7 @@ const colIndex = (ref: string) => {
 const kidsOf = (e: Element, name: string) => Array.from(e.childNodes).filter((n): n is Element => n.nodeType === 1 && (n as Element).localName === name)
 
 /** Excel's legacy indexed colours. */
-const INDEXED = '000000ffffffff000000ff000000ffffff00ff00ff00ffff000000ffffffff000000ff000000ffffff00ff00ff00ffff800000008000000080808000800080008080c0c0c08080809999ff993366ffffccccffff660066ff80800066ccccccff000080ff00ffffff0000ffff8000808000000080800000ff00ccffccffffccffccffff9999ccffff99cccc99ffffcc993366ff33cccc99cc00ffcc00ff9900ff6600666699969696003366339966003300333300993300993366333399333333'
+export const INDEXED = '000000ffffffff000000ff000000ffffff00ff00ff00ffff000000ffffffff000000ff000000ffffff00ff00ff00ffff800000008000000080808000800080008080c0c0c08080809999ff993366ffffccccffff660066ff80800066ccccccff000080ff00ffffff0000ffff8000808000000080800000ff00ccffccffffccffccffff9999ccffff99cccc99ffffcc993366ff33cccc99cc00ffcc00ff9900ff6600666699969696003366339966003300333300993300993366333399333333'
   .match(/.{6}/g)!
 const xlColor = (e: Element | undefined, theme: Theme): string | undefined => {
   if (!e) return
@@ -127,6 +127,12 @@ function formatNumber(v: number, code: string, id: number) {
     return v.toLocaleString('az-AZ', { minimumFractionDigits: dec, maximumFractionDigits: dec, useGrouping: /#,##0|,/.test(code) || id === 4 })
   }
   return String(Number(v.toPrecision(12)))
+}
+
+/** A number as Excel shows it with the cell's number format (dates, percent, decimals). */
+export function formatValue(n: number, f: { id: number; code: string }, date1904: boolean): { text: string; num: boolean } {
+  if (Number.isFinite(n) && (DATE_IDS.has(f.id) || (f.code && isDateFormat(f.code) && !/0\.0|#/.test(f.code)))) return { text: formatSerialDate(n, date1904, f.id !== 14 && /[hs]/i.test(f.code || 'h')), num: false }
+  return { text: Number.isFinite(n) ? formatNumber(n, f.code, f.id) : String(n), num: true }
 }
 
 /** Read the values of every sheet of an .xlsx file, formatted roughly as Excel shows them. */
@@ -229,8 +235,8 @@ export async function readXlsx(bytes: Uint8Array, parser: Parser, loadImage?: Im
         else {
           const n = Number(v)
           const f = fmtOf[Number(c.getAttribute('s') ?? 0)] ?? { id: 0, code: '' }
-          if (Number.isFinite(n) && (DATE_IDS.has(f.id) || (f.code && isDateFormat(f.code) && !/0\.0|#/.test(f.code)))) text = formatSerialDate(n, date1904, f.id !== 14 && /[hs]/i.test(f.code || 'h'))
-          else { text = Number.isFinite(n) ? formatNumber(n, f.code, f.id) : v; num = true }
+          if (Number.isFinite(n)) ({ text, num } = formatValue(n, f, date1904))
+          else { text = v; num = true }
         }
         ;(rawGrid[r] ??= [])[col] = t === 's' || t === 'inlineStr' ? text : v
         if (hiddenCol[col]) continue

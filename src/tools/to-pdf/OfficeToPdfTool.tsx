@@ -20,7 +20,25 @@ const ICON = { docx: FileText, xlsx: FileSpreadsheet, pptx: Presentation, html: 
 const loaders = { docx: docLoader('docx'), xlsx: docLoader('xlsx'), pptx: docLoader('pptx'), html: docLoader('html') }
 const pdfName = (name: string) => name.replace(/\.[^.]+$/, '') + '.pdf'
 
-async function toFlow(kind: Exclude<DocKind, 'pptx'>, bytes: Uint8Array, orientation: Orientation, title: string): Promise<{ flow: FlowDoc; skipped: number }> {
+/** "Auto" keeps the document's own page; otherwise turn it to the chosen orientation. */
+function withOrientation(flow: FlowDoc, orientation: Orientation): FlowDoc {
+  const pg = flow.page
+  if (pg && orientation !== 'auto' && (orientation === 'landscape') !== (pg.width > pg.height)) flow.page = { ...pg, width: pg.height, height: pg.width }
+  return flow
+}
+
+async function toFlow(kind: Exclude<DocKind, 'pptx'>, bytes: Uint8Array, orientation: Orientation, title: string, old?: boolean): Promise<{ flow: FlowDoc; skipped: number }> {
+  if (kind === 'xlsx' && old) {
+    const [{ readXls }, { sheetsToFlow }] = await Promise.all([import('@/lib/office/read-xls'), import('@/lib/office/sheets-flow')])
+    const r = readXls(bytes)
+    return { flow: sheetsToFlow(r.sheets, orientation, title), skipped: r.skipped }
+  }
+  if (kind === 'docx' && old) {
+    const { readDoc } = await import('@/lib/office/read-doc')
+    const r = readDoc(bytes)
+    r.flow.title ??= title
+    return { flow: withOrientation(r.flow, orientation), skipped: r.skipped }
+  }
   if (kind === 'xlsx') {
     const [{ readXlsx }, { sheetsToFlow }, { imageFromBytes }] = await Promise.all([import('@/lib/office/read-xlsx'), import('@/lib/office/sheets-flow'), import('@/lib/flow/html')])
     return { flow: sheetsToFlow(await readXlsx(bytes, new DOMParser(), imageFromBytes), orientation, title), skipped: 0 }
@@ -29,12 +47,7 @@ async function toFlow(kind: Exclude<DocKind, 'pptx'>, bytes: Uint8Array, orienta
     const [{ readDocx }, { imageFromBytes }] = await Promise.all([import('@/lib/office/read-docx'), import('@/lib/flow/html')])
     const r = await readDocx(bytes, new DOMParser(), imageFromBytes)
     r.flow.title ??= title
-    // "Auto" keeps the document's own page; otherwise turn it to the chosen orientation.
-    const pg = r.flow.page
-    if (pg && orientation !== 'auto' && (orientation === 'landscape') !== (pg.width > pg.height)) {
-      r.flow.page = { ...pg, width: pg.height, height: pg.width }
-    }
-    return r
+    return { flow: withOrientation(r.flow, orientation), skipped: r.skipped }
   }
   const { htmlToFlow } = await import('@/lib/flow/html')
   const flow = await htmlToFlow(decodeHtml(bytes))
@@ -61,8 +74,10 @@ export function OfficeToPdfTool({ kind }: { kind: DocKind }) {
         const step = (p: number) => progress((i + p) / list.length)
         let data: Uint8Array
         if (kind === 'pptx') {
-          const [{ readPptx }, { imageFromBytes }] = await Promise.all([import('@/lib/office/read-pptx'), import('@/lib/flow/html')])
-          const r = await readPptx(f.bytes, new DOMParser(), imageFromBytes)
+          const { imageFromBytes } = await import('@/lib/flow/html')
+          const r = f.old
+            ? await (await import('@/lib/office/read-ppt')).readPpt(f.bytes, imageFromBytes)
+            : await (await import('@/lib/office/read-pptx')).readPptx(f.bytes, new DOMParser(), imageFromBytes)
           r.deck.title ??= title
           skipped += r.skipped
           step(0.3)
@@ -70,7 +85,7 @@ export function OfficeToPdfTool({ kind }: { kind: DocKind }) {
           const faces = await loadFaces(deckFaces(r.deck))
           data = await runInWorker((api) => api.slidesPdf(r.deck, faces, Comlink.proxy((p: number) => step(0.3 + 0.7 * p))), signal)
         } else {
-          const { flow, skipped: n } = await toFlow(kind, f.bytes, orientation, title)
+          const { flow, skipped: n } = await toFlow(kind, f.bytes, orientation, title, f.old)
           skipped += n
           step(0.4)
           const faces = await loadFaces(facesUsed(flow))

@@ -8,6 +8,9 @@ import type { FlowImage } from '@/lib/flow/types'
 import { readXlsx } from './read-xlsx'
 import { readPptx } from './read-pptx'
 import { readDocx } from './read-docx'
+import { readDoc } from './read-doc'
+import { readXls } from './read-xls'
+import { readPpt } from './read-ppt'
 import { sheetsToFlow } from './sheets-flow'
 
 const OUT = process.env.OFFICE_OUT
@@ -178,5 +181,46 @@ describe('readPptx shapes, charts and SmartArt', () => {
     if (OUT) writeFileSync(`${OUT}/shapes.pdf`, out)
     const text = (await pageTexts(out)).flat().map((t) => t.str).join(' ')
     for (const w of ['Fırlanmış mətn', 'Nəticə', 'Q4', 'Pay']) expect(text).toContain(w)
+  })
+})
+
+describe('Office 97–2003 files', () => {
+  it('reads a .doc: runs, lists, tables, sections with columns, header and footer fields', async () => {
+    const { flow } = readDoc(fx('old.doc'))
+    const paras = flow.blocks.filter((b) => b.kind === 'para')
+    const red = paras.find((p) => p.inlines.some((i) => i.text.startsWith('Qırmızı')))!
+    expect(red.inlines[0].style!.color).toBe('#c00000')
+    expect(red.inlines.find((i) => i.text.startsWith('qalın'))!.style).toMatchObject({ bold: true, size: 16 })
+    expect(paras.some((p) => p.inlines.some((i) => i.text.startsWith('2.')) || p.marker === '2.')).toBe(true)
+    expect(flow.blocks.some((b) => b.kind === 'table' && b.rows.length === 2)).toBe(true)
+    expect(flow.blocks.some((b) => b.kind === 'columns' && b.count === 2)).toBe(true)
+    expect(flow.footer!.flatMap((b) => (b.kind === 'para' ? b.inlines : [])).map((i) => i.field).filter(Boolean)).toEqual(['page', 'pages'])
+    const out = await layoutPdf(flow, fonts())
+    if (OUT) writeFileSync(`${OUT}/old-doc.pdf`, out)
+    const text = (await pageTexts(out)).flat().map((t) => t.str).join(' ')
+    for (const w of ['Sənədin başlığı', 'Hesabat başlığı', 'Sütun mətni 12', 'B2']) expect(text).toContain(w)
+  })
+
+  it('reads an .xls: formatted values, merges, hidden sheets left out', () => {
+    const { sheets } = readXls(fx('old.xls'))
+    expect(sheets.map((s) => s.name)).toEqual(['Satış', 'Boş deyil'])
+    const r1 = sheets[0].rows[1].map((c) => c.text)
+    expect(r1[0]).toBe('Əli')
+    expect(r1[1]).toMatch(/^1.?234,50$/)
+    expect(r1[2]).toBe('15.03.2026')
+    expect(r1[3]).toBe('12.5%')
+    expect(r1[4]).toBe('TRUE')
+    expect(sheets[0].rows[4][0]).toMatchObject({ text: 'Birləşmiş xana', colspan: 3 })
+  })
+
+  it('reads a .ppt: slides, placeholder text, shapes', async () => {
+    const { deck } = await readPpt(fx('old.ppt'), loadImage)
+    expect(deck.slides).toHaveLength(2)
+    expect(Math.round(deck.width)).toBe(720)
+    const texts = deck.slides[0].shapes.flatMap((s) => s.text?.paras.map((p) => p.inlines.map((i) => i.text).join('')) ?? [])
+    expect(texts).toEqual(expect.arrayContaining(['Köhnə təqdimat', 'Birinci bənd', 'İkinci bənd', 'Qutu']))
+    const out = await slidesPdf(deck, fonts())
+    if (OUT) writeFileSync(`${OUT}/old-ppt.pdf`, out)
+    expect((await pageTexts(out))[1].map((t) => t.str).join(' ')).toContain('İkinci slayd')
   })
 })

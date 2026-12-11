@@ -131,15 +131,15 @@
     },
     "wordToPdf": {
       "title": "Word → PDF",
-      "desc": "DOCX sənədlərini PDF-ə çevirin: başlıqlar, siyahılar, cədvəllər və şəkillər qalır."
+      "desc": "Word sənədlərini (DOCX, DOC) PDF-ə çevirin: kolontitullar, sütunlar, cədvəllər və şəkillər qalır."
     },
     "excelToPdf": {
       "title": "Excel → PDF",
-      "desc": "XLSX cədvəllərini PDF-ə çevirin: hər vərəq səliqəli cədvəl kimi."
+      "desc": "Excel cədvəllərini (XLSX, XLS) PDF-ə çevirin: rənglər, şəkillər və diaqramlarla."
     },
     "pptToPdf": {
       "title": "PowerPoint → PDF",
-      "desc": "PPTX təqdimatlarını PDF-ə çevirin: hər slayd bir səhifə."
+      "desc": "PowerPoint təqdimatlarını (PPTX, PPT) PDF-ə çevirin: hər slayd bir səhifə."
     },
     "htmlToPdf": {
       "title": "HTML → PDF",
@@ -192,7 +192,9 @@
     "password": "Şifrə yanlışdır. Yenidən yoxlayın.",
     "notEncrypted": "«{{name}}» şifrəli deyil — açmağa ehtiyac yoxdur.",
     "wrongType": "«{{name}}» bu alət üçün uyğun fayl növü deyil.",
-    "oldOffice": "«{{name}}» köhnə formatdadır (.doc/.xls/.ppt). Onu Word, Excel və ya PowerPoint-də .docx/.xlsx/.pptx kimi saxlayıb yenidən yoxlayın."
+    "oldOffice": "«{{name}}» bu formatda oxuna bilmir (RTF, OpenDocument və ya Word 95 və daha köhnə). Onu .docx/.xlsx/.pptx kimi saxlayıb yenidən yoxlayın.",
+    "officeEncrypted": "«{{name}}» parolla qorunur. Parolu Word, Excel və ya PowerPoint-də götürüb yenidən yoxlayın.",
+    "officeInvalid": "«{{name}}» oxuna bilmir: fayl zədələnib və ya Word, Excel, PowerPoint faylı deyil."
   },
   "warnings": {
     "large": "Fayl çox böyükdür ({{size}}, {{pages}} səhifə). Emal yavaş ola bilər və cihazın yaddaşı çatmaya bilər."
@@ -558,11 +560,11 @@
   },
   "officeToPdf": {
     "action": "PDF-ə çevir",
-    "skipped": "{{count}} element (diaqram, SmartArt və s.) brauzerdə çəkilə bilmədi və buraxıldı.",
+    "skipped": "{{count}} element (köhnə formatlı faylda diaqram, şəkil, video və ya daxili obyekt) çəkilə bilmədi və buraxıldı.",
     "about": {
-      "docx": "Mətn, başlıqlar, siyahılar, cədvəllər, şəkillər və keçidlər köçürülür. Şriftlər Noto Sans ilə əvəz olunur; kolontitullar, sütunlar və mətn qutuları nəzərə alınmır.",
-      "xlsx": "Görünən vərəqlərin dəyərləri (formul nəticələri) cədvəl kimi çıxır. Diaqramlar, şəkillər və xana rəngləri köçürülmür.",
-      "pptx": "Mətn, fiqurlar, şəkillər, cədvəllər və fonlar çəkilir. Diaqramlar, SmartArt, effektlər və fırlanma buraxılır; şriftlər Noto Sans-dır.",
+      "docx": "Mətn, siyahılar, cədvəllər, şəkillər, mətn qutuları, kolontitullar, səhifə nömrələri, sütunlar və səhifə ölçüsü köçürülür. Şriftlər eyni növ (serif/sans/mono) Noto şrifti ilə əvəz olunur. Köhnə .doc fayllarında şəkillər və mətn qutuları buraxılır.",
+      "xlsx": "Görünən vərəqlər sütun enləri, xana rəngləri, şriftlər və düzləndirmə ilə çıxır; şəkillər və diaqramlar (sütun, xətt, sahə, dairə, nöqtə) vektor kimi çəkilir. Köhnə .xls fayllarında diaqram və şəkillər buraxılır.",
+      "pptx": "Mətn, fiqurlar (fırlanma və əks etdirmə ilə), şəkillər, cədvəllər, diaqramlar, SmartArt, kölgə və şəffaflıq çəkilir; qradiyentlər orta rəngdə verilir. Köhnə .ppt fayllarında diaqramlar və daxili obyektlər buraxılır.",
       "html": "Səhifənin mətni və quruluşu PDF sənədinə çevrilir. Xarici şəkillər, stillər və skriptlər yüklənmir — yalnız faylın içindəki (data:) şəkillər."
     }
   }

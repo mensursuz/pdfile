@@ -38,9 +38,9 @@ npm run smoke      # build üzərində brauzer testi (Playwright)
 - `src/lib/ocr.ts` — tesseract.js; worker, core və dil faylları `public/vendor/tesseract/`-dən (`scripts/copy-assets.mjs`).
 - `src/components/tool/BoxLayer.tsx` + `src/lib/pdf/annotate.ts` — İmzala və Redaktə üçün səhifədə obyekt yerləşdirmək.
 - `src/lib/pdf/redact.ts` — həqiqi gizlətmə: səhifə şəkilə çevrilir, köhnə məzmun qpdf ilə fayldan atılır.
-- `src/lib/pdf/text-edit.ts` — PDF-dəki mövcud mətni redaktə: content stream oxunur, köhnə qliflər silinir, yeni mətn Noto Sans ilə eyni yerə yazılır.
-- `src/lib/flow/` — Word/HTML/Excel → PDF üçün kiçik səhifə düzümü mühərriki (`layoutPdf`) və PowerPoint slaydlarının çəkilməsi (`slidesPdf`).
-- `src/lib/office/` — DOCX/XLSX/PPTX yazmaq (PDF → Office) və DOCX/XLSX/PPTX oxumaq (Office → PDF, öz oxuyucularımız).
+- `src/lib/pdf/text-edit.ts` — PDF-dəki mövcud mətni redaktə: content stream oxunur, köhnə qliflər silinir, yeni mətn PDF-in öz şrifti ilə (olmasa, ən yaxın Noto şrifti ilə) eyni ölçüdə və yerə yazılır.
+- `src/lib/flow/` — Word/HTML/Excel → PDF üçün kiçik səhifə düzümü mühərriki (`layoutPdf`), diaqramlar (`chart.ts`), fiqur həndəsəsi (`geometry.ts`) və PowerPoint slaydlarının çəkilməsi (`slidesPdf`).
+- `src/lib/office/` — DOCX/XLSX/PPTX yazmaq (PDF → Office) və DOCX/XLSX/PPTX, köhnə DOC/XLS/PPT oxumaq (Office → PDF, öz oxuyucularımız; diaqramlar `read-chart.ts`).
 - Production build-də Content-Security-Policy yalnız saytın öz fayllarına icazə verir; service worker (vite-plugin-pwa) offline iş üçündür.
 
 ## Yayımlamaq (GitHub Pages)
