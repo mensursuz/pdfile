@@ -78,25 +78,34 @@ export async function rotateEach(bytes: Uint8Array, deltas: number[]): Promise<U
   return doc.save()
 }
 
-export async function addPageNumbers(bytes: Uint8Array, o: PageNumberOpts, fontBytes: Uint8Array): Promise<Uint8Array> {
+export type StampText = { page: number; position: Position; text: string }
+export type StampStyle = { fontSize: number; margin: number; color: string }
+
+/** Draw short texts at page corners/edges (as the reader sees the page). */
+export async function addStampTexts(bytes: Uint8Array, items: StampText[], style: StampStyle, fontBytes: Uint8Array): Promise<Uint8Array> {
   const [doc, font] = await withFont(bytes, fontBytes)
-  const total = o.start + o.indices.length - 1
-  const color = hexColor(o.color)
-  ;[...o.indices].sort((a, b) => a - b).forEach((pi, k) => {
-    const page = doc.getPage(pi)
+  const color = hexColor(style.color)
+  for (const it of items) {
+    if (!it.text) continue
+    const page = doc.getPage(it.page)
     const box = pageBox(page)
     const rot = page.getRotation().angle
     const { width: vw, height: vh } = visualSize(box, rot)
-    const text = formatPageNumber(o.template, o.start + k, total)
-    const tw = font.widthOfTextAtSize(text, o.fontSize)
-    const th = font.heightAtSize(o.fontSize, { descender: false })
-    const [v, hz] = o.position.split('-') as ['top' | 'bottom', 'left' | 'center' | 'right']
-    const cx = hz === 'left' ? o.margin + tw / 2 : hz === 'right' ? vw - o.margin - tw / 2 : vw / 2
-    const cy = v === 'top' ? vh - o.margin - th / 2 : o.margin + th / 2
+    const tw = font.widthOfTextAtSize(it.text, style.fontSize)
+    const th = font.heightAtSize(style.fontSize, { descender: false })
+    const [v, hz] = it.position.split('-') as ['top' | 'bottom', 'left' | 'center' | 'right']
+    const cx = hz === 'left' ? style.margin + tw / 2 : hz === 'right' ? vw - style.margin - tw / 2 : vw / 2
+    const cy = v === 'top' ? vh - style.margin - th / 2 : style.margin + th / 2
     const at = centredOrigin(box, rot, cx, cy, tw, th, 0)
-    page.drawText(text, { x: at.x, y: at.y, rotate: at.rotate, size: o.fontSize, font, color })
-  })
+    page.drawText(it.text, { x: at.x, y: at.y, rotate: at.rotate, size: style.fontSize, font, color })
+  }
   return doc.save()
+}
+
+export async function addPageNumbers(bytes: Uint8Array, o: PageNumberOpts, fontBytes: Uint8Array): Promise<Uint8Array> {
+  const total = o.start + o.indices.length - 1
+  const items = [...o.indices].sort((a, b) => a - b).map((pi, k) => ({ page: pi, position: o.position, text: formatPageNumber(o.template, o.start + k, total) }))
+  return addStampTexts(bytes, items, o, fontBytes)
 }
 
 export async function addWatermark(bytes: Uint8Array, o: WatermarkOpts, fontBytes: Uint8Array): Promise<Uint8Array> {

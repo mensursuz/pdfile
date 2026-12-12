@@ -119,3 +119,27 @@ describe('tileCentres', () => {
     }
   })
 })
+
+describe('header/footer and Bates', () => {
+  it('fills the template variables', async () => {
+    const { formatTemplate, batesLabel } = await import('./constants')
+    expect(formatTemplate('{file} — {page}/{total} — {date} — {n}', { page: 3, total: 9, date: '12.12.2026', file: 'Müqavilə' }))
+      .toBe('Müqavilə — 3/9 — 12.12.2026 — 3')
+    expect(batesLabel('ABC-', 42, 6)).toBe('ABC-000042')
+    expect(batesLabel('', 1234567, 3, '-X')).toBe('1234567-X')
+  })
+  it('draws texts in several slots with Azerbaijani letters', async () => {
+    const { addStampTexts } = await import('./stamp')
+    const out = await addStampTexts(await makePdf(1), [
+      { page: 0, position: 'top-left', text: 'Şirkət' },
+      { page: 0, position: 'bottom-right', text: 'ABC-0001' },
+    ], { fontSize: 10, margin: 20, color: '#000000' }, fontBytes())
+    const [p] = await pageTexts(out)
+    const top = p.find((t) => t.str === 'Şirkət')!
+    const bottom = p.find((t) => t.str === 'ABC-0001')!
+    expect(top.y).toBeLessThan(60)
+    expect(top.x).toBeLessThan(30)
+    expect(bottom.y).toBeGreaterThan(800)
+    expect(bottom.x).toBeGreaterThan(500)
+  })
+})

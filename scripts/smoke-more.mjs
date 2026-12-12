@@ -23,7 +23,7 @@ async function outlinePdf(name, texts, bookmarks) {
   return { name, mimeType: 'application/pdf', buffer: Buffer.from(await doc.save()) }
 }
 
-export async function moreChecks({ page, check, finish, makePdf, pageCount, BASE }) {
+export async function moreChecks({ page, check, finish, makePdf, pageCount, pdfText, BASE }) {
   let r
   const zipNames = async (bytes) => Object.keys((await JSZip.loadAsync(bytes)).files).sort()
 
@@ -87,4 +87,29 @@ export async function moreChecks({ page, check, finish, makePdf, pageCount, BASE
   await page.getByRole('button', { name: 'Vərəqlərə yerləşdir' }).click()
   r = await finish()
   check((await pageCount(r.bytes)) === 2 && r.name === 'olcu-4-up.pdf', 'pages per sheet: 6 pages on 2 sheets')
+
+  // Header/footer and Bates (Bates continues across two files)
+  const two = await makePdf('iki', 2)
+  const three = await makePdf('uc', 3)
+  await page.goto(`${BASE}/page-numbers`)
+  await page.locator('input[type=file]').setInputFiles([two, three])
+  await page.getByRole('radio', { name: 'Bates' }).check({ force: true })
+  await page.getByLabel('Prefiks').fill('İŞ-')
+  await page.getByLabel(/Rəqəm sayı/).fill('4')
+  await page.getByRole('button', { name: 'Bates nömrələri əlavə et' }).click()
+  await page.getByRole('heading', { name: 'Hazırdır!' }).waitFor({ timeout: 20000 })
+  check(await page.getByText('Bates nömrələri: İŞ-0001 – İŞ-0005').isVisible(), 'bates: range across both files shown')
+  r = await finish()
+  const bz = await JSZip.loadAsync(r.bytes)
+  const second = await bz.file('uc-bates.pdf').async('uint8array')
+  const bt = await pdfText(second)
+  check(bt[0].includes('İŞ-0003') && bt[2].includes('İŞ-0005'), `bates: second file continues the numbering (${bt.join(' | ')})`)
+
+  await page.goto(`${BASE}/page-numbers`)
+  await page.locator('input[type=file]').setInputFiles([three])
+  await page.getByRole('radio', { name: 'Başlıq / altlıq' }).check({ force: true })
+  await page.getByRole('button', { name: 'Başlıq və altlıq əlavə et' }).click()
+  r = await finish()
+  const ht = await pdfText(r.bytes)
+  check(r.name === 'uc-header-footer.pdf' && ht[1].includes('uc') && ht[1].includes('2 / 3'), `header/footer: file name and page of total (${ht[1]})`)
 }

@@ -4,7 +4,7 @@ import { nupPdf } from '@/lib/pdf/nup'
 import { splitBySize, splitHalves } from '@/lib/pdf/split-modes'
 import { imagesToPdf } from '@/lib/pdf/images-to-pdf'
 import { extractPdfImages } from '@/lib/pdf/extract-images'
-import { addPageNumbers, addWatermark, cropPages, rotateEach } from '@/lib/pdf/stamp'
+import { addPageNumbers, addStampTexts, addWatermark, cropPages, rotateEach } from '@/lib/pdf/stamp'
 import { compressPdf as compress, type CompressLevel } from '@/lib/pdf/compress'
 import { overlayTextLayers } from '@/lib/pdf/ocr-overlay'
 import { protectPdf, unlockPdf } from '@/lib/pdf/security'
@@ -26,7 +26,7 @@ const compressPdf = (bytes: Uint8Array, level: CompressLevel, progress?: (f: num
 
 const api = {
   compressPdf, mergePdfs, alternatePdfs, nupPdf, splitPdf, splitBySize, splitHalves, extractPages, removePages, organizePdf, imagesToPdf, extractPdfImages,
-  rotateEach, addPageNumbers, addWatermark, cropPages, overlayTextLayers, protectPdf, unlockPdf, applyRedactions, applyEdits, editText, repairPdf, rasterPdf, readFields, fillForm, layoutPdf, slidesPdf }
+  rotateEach, addPageNumbers, addStampTexts, addWatermark, cropPages, overlayTextLayers, protectPdf, unlockPdf, applyRedactions, applyEdits, editText, repairPdf, rasterPdf, readFields, fillForm, layoutPdf, slidesPdf }
 export type PdfWorkerApi = typeof api
 
 Comlink.expose(api)

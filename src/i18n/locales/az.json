@@ -71,7 +71,7 @@
     },
     "pageNumbers": {
       "title": "Səhifə nömrəsi",
-      "desc": "Səhifələrə istədiyiniz yerdə nömrə əlavə edin."
+      "desc": "Səhifə nömrələri, başlıq və altlıq və ya Bates nömrələri əlavə edin."
     },
     "watermark": {
       "title": "Su nişanı",
@@ -349,7 +349,21 @@
     "word": "Səhifə",
     "templateHint": "{n} — səhifə nömrəsi, {total} — ümumi say",
     "margin": "Kənardan məsafə (pt)",
-    "action": "Nömrələri əlavə et"
+    "action": "Nömrələri əlavə et",
+    "mode": "Nə əlavə olunsun",
+    "modeNumbers": "Nömrə",
+    "modeHeaderFooter": "Başlıq / altlıq",
+    "modeBates": "Bates",
+    "headerHint": "Yuxarıdakı üç xana başlıq, aşağıdakılar altlıqdır. Dəyişənlər: {page} — səhifə, {total} — ümumi say, {date} — bugünkü tarix, {file} — fayl adı.",
+    "prefix": "Prefiks",
+    "suffix": "Suffiks",
+    "digits": "Rəqəm sayı (sıfırlarla)",
+    "batesExample": "İlk nömrə: {{example}}",
+    "batesHint": "Bir neçə fayl seçsəniz, nömrələmə fayldan fayla ardıcıl davam edir (sıra fayl siyahısındakı kimidir).",
+    "batesRange": "Bates nömrələri: {{from}} – {{to}}",
+    "previewFile": "Önizləmə üçün fayl",
+    "actionHeader": "Başlıq və altlıq əlavə et",
+    "actionBates": "Bates nömrələri əlavə et"
   },
   "watermark": {
     "type": "Su nişanı növü",

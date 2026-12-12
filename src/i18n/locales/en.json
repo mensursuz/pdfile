@@ -71,7 +71,7 @@
     },
     "pageNumbers": {
       "title": "Page numbers",
-      "desc": "Add page numbers wherever you like."
+      "desc": "Add page numbers, a header and footer, or Bates numbers."
     },
     "watermark": {
       "title": "Watermark",
@@ -349,7 +349,21 @@
     "word": "Page",
     "templateHint": "{n} — page number, {total} — total",
     "margin": "Distance from edge (pt)",
-    "action": "Add page numbers"
+    "action": "Add page numbers",
+    "mode": "What to add",
+    "modeNumbers": "Numbers",
+    "modeHeaderFooter": "Header / footer",
+    "modeBates": "Bates",
+    "headerHint": "The top three boxes are the header, the bottom three the footer. Variables: {page} — page, {total} — page count, {date} — today's date, {file} — file name.",
+    "prefix": "Prefix",
+    "suffix": "Suffix",
+    "digits": "Digits (zero-padded)",
+    "batesExample": "First number: {{example}}",
+    "batesHint": "With several files, numbering continues from one file to the next (in the order of the file list).",
+    "batesRange": "Bates numbers: {{from}} – {{to}}",
+    "previewFile": "File to preview",
+    "actionHeader": "Add header and footer",
+    "actionBates": "Add Bates numbers"
   },
   "watermark": {
     "type": "Watermark type",
