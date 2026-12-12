@@ -6,7 +6,8 @@ import { splitBySize, splitHalves } from '@/lib/pdf/split-modes'
 import { imagesToPdf } from '@/lib/pdf/images-to-pdf'
 import { extractPdfImages } from '@/lib/pdf/extract-images'
 import { addPageNumbers, addStampTexts, addWatermark, cropPages, rotateEach } from '@/lib/pdf/stamp'
-import { compressPdf as compress, type CompressLevel } from '@/lib/pdf/compress'
+import { compressPdf as compress, compressToTarget as toTarget, type CompressLevel } from '@/lib/pdf/compress'
+import { flattenPdf } from '@/lib/pdf/flatten'
 import { overlayTextLayers } from '@/lib/pdf/ocr-overlay'
 import { protectPdf, unlockPdf } from '@/lib/pdf/security'
 import { applyRedactions } from '@/lib/pdf/redact'
@@ -25,8 +26,11 @@ registerPdfErrorTransfer()
 const compressPdf = (bytes: Uint8Array, level: CompressLevel, progress?: (f: number) => void) =>
   compress(bytes, level, encodeJpeg, progress)
 
+const compressToTarget = (bytes: Uint8Array, target: number, progress?: (f: number) => void) =>
+  toTarget(bytes, target, encodeJpeg, progress)
+
 const api = {
-  compressPdf, mergePdfs, alternatePdfs, nupPdf, readMetadata, writeMetadata, scanPrivacy, cleanPrivacy, analyzeSize, splitPdf, splitBySize, splitHalves, extractPages, removePages, organizePdf, imagesToPdf, extractPdfImages,
+  compressPdf, compressToTarget, flattenPdf, mergePdfs, alternatePdfs, nupPdf, readMetadata, writeMetadata, scanPrivacy, cleanPrivacy, analyzeSize, splitPdf, splitBySize, splitHalves, extractPages, removePages, organizePdf, imagesToPdf, extractPdfImages,
   rotateEach, addPageNumbers, addStampTexts, addWatermark, cropPages, overlayTextLayers, protectPdf, unlockPdf, applyRedactions, applyEdits, editText, repairPdf, rasterPdf, readFields, fillForm, layoutPdf, slidesPdf }
 export type PdfWorkerApi = typeof api
 

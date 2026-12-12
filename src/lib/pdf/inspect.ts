@@ -220,20 +220,23 @@ export async function scanPrivacy(bytes: Uint8Array): Promise<PrivacyReport> {
   }
 }
 
+/** Remove every script: document-level, open actions, trigger (AA) and link/field actions. */
+export function stripJavaScript(doc: PDFDocument) {
+  for (const d of allDicts(doc)) {
+    d.delete(N('AA'))
+    for (const k of ['A', 'OpenAction', 'Next']) if (isJsAction(d.get(N(k)), doc)) d.delete(N(k))
+  }
+  const names = doc.catalog.lookup(N('Names'))
+  if (names instanceof PDFDict) names.delete(N('JavaScript'))
+}
+
 export type CleanOpts = { metadata: boolean; javascript: boolean; attachments: boolean; comments: boolean; links: boolean; layers: boolean; thumbnails: boolean }
 
 /** Remove what the user chose, then let qpdf rewrite the file so older versions are gone. */
 export async function cleanPrivacy(bytes: Uint8Array, o: CleanOpts): Promise<Uint8Array> {
   const doc = await loadPdf(bytes)
   if (o.metadata) stripMetadata(doc)
-  if (o.javascript) {
-    for (const d of allDicts(doc)) {
-      d.delete(N('AA'))
-      for (const k of ['A', 'OpenAction', 'Next']) if (isJsAction(d.get(N(k)), doc)) d.delete(N(k))
-    }
-    const names = doc.catalog.lookup(N('Names'))
-    if (names instanceof PDFDict) names.delete(N('JavaScript'))
-  }
+  if (o.javascript) stripJavaScript(doc)
   if (o.attachments) {
     const names = doc.catalog.lookup(N('Names'))
     if (names instanceof PDFDict) names.delete(N('EmbeddedFiles'))

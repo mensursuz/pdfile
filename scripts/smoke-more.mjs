@@ -1,6 +1,7 @@
 // Browser checks for the tools added after the comparison with other PDF sites.
 import { PDFDocument, PDFName, PDFHexString, StandardFonts } from 'pdf-lib'
 import JSZip from 'jszip'
+import { readFileSync } from 'node:fs'
 
 /** PDF with page texts and top-level bookmarks [title, page]. */
 async function outlinePdf(name, texts, bookmarks) {
@@ -146,4 +147,48 @@ export async function moreChecks({ page, check, finish, makePdf, pageCount, pdfT
   await page.goto(`${BASE}/size-analyzer`)
   await page.locator('input[type=file]').setInputFiles([leaky])
   check(await page.getByText(/bayt haraya gedir/).waitFor({ timeout: 10000 }).then(() => true, () => false) && await page.getByRole('cell', { name: /Əlavə fayllar/ }).isVisible(), 'size analyzer: categories shown, attachment counted')
+
+  // Flatten: a filled form becomes plain page content
+  const formDoc = await PDFDocument.create()
+  const ff = await formDoc.embedFont(StandardFonts.Helvetica)
+  const fp = formDoc.addPage([400, 400])
+  const tf = formDoc.getForm().createTextField('name')
+  tf.setText('Leyla')
+  tf.addToPage(fp, { x: 50, y: 300, width: 200, height: 24, font: ff })
+  const formPdf = { name: 'anket.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await formDoc.save()) }
+  await page.goto(`${BASE}/flatten`)
+  await page.locator('input[type=file]').setInputFiles([formPdf])
+  await page.getByRole('button', { name: 'Düzləşdir' }).click()
+  await page.getByRole('heading', { name: 'Hazırdır!' }).waitFor({ timeout: 20000 })
+  check(await page.getByText('Düzləşdirildi: 1 form sahəsi, 0 şərh.').isVisible(), 'flatten: result note')
+  r = await finish()
+  const flat = await PDFDocument.load(r.bytes)
+  check(r.name === 'anket-flattened.pdf' && flat.getForm().getFields().length === 0 && (await pdfText(r.bytes))[0].includes('Leyla'), 'flatten: no fields left, value kept as text')
+
+  // Compress to a target size
+  const heavyDoc = await PDFDocument.create()
+  const hp = heavyDoc.addPage([300, 200])
+  hp.drawImage(await heavyDoc.embedJpg(readFileSync('src/test/fixtures/big.jpg')), { x: 0, y: 0, width: 300, height: 200 })
+  const heavy = { name: 'agir.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await heavyDoc.save()) }
+  const targetKb = Math.round(heavy.buffer.length / 1024 / 3)
+  // Random bytes in an attachment can't be compressed: 10 KB is out of reach.
+  await heavyDoc.attach(Uint8Array.from({ length: 40000 }, () => Math.floor(Math.random() * 256)), 'noise.bin')
+  const stuck = { name: 'agir2.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await heavyDoc.save()) }
+  await page.goto(`${BASE}/compress`)
+  await page.locator('input[type=file]').setInputFiles([heavy])
+  await page.getByRole('radio', { name: /Hədəf ölçü/ }).check({ force: true })
+  await page.getByLabel('Və ya öz ölçünüz (KB)').fill(String(targetKb))
+  await page.getByRole('button', { name: 'PDF-i sıx' }).click()
+  await page.getByRole('heading', { name: 'Hazırdır!' }).waitFor({ timeout: 60000 })
+  const reachedNote = await page.getByText(/Hədəfə çatıldı/).isVisible()
+  r = await finish()
+  check(reachedNote && r.bytes.length <= targetKb * 1024, `compress to target: ${heavy.buffer.length} → ${r.bytes.length} bytes (target ${targetKb} KB)`)
+
+  await page.goto(`${BASE}/compress`)
+  await page.locator('input[type=file]').setInputFiles([stuck])
+  await page.getByRole('radio', { name: /Hədəf ölçü/ }).check({ force: true })
+  await page.getByLabel('Və ya öz ölçünüz (KB)').fill('10')
+  await page.getByRole('button', { name: 'PDF-i sıx' }).click()
+  await page.getByRole('heading', { name: 'Hazırdır!' }).waitFor({ timeout: 60000 })
+  check(await page.getByText(/qədər kiçilmədi: ən kiçik nəticə/).isVisible(), 'compress to target: says honestly when the target is out of reach')
 }

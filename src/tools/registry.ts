@@ -2,7 +2,7 @@ import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
 import {
   Combine, Scissors, Trash2, FileOutput, LayoutGrid, Camera, Minimize2, ScanText, Image,
   FileImage, Images, FileText, RotateCw, ListOrdered, Stamp, Crop, PenLine, FormInput,
-  Unlock, Lock, Signature, EyeOff, GitCompare, Wrench, Archive, FileType2, Sheet, Presentation, FileCode, FileSpreadsheet, FileType, MonitorPlay, Shuffle, Grid2x2, Tag, ShieldCheck, ChartPie, type LucideIcon,
+  Unlock, Lock, Signature, EyeOff, GitCompare, Wrench, Archive, FileType2, Sheet, Presentation, FileCode, FileSpreadsheet, FileType, MonitorPlay, Shuffle, Grid2x2, Tag, ShieldCheck, ChartPie, Layers, type LucideIcon,
 } from 'lucide-react'
 
 export type ToolGroup = 'organize' | 'optimize' | 'toPdf' | 'fromPdf' | 'edit' | 'security'
@@ -49,6 +49,7 @@ export const tools: ToolDef[] = [
   { id: 'crop', path: 'crop', group: 'edit', icon: Crop, component: lazy(() => import('./crop/CropTool')) },
   { id: 'edit', path: 'edit', group: 'edit', icon: PenLine, component: lazy(() => import('./edit/EditTool')) },
   { id: 'forms', path: 'forms', group: 'edit', icon: FormInput, component: lazy(() => import('./forms/FormsTool')) },
+  { id: 'flatten', path: 'flatten', group: 'edit', icon: Layers, component: lazy(() => import('./flatten/FlattenTool')) },
   { id: 'metadata', path: 'metadata', group: 'edit', icon: Tag, component: lazy(() => import('./metadata/MetadataTool')) },
   { id: 'unlock', path: 'unlock', group: 'security', icon: Unlock, component: lazy(() => import('./unlock/UnlockTool')) },
   { id: 'protect', path: 'protect', group: 'security', icon: Lock, component: lazy(() => import('./protect/ProtectTool')) },

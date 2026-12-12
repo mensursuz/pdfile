@@ -109,3 +109,55 @@ export async function compressPdf(bytes: Uint8Array, level: CompressLevel, encod
   const best = optimized.length < bytes.length ? optimized : bytes
   return { bytes: best, replaced, before: bytes.length, after: best.length }
 }
+
+/** Ever stronger image settings tried by compressToTarget (index 0 = lossless). */
+export const TARGET_STEPS: ({ dpi: number; quality: number } | null)[] = [
+  null,
+  { dpi: 150, quality: 0.75 }, { dpi: 130, quality: 0.65 }, { dpi: 110, quality: 0.55 }, { dpi: 96, quality: 0.5 },
+  { dpi: 80, quality: 0.42 }, { dpi: 72, quality: 0.35 }, { dpi: 60, quality: 0.3 }, { dpi: 50, quality: 0.25 }, { dpi: 40, quality: 0.2 },
+]
+
+export type TargetResult = { bytes: Uint8Array; reached: boolean; before: number; after: number; step: number }
+
+/**
+ * Find the gentlest setting that makes the file at most `target` bytes (binary search over
+ * TARGET_STEPS; each try starts from the original). If even the strongest one is too big,
+ * return the smallest result with reached = false — never pretend the target was met.
+ */
+export async function compressToTarget(bytes: Uint8Array, target: number, encode: ImageEncoder, progress?: (f: number) => void): Promise<TargetResult> {
+  const cache = new Map<number, Uint8Array>()
+  let tries = 0
+  const at = async (i: number) => {
+    let r = cache.get(i)
+    if (!r) {
+      const opts = TARGET_STEPS[i]
+      const base = opts ? (await recompressImages(bytes, opts, encode)).bytes : bytes
+      r = await optimizeStructure(base)
+      if (r.length > bytes.length) r = bytes
+      cache.set(i, r)
+      progress?.(Math.min(0.95, ++tries / 6))
+    }
+    return r
+  }
+  const done = (i: number, reached: boolean): TargetResult => {
+    const out = cache.get(i)!
+    progress?.(1)
+    return { bytes: out, reached, before: bytes.length, after: out.length, step: i }
+  }
+  if (bytes.length <= target) { cache.set(0, bytes); return done(0, true) }
+  if ((await at(0)).length <= target) return done(0, true)
+  const last = TARGET_STEPS.length - 1
+  if ((await at(last)).length > target) {
+    // Pick whichever try came out smallest.
+    let best = last
+    for (const [i, r] of cache) if (r.length < cache.get(best)!.length) best = i
+    return done(best, false)
+  }
+  let lo = 0, hi = last // at(lo) too big, at(hi) fits
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1
+    if ((await at(mid)).length <= target) hi = mid
+    else lo = mid
+  }
+  return done(hi, true)
+}

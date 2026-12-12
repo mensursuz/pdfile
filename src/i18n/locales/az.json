@@ -43,7 +43,7 @@
     },
     "compress": {
       "title": "Sıx",
-      "desc": "Keyfiyyəti qoruyaraq PDF-in ölçüsünü kiçildin."
+      "desc": "PDF-in ölçüsünü azaldın: səviyyə seçin və ya hədəf ölçü yazın (məs. 1 MB)."
     },
     "ocr": {
       "title": "OCR",
@@ -164,6 +164,10 @@
     "sizeAnalyzer": {
       "title": "Ölçü analizi",
       "desc": "Fayl niyə böyükdür? Şəkillərin, şriftlərin və gizli məlumatın payını görün."
+    },
+    "flatten": {
+      "title": "Düzləşdir",
+      "desc": "Form sahələrini və şərhləri səhifəyə sabitləyin, JavaScript-i silin: fayl artıq dəyişdirilə bilməz."
     }
   },
   "common": {
@@ -409,7 +413,13 @@
     "highDesc": "Şəkillər 100 DPI və aşağı keyfiyyət. Ən kiçik fayl.",
     "action": "PDF-i sıx",
     "result": "{{before}} → {{after}} ({{pct}}% kiçik)",
-    "already": "Fayl artıq optimaldır — daha kiçik etmək mümkün olmadı, orijinal saxlanıldı."
+    "already": "Fayl artıq optimaldır — daha kiçik etmək mümkün olmadı, orijinal saxlanıldı.",
+    "target": "Hədəf ölçü",
+    "targetDesc": "Fayl verdiyiniz ölçüdən kiçik olana qədər şəkillər tədricən sıxılır.",
+    "targetSize": "Hədəf ölçü",
+    "targetCustom": "Və ya öz ölçünüz (KB)",
+    "targetReached": "Hədəfə çatıldı: hər fayl {{target}}-dan kiçikdir.",
+    "targetMissed": "«{{name}}» {{target}}-a qədər kiçilmədi: ən kiçik nəticə {{size}}. Faylda əsas yeri mətn, şriftlər və ya sıxıla bilməyən şəkillər tutur."
   },
   "ocr": {
     "languages": "Sənədin dili",
@@ -730,5 +740,15 @@
       "revisions": "Köhnə versiyalar faylda qalıb: təmizləmək ölçünü azaldar.",
       "metadata": "Metadata gözləniləndən böyükdür."
     }
+  },
+  "flatten": {
+    "forms": "Form sahələri",
+    "formsHint": "Doldurulmuş dəyərlər səhifənin bir hissəsi olur, sahələr silinir.",
+    "annotations": "Şərhlər və işarələr",
+    "annotationsHint": "Qeydlər, vurğulamalar, ştamplar səhifəyə çəkilir. Keçidlər saxlanılır.",
+    "javascript": "JavaScript",
+    "javascriptHint": "Fayl açılanda və ya düyməyə basanda işləyən bütün skriptlər silinir.",
+    "action": "Düzləşdir",
+    "result": "Düzləşdirildi: {{fields}} form sahəsi, {{annots}} şərh."
   }
 }

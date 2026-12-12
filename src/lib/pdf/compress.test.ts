@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { resolve } from 'node:path'
 import { PDFDocument, PDFName, PDFRawStream } from 'pdf-lib'
-import { compressPdf, recompressImages, targetSize, type ImageEncoder } from './compress'
+import { compressPdf, compressToTarget, recompressImages, targetSize, type ImageEncoder } from './compress'
 import { configureQpdf } from '@/lib/qpdf'
 import { fixture } from '@/test/images'
 import { makePdf } from '@/test/fixtures'
@@ -60,5 +60,30 @@ describe('compressPdf', () => {
     const src = await pdfWithBigImages()
     const r = await compressPdf(src, 'high', encoder)
     expect(r.bytes.length).toBeLessThan(src.length / 2)
+  })
+})
+
+describe('compressToTarget', () => {
+  // Output size grows with pixels and quality, like a real JPEG encoder.
+  const sized: ImageEncoder = async (_s, t) => new Uint8Array(Math.round((t.width * t.height * t.quality) / 3)).fill(7)
+  it('finds a setting that meets the target', async () => {
+    const src = await pdfWithBigImages()
+    const target = Math.round(src.length * 0.5)
+    const r = await compressToTarget(src, target, sized)
+    expect(r.reached).toBe(true)
+    expect(r.after).toBeLessThanOrEqual(target)
+    expect(r.step).toBeGreaterThan(0)
+  })
+  it('says so when the target cannot be reached', async () => {
+    const src = await pdfWithBigImages()
+    const r = await compressToTarget(src, 500, sized)
+    expect(r.reached).toBe(false)
+    expect(r.after).toBeGreaterThan(500)
+    expect(r.after).toBeLessThan(src.length)
+  })
+  it('returns the file as it is when it is already small enough', async () => {
+    const src = await makePdf(1)
+    const r = await compressToTarget(src, 10_000_000, sized)
+    expect(r).toMatchObject({ reached: true, step: 0, after: src.length })
   })
 })

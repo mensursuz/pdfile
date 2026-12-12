@@ -43,7 +43,7 @@
     },
     "compress": {
       "title": "Compress PDF",
-      "desc": "Reduce PDF size while keeping quality."
+      "desc": "Reduce the size of a PDF: pick a level or type a target size (e.g. 1 MB)."
     },
     "ocr": {
       "title": "OCR PDF",
@@ -164,6 +164,10 @@
     "sizeAnalyzer": {
       "title": "Size analyzer",
       "desc": "Why is the file so big? See how much is images, fonts and hidden data."
+    },
+    "flatten": {
+      "title": "Flatten PDF",
+      "desc": "Fix form fields and comments into the page and remove JavaScript: the file can no longer be changed."
     }
   },
   "common": {
@@ -409,7 +413,13 @@
     "highDesc": "Images at 100 DPI, lower quality. Smallest file.",
     "action": "Compress PDF",
     "result": "{{before}} → {{after}} ({{pct}}% smaller)",
-    "already": "The file is already optimal — it could not be made smaller, so the original was kept."
+    "already": "The file is already optimal — it could not be made smaller, so the original was kept.",
+    "target": "Target size",
+    "targetDesc": "Images are compressed step by step until the file is smaller than the size you give.",
+    "targetSize": "Target size",
+    "targetCustom": "Or your own size (KB)",
+    "targetReached": "Target met: every file is under {{target}}.",
+    "targetMissed": "“{{name}}” could not be brought down to {{target}}: the smallest result is {{size}}. Most of the file is text, fonts or images that can't be compressed further."
   },
   "ocr": {
     "languages": "Document language",
@@ -730,5 +740,15 @@
       "revisions": "Older versions remain in the file: cleaning them reduces the size.",
       "metadata": "Metadata is larger than expected."
     }
+  },
+  "flatten": {
+    "forms": "Form fields",
+    "formsHint": "Filled-in values become part of the page; the fields are removed.",
+    "annotations": "Comments and markup",
+    "annotationsHint": "Notes, highlights and stamps are drawn onto the page. Links are kept.",
+    "javascript": "JavaScript",
+    "javascriptHint": "Removes every script that runs when the file opens or a button is pressed.",
+    "action": "Flatten",
+    "result": "Flattened: {{fields}} form field(s), {{annots}} comment(s)."
   }
 }
