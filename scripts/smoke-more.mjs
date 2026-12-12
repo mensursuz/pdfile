@@ -67,4 +67,24 @@ export async function moreChecks({ page, check, finish, makePdf, pageCount, BASE
   await page.getByRole('button', { name: 'PDF-i böl' }).click()
   r = await finish()
   check((await pageCount(r.bytes)) === 12 && r.name === 'olcu-halves.pdf', 'split in half: twice the pages')
+
+  // Alternate & mix: fronts 1..3, backs scanned in reverse
+  const fronts = await makePdf('onler', 3)
+  const backs = await makePdf('arxalar', 3)
+  await page.goto(`${BASE}/alternate-mix`)
+  await page.locator('input[type=file]').setInputFiles([fronts, backs])
+  await page.getByRole('switch', { name: 'İkinci faylı tərsinə çevir' }).click()
+  await page.getByRole('button', { name: 'Qarışdır' }).click()
+  r = await finish()
+  const mixed = (await PDFDocument.load(r.bytes)).getPages().map((p) => Math.round(p.getWidth()))
+  check(r.name === 'onler-mixed.pdf' && mixed.join() === '400,402,401,401,402,400', `alternate: interleaved, second reversed (${mixed})`)
+
+  // Pages per sheet
+  await page.goto(`${BASE}/pages-per-sheet`)
+  await page.locator('input[type=file]').setInputFiles([c])
+  await page.getByRole('radio', { name: '4' }).check({ force: true })
+  await page.getByRole('switch', { name: /çərçivə/ }).click()
+  await page.getByRole('button', { name: 'Vərəqlərə yerləşdir' }).click()
+  r = await finish()
+  check((await pageCount(r.bytes)) === 2 && r.name === 'olcu-4-up.pdf', 'pages per sheet: 6 pages on 2 sheets')
 }

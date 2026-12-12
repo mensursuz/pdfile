@@ -144,6 +144,14 @@
     "htmlToPdf": {
       "title": "HTML → PDF",
       "desc": "Saxlanmış HTML səhifəsini oxunaqlı PDF sənədinə çevirin."
+    },
+    "alternate": {
+      "title": "Növbə ilə qarışdır",
+      "desc": "İki PDF-in səhifələrini növbə ilə birləşdirin: ön və arxa üzlərin ayrıca skanı üçün."
+    },
+    "nup": {
+      "title": "Bir vərəqdə bir neçə səhifə",
+      "desc": "Hər vərəqə 2, 4, 6, 9 və ya 16 səhifə yerləşdirin, kağızı qənaət edin."
     }
   },
   "common": {
@@ -588,5 +596,31 @@
       "pptx": "Mətn, fiqurlar (fırlanma və əks etdirmə ilə), şəkillər, cədvəllər, diaqramlar, SmartArt, kölgə və şəffaflıq çəkilir; qradiyentlər orta rəngdə verilir. Köhnə .ppt fayllarında diaqramlar və daxili obyektlər buraxılır.",
       "html": "Səhifənin mətni və quruluşu PDF sənədinə çevrilir. Xarici şəkillər, stillər və skriptlər yüklənmir — yalnız faylın içindəki (data:) şəkillər."
     }
+  },
+  "alternate": {
+    "orderHint": "Birinci fayl (ön üzlər) əvvəl gəlir. Sıranı dəyişmək üçün sürüşdürün.",
+    "needTwo": "İki PDF seçin.",
+    "onlyTwo": "Yalnız iki fayl ola bilər. Artıq faylı silin.",
+    "preview": "Sıra: «{{first}}» s. 1, «{{second}}» s. {{order}}",
+    "reverse": "İkinci faylı tərsinə çevir",
+    "reverseHint": "Arxa üzlər sondan əvvələ skan olunubsa (vərəq dəstəsini çevirib) bunu açın.",
+    "action": "Qarışdır"
+  },
+  "nup": {
+    "perSheet": "Bir vərəqdə səhifə sayı",
+    "paper": "Kağız ölçüsü",
+    "paperSource": "Səhifənin öz ölçüsü",
+    "orientation": "İstiqamət",
+    "auto": "Avtomatik",
+    "portrait": "Şaquli",
+    "landscape": "Üfüqi",
+    "margin": "Kənar boşluq (mm)",
+    "gap": "Səhifələr arası (mm)",
+    "order": "Sıra",
+    "orderRows": "Sətir-sətir",
+    "orderColumns": "Sütun-sütun",
+    "border": "Hər səhifənin ətrafında çərçivə",
+    "preview": "{{count}} vərəq alınacaq",
+    "action": "Vərəqlərə yerləşdir"
   }
 }

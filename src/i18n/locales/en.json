@@ -144,6 +144,14 @@
     "htmlToPdf": {
       "title": "HTML → PDF",
       "desc": "Turn a saved HTML page into a readable PDF document."
+    },
+    "alternate": {
+      "title": "Alternate & mix",
+      "desc": "Combine two PDFs by alternating their pages: for fronts and backs scanned separately."
+    },
+    "nup": {
+      "title": "Pages per sheet",
+      "desc": "Put 2, 4, 6, 9 or 16 pages on each sheet and save paper."
     }
   },
   "common": {
@@ -588,5 +596,31 @@
       "pptx": "Text, shapes (with rotation and flips), pictures, tables, charts, SmartArt, shadows and transparency are drawn; gradients are filled with their average colour. In old .ppt files charts and embedded objects are left out.",
       "html": "The page text and structure become a PDF document. External images, styles and scripts are not loaded — only images embedded in the file (data:)."
     }
+  },
+  "alternate": {
+    "orderHint": "The first file (fronts) comes first. Drag to change the order.",
+    "needTwo": "Choose two PDFs.",
+    "onlyTwo": "Only two files can be mixed. Remove the extra file.",
+    "preview": "Order: “{{first}}” p. 1, “{{second}}” p. {{order}}",
+    "reverse": "Reverse the second file",
+    "reverseHint": "Turn this on if the backs were scanned last to first (the stack was flipped).",
+    "action": "Mix"
+  },
+  "nup": {
+    "perSheet": "Pages per sheet",
+    "paper": "Paper size",
+    "paperSource": "Same as the pages",
+    "orientation": "Orientation",
+    "auto": "Automatic",
+    "portrait": "Portrait",
+    "landscape": "Landscape",
+    "margin": "Margin (mm)",
+    "gap": "Gap between pages (mm)",
+    "order": "Order",
+    "orderRows": "Row by row",
+    "orderColumns": "Column by column",
+    "border": "Border around each page",
+    "preview": "{{count}} sheet(s)",
+    "action": "Arrange on sheets"
   }
 }

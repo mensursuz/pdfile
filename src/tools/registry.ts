@@ -2,7 +2,7 @@ import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
 import {
   Combine, Scissors, Trash2, FileOutput, LayoutGrid, Camera, Minimize2, ScanText, Image,
   FileImage, Images, FileText, RotateCw, ListOrdered, Stamp, Crop, PenLine, FormInput,
-  Unlock, Lock, Signature, EyeOff, GitCompare, Wrench, Archive, FileType2, Sheet, Presentation, FileCode, FileSpreadsheet, FileType, MonitorPlay, type LucideIcon,
+  Unlock, Lock, Signature, EyeOff, GitCompare, Wrench, Archive, FileType2, Sheet, Presentation, FileCode, FileSpreadsheet, FileType, MonitorPlay, Shuffle, Grid2x2, type LucideIcon,
 } from 'lucide-react'
 
 export type ToolGroup = 'organize' | 'optimize' | 'toPdf' | 'fromPdf' | 'edit' | 'security'
@@ -21,6 +21,8 @@ export const groups: ToolGroup[] = ['organize', 'optimize', 'toPdf', 'fromPdf', 
 export const tools: ToolDef[] = [
   { id: 'merge', path: 'merge', group: 'organize', icon: Combine, component: lazy(() => import('./merge/MergeTool')) },
   { id: 'split', path: 'split', group: 'organize', icon: Scissors, component: lazy(() => import('./split/SplitTool')) },
+  { id: 'alternate', path: 'alternate-mix', group: 'organize', icon: Shuffle, component: lazy(() => import('./alternate/AlternateTool')) },
+  { id: 'nup', path: 'pages-per-sheet', group: 'organize', icon: Grid2x2, component: lazy(() => import('./nup/NupTool')) },
   { id: 'removePages', path: 'remove-pages', group: 'organize', icon: Trash2, component: lazy(() => import('./pages/RemovePagesTool')) },
   { id: 'extractPages', path: 'extract-pages', group: 'organize', icon: FileOutput, component: lazy(() => import('./pages/ExtractPagesTool')) },
   { id: 'organize', path: 'organize', group: 'organize', icon: LayoutGrid, component: lazy(() => import('./organize/OrganizeTool')) },

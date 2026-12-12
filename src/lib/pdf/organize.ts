@@ -68,3 +68,22 @@ export async function organizePdf(bytes: Uint8Array, ops: PageOp[]): Promise<Uin
   }
   return save(out)
 }
+
+/**
+ * Interleave two documents: a1, b1, a2, b2, … Extra pages of the longer one go at the end.
+ * `reverseSecond` reads b from the back (a stack of back sides scanned in reverse order).
+ */
+export async function alternatePdfs(a: Uint8Array, b: Uint8Array, reverseSecond = false): Promise<Uint8Array> {
+  const [da, db] = [await loadPdf(a), await loadPdf(b)]
+  const out = await PDFDocument.create()
+  const ia = da.getPageIndices()
+  const ib = db.getPageIndices()
+  if (reverseSecond) ib.reverse()
+  const pa = await out.copyPages(da, ia)
+  const pb = await out.copyPages(db, ib)
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    if (i < pa.length) out.addPage(pa[i])
+    if (i < pb.length) out.addPage(pb[i])
+  }
+  return save(out)
+}
