@@ -168,6 +168,10 @@
     "flatten": {
       "title": "Düzləşdir",
       "desc": "Form sahələrini və şərhləri səhifəyə sabitləyin, JavaScript-i silin: fayl artıq dəyişdirilə bilməz."
+    },
+    "redactionCheck": {
+      "title": "Gizlətmə yoxlaması",
+      "desc": "Qara qutuların altında qalmış mətni tapın: \"gizlədilmiş\" məlumat həqiqətən silinibmi?"
     }
   },
   "common": {
@@ -765,5 +769,20 @@
     "javascriptHint": "Fayl açılanda və ya düyməyə basanda işləyən bütün skriptlər silinir.",
     "action": "Düzləşdir",
     "result": "Düzləşdirildi: {{fields}} form sahəsi, {{annots}} şərh."
+  },
+  "redactionCheck": {
+    "scanning": "Səhifələr yoxlanılır…",
+    "clean": "Gizli mətn tapılmadı: görünən hər şey fayldakı mətnlə uyğundur.",
+    "findings": "Görünməyən mətn",
+    "page": "Səhifə {{n}}",
+    "cover": {
+      "dark": "Qara qutunun altında",
+      "light": "Ağ örtüyün altında"
+    },
+    "summary": "{{count}} mətn parçası görünmür, amma faylda durur ({{pages}} səhifədə). Onu kopyalamaq və ya axtarmaqla oxumaq olar.",
+    "how": "Hər səhifə çəkilir və mətnin olduğu yerlərə baxılır: mətn faylda var, amma ekranda görünmürsə, deməli üstü örtülüb.",
+    "fixNote": "Düzəliş həmin səhifələri şəklə çevirir: gizli mətn silinir, görünüş eyni qalır, amma o səhifələrdə mətni seçmək olmayacaq.",
+    "action": "Gizli mətni sil və yüklə",
+    "fixed": "{{count}} səhifədə gizli mətn silindi."
   }
 }

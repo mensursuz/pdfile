@@ -2,7 +2,7 @@ import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
 import {
   Combine, Scissors, Trash2, FileOutput, LayoutGrid, Camera, Minimize2, ScanText, Image,
   FileImage, Images, FileText, RotateCw, ListOrdered, Stamp, Crop, PenLine, FormInput,
-  Unlock, Lock, Signature, EyeOff, GitCompare, Wrench, Archive, FileType2, Sheet, Presentation, FileCode, FileSpreadsheet, FileType, MonitorPlay, Shuffle, Grid2x2, Tag, ShieldCheck, ChartPie, Layers, type LucideIcon,
+  Unlock, Lock, Signature, EyeOff, GitCompare, Wrench, Archive, FileType2, Sheet, Presentation, FileCode, FileSpreadsheet, FileType, MonitorPlay, Shuffle, Grid2x2, Tag, ShieldCheck, ChartPie, Layers, ScanSearch, type LucideIcon,
 } from 'lucide-react'
 
 export type ToolGroup = 'organize' | 'optimize' | 'toPdf' | 'fromPdf' | 'edit' | 'security'
@@ -55,6 +55,7 @@ export const tools: ToolDef[] = [
   { id: 'protect', path: 'protect', group: 'security', icon: Lock, component: lazy(() => import('./protect/ProtectTool')) },
   { id: 'sign', path: 'sign', group: 'security', icon: Signature, component: lazy(() => import('./sign/SignTool')) },
   { id: 'redact', path: 'redact', group: 'security', icon: EyeOff, component: lazy(() => import('./redact/RedactTool')) },
+  { id: 'redactionCheck', path: 'redaction-check', group: 'security', icon: ScanSearch, component: lazy(() => import('./redaction-check/RedactionCheckTool')) },
   { id: 'privacy', path: 'privacy-check', group: 'security', icon: ShieldCheck, component: lazy(() => import('./privacy/PrivacyTool')) },
   { id: 'compare', path: 'compare', group: 'security', icon: GitCompare, component: lazy(() => import('./compare/CompareTool')) },
 ]

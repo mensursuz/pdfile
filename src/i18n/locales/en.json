@@ -168,6 +168,10 @@
     "flatten": {
       "title": "Flatten PDF",
       "desc": "Fix form fields and comments into the page and remove JavaScript: the file can no longer be changed."
+    },
+    "redactionCheck": {
+      "title": "Redaction check",
+      "desc": "Find text left under black boxes: is the \"redacted\" data really gone?"
     }
   },
   "common": {
@@ -765,5 +769,20 @@
     "javascriptHint": "Removes every script that runs when the file opens or a button is pressed.",
     "action": "Flatten",
     "result": "Flattened: {{fields}} form field(s), {{annots}} comment(s)."
+  },
+  "redactionCheck": {
+    "scanning": "Checking pages…",
+    "clean": "No hidden text found: everything in the file's text is visible.",
+    "findings": "Hidden text",
+    "page": "Page {{n}}",
+    "cover": {
+      "dark": "Under a black box",
+      "light": "Under a white cover"
+    },
+    "summary": "{{count}} pieces of text are not visible but still in the file ({{pages}} pages). Anyone can read them by copying or searching.",
+    "how": "Each page is drawn and the places with text are checked: if the file has text there but nothing shows, something covers it.",
+    "fixNote": "The fix turns those pages into images: the hidden text is removed and the page looks the same, but its text can no longer be selected.",
+    "action": "Remove hidden text and download",
+    "fixed": "Hidden text removed from {{count}} pages."
   }
 }

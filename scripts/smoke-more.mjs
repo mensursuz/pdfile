@@ -259,4 +259,21 @@ export async function moreChecks({ page, check, finish, makePdf, pageCount, pdfT
   r = await finish()
   const autoRed = await pdfText(r.bytes)
   check(!autoRed.join(' ').includes('mail.az') && !autoRed.join(' ').includes('123') && autoRed[2].includes('Clean'), `redact: auto-found data is gone (${JSON.stringify(autoRed)})`)
+
+  // Redaction check: text under a drawn black box is found and removed; visible text is not flagged
+  const fake = await PDFDocument.create()
+  const helv = await fake.embedFont(StandardFonts.Helvetica)
+  const fakePage = fake.addPage([400, 300])
+  fakePage.drawText('Visible line', { x: 40, y: 220, size: 18, font: helv })
+  fakePage.drawText('SECRET 12345', { x: 40, y: 150, size: 18, font: helv })
+  fakePage.drawRectangle({ x: 36, y: 144, width: 140, height: 24 })
+  fake.addPage([400, 300]).drawText('Second page', { x: 40, y: 150, size: 18, font: helv })
+  await page.goto(`${BASE}/redaction-check`)
+  await page.locator('input[type=file]').setInputFiles([{ name: 'fake.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await fake.save()) }])
+  check(await page.getByText('«SECRET 12345»').waitFor({ timeout: 15000 }).then(() => true, () => false) && !(await page.getByText('«Visible line»').isVisible()),
+    'redaction check: text under a black box found, visible text not flagged')
+  await page.getByRole('button', { name: 'Gizli mətni sil və yüklə' }).click()
+  r = await finish()
+  const fixed = await pdfText(r.bytes)
+  check(!fixed.join(' ').includes('SECRET') && fixed[1].includes('Second page'), `redaction check: hidden text removed (${JSON.stringify(fixed)})`)
 }

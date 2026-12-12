@@ -30,6 +30,10 @@ export async function findText(pdf: LoadedPdf, query: string, progress?: Progres
 export const findSensitive = (pdf: LoadedPdf, kinds: PatternKind[], progress?: Progress) =>
   kinds.length ? scan(pdf, (str) => findPatterns(str, kinds), progress) : Promise.resolve([])
 
+/** Every non-blank text run with its box. */
+export const textRuns = (pdf: LoadedPdf, progress?: Progress) =>
+  scan(pdf, (str) => (str.trim() ? [{ span: [0, str.length] }] : []), progress)
+
 async function scan(pdf: LoadedPdf, match: (str: string) => { span: Span; kind?: PatternKind }[], progress?: Progress): Promise<TextHit[]> {
   const doc = await openDoc(pdf.id, pdf.bytes)
   const hits: TextHit[] = []
