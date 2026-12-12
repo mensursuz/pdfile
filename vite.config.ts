@@ -54,7 +54,7 @@ export default defineConfig({
       workbox: {
         // App, pdf.js (fonts, CMaps, decoders) and qpdf are cached on first visit.
         globPatterns: ['**/*.{js,mjs,css,html,svg,png,ttf,woff2,wasm,bcmap,pfb,json,icc}'],
-        globIgnores: ['vendor/tesseract/**'],
+        globIgnores: ['vendor/tesseract/**', 'vendor/libheif/**'],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
@@ -65,6 +65,12 @@ export default defineConfig({
             urlPattern: ({ url }) => url.pathname.includes('/vendor/tesseract/'),
             handler: 'CacheFirst',
             options: { cacheName: 'pdfile-ocr', cacheableResponse: { statuses: [200] } },
+          },
+          {
+            // HEIC decoder (LGPL libheif, ~2 MB): loaded and cached only when a HEIC photo needs it.
+            urlPattern: ({ url }) => url.pathname.includes('/vendor/libheif/'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'pdfile-heic', cacheableResponse: { statuses: [200] } },
           },
         ],
       },

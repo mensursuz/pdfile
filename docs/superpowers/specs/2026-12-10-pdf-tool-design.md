@@ -112,6 +112,12 @@ kartları, hər alətin öz səhifəsi) və "Studio" (bir faylda ardıcıl
 
 Qəsdən istifadə olunmayanlar: Ghostscript, MuPDF (AGPL).
 
+İstisna (istifadəçi təsdiqi, 2026-12-12): **libheif-js** (LGPL-3.0) HEIC/HEIF
+fotolarını açmaq üçün. Kodla birlikdə yığılmır: ayrıca fayl kimi
+`public/vendor/libheif/` qovluğunda durur (lisenziya mətni yanında) və yalnız
+brauzer HEIC-i özü aça bilməyəndə Web Worker-də yüklənir. Fayl əvəz oluna bilir,
+bu da LGPL tələbini ödəyir.
+
 ## 8. Məhdudiyyətlər
 
 - Server yoxdur; bütün kod statik fayllardır.

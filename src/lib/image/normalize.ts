@@ -99,8 +99,13 @@ export async function normalizeImage(file: File | Blob): Promise<PdfImage> {
   }
   if (isSvg(bytes)) return svgToImage(file)
   if (isHeic(bytes)) {
-    // Safari (and some systems) decode HEIC natively; the photo is opaque → JPEG.
-    try { return await reencode(file, false) } catch { throw new HeicUnsupported() }
+    // Safari (and some systems) decode HEIC natively; elsewhere libheif decodes it in the worker.
+    try { return await reencode(file, false) } catch { /* not native */ }
+    try {
+      const { runInWorker } = await import('@/lib/worker-client')
+      const { rgba, width, height } = await runInWorker((api) => api.decodeHeic(bytes))
+      return await rgbaToImage(rgba, width, height, false)
+    } catch { throw new HeicUnsupported() }
   }
   // WebP, GIF (first frame), BMP, AVIF (may have alpha → PNG) or rotated JPEG (→ JPEG)
   return reencode(file, !isJpeg(bytes))

@@ -21,4 +21,8 @@ const OCR_LANGS = ['aze', 'aze_cyrl', 'eng', 'rus', 'tur', 'chi_sim', 'hin', 'sp
 for (const lang of OCR_LANGS) {
   copyFileSync(`node_modules/@tesseract.js-data/${lang}/4.0.0_best_int/${lang}.traineddata.gz`, `public/vendor/tesseract/lang/${lang}.traineddata.gz`)
 }
+// HEIC decoder: LGPL-3.0 libheif, kept as a separate file loaded only when needed (licence exception in the design doc).
+mkdirSync('public/vendor/libheif', { recursive: true })
+copyFileSync('node_modules/libheif-js/libheif-wasm/libheif-bundle.mjs', 'public/vendor/libheif/libheif-bundle.mjs')
+copyFileSync('node_modules/libheif-js/libheif-wasm/LICENSE', 'public/vendor/libheif/LICENSE')
 console.log('assets copied')

@@ -226,7 +226,14 @@ export async function moreChecks({ page, check, finish, makePdf, pageCount, pdfT
   // Pages are A4 by default; the wide SVG gets a landscape page.
   check(fmts.getPageCount() === 5 && svgPage.width > svgPage.height, `image→pdf: GIF, BMP, TIFF, SVG, JFIF → 5 pages (svg page ${Math.round(svgPage.width)}×${Math.round(svgPage.height)})`)
 
-  // A HEIC photo the browser can't decode gets a clear message
+  // A real HEIC photo is decoded by libheif (loaded on demand from /vendor/libheif)
+  await page.goto(`${BASE}/image-to-pdf`)
+  await page.locator('input[type=file]').setInputFiles([{ name: 'photo.heic', mimeType: 'image/heic', buffer: readFileSync('src/test/fixtures/photo.heic') }])
+  await page.getByRole('button', { name: 'PDF-ə çevir' }).click()
+  r = await finish()
+  check((await PDFDocument.load(r.bytes)).getPageCount() === 1, 'image→pdf: HEIC photo decoded with libheif')
+
+  // A broken HEIC file gets a clear message
   const heic = Buffer.concat([Buffer.from([0, 0, 0, 24]), Buffer.from('ftypheic'), Buffer.alloc(40)])
   await page.goto(`${BASE}/image-to-pdf`)
   await page.locator('input[type=file]').setInputFiles([{ name: 'foto.heic', mimeType: 'image/heic', buffer: heic }])

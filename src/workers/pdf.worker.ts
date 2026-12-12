@@ -19,6 +19,7 @@ import { fillForm, readFields } from '@/lib/pdf/forms'
 import { layoutPdf } from '@/lib/flow/layout'
 import { slidesPdf } from '@/lib/flow/slides'
 import { encodeJpeg } from './encode-jpeg'
+import { decodeHeic as heic } from '@/lib/image/heic'
 import { registerPdfErrorTransfer } from '@/lib/pdf/transfer'
 
 registerPdfErrorTransfer()
@@ -29,8 +30,11 @@ const compressPdf = (bytes: Uint8Array, level: CompressLevel, progress?: (f: num
 const compressToTarget = (bytes: Uint8Array, target: number, progress?: (f: number) => void) =>
   toTarget(bytes, target, encodeJpeg, progress)
 
+const decodeHeic = (bytes: Uint8Array) =>
+  heic(bytes, new URL(`${import.meta.env.BASE_URL}vendor/libheif/libheif-bundle.mjs`, self.location.href).href)
+
 const api = {
-  compressPdf, compressToTarget, flattenPdf, mergePdfs, alternatePdfs, nupPdf, readMetadata, writeMetadata, scanPrivacy, cleanPrivacy, analyzeSize, splitPdf, splitBySize, splitHalves, extractPages, removePages, organizePdf, imagesToPdf, extractPdfImages,
+  decodeHeic, compressPdf, compressToTarget, flattenPdf, mergePdfs, alternatePdfs, nupPdf, readMetadata, writeMetadata, scanPrivacy, cleanPrivacy, analyzeSize, splitPdf, splitBySize, splitHalves, extractPages, removePages, organizePdf, imagesToPdf, extractPdfImages,
   rotateEach, addPageNumbers, addStampTexts, addWatermark, cropPages, overlayTextLayers, protectPdf, unlockPdf, applyRedactions, applyEdits, editText, repairPdf, rasterPdf, readFields, fillForm, layoutPdf, slidesPdf }
 export type PdfWorkerApi = typeof api
 

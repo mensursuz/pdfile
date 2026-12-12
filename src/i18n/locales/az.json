@@ -219,7 +219,7 @@
     "oldOffice": "«{{name}}» bu formatda oxuna bilmir (RTF, OpenDocument və ya Word 95 və daha köhnə). Onu .docx/.xlsx/.pptx kimi saxlayıb yenidən yoxlayın.",
     "officeEncrypted": "«{{name}}» parolla qorunur. Parolu Word, Excel və ya PowerPoint-də götürüb yenidən yoxlayın.",
     "officeInvalid": "«{{name}}» oxuna bilmir: fayl zədələnib və ya Word, Excel, PowerPoint faylı deyil.",
-    "heic": "«{{name}}» HEIC/HEIF fotodur və bu brauzer onu aça bilmir. Safari-də açın və ya telefonda «Ən uyğun» (JPEG) formatında göndərin."
+    "heic": "«{{name}}» HEIC/HEIF fotodur, amma onu açmaq alınmadı (fayl zədəli ola bilər). Telefonda onu «Ən uyğun» (JPEG) formatında göndərin."
   },
   "warnings": {
     "large": "Fayl çox böyükdür ({{size}}, {{pages}} səhifə). Emal yavaş ola bilər və cihazın yaddaşı çatmaya bilər."
