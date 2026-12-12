@@ -23,7 +23,7 @@
     },
     "split": {
       "title": "Böl",
-      "desc": "PDF-i aralıqlara, hər N səhifəyə və ya ayrı səhifələrə bölün."
+      "desc": "PDF-i aralıqlara, hər N səhifəyə, əlfəcinlərə, ölçüyə, mətnə görə bölün və ya kitab skanını ortadan yarıya kəsin."
     },
     "removePages": {
       "title": "Səhifələri sil",
@@ -217,7 +217,28 @@
       "outOfBounds": "Səhifə nömrəsi 1 ilə {{max}} arasında olmalıdır.",
       "reversed": "Aralığın əvvəli sonundan böyük ola bilməz (məs. 5-3).",
       "empty": "Ən azı bir aralıq yazın."
-    }
+    },
+    "modeBookmarks": "Əlfəcinlərə görə",
+    "modeSize": "Ölçüyə görə",
+    "modeText": "Mətnə görə",
+    "modeHalf": "Ortadan yarıya",
+    "bookmarkLevel": "Əlfəcin səviyyəsi",
+    "bookmarkHint": "Hər bölmə ayrı fayl olur, faylın adı bölmənin adıdır.",
+    "noBookmarks": "Bu PDF-də əlfəcin (mündəricat) yoxdur.",
+    "sizeLabel": "Hər hissənin maksimum ölçüsü (MB)",
+    "sizeHint": "Səhifələr ardıcıl qalır, hər hissə bu ölçüdən kiçik olur.",
+    "sizeAlreadySmall": "Fayl artıq bu ölçüdən kiçikdir, bir hissə yaranacaq.",
+    "sizeDone": "{{count}} hissə yaradıldı, hamısı verilən ölçüdən kiçikdir.",
+    "sizeTooBig": "Bu səhifələrin hər biri təkbaşına {{size}} MB-dan böyükdür və ayrıca fayl kimi saxlanıldı: {{pages}}.",
+    "textLabel": "Axtarılan mətn",
+    "textPlaceholder": "məs. Faktura №",
+    "textHint": "Mətn rast gəlinən hər səhifədən yeni fayl başlayır. Böyük-kiçik hərf fərqi nəzərə alınmır.",
+    "textNotFound": "Bu mətn heç bir səhifədə tapılmadı (skan səhifələrdə əvvəl OCR edin).",
+    "halfDirection": "Necə kəsilsin",
+    "halfVertical": "Sol və sağ",
+    "halfHorizontal": "Yuxarı və aşağı",
+    "halfRtl": "Sağdan sola (əvvəl sağ yarı)",
+    "halfHint": "Hər səhifə iki səhifəyə bölünür: nəticədə {{count}} səhifə olacaq."
   },
   "removePages": {
     "action": "Seçilmiş səhifələri sil",

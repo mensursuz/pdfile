@@ -21,3 +21,30 @@ export async function makePdf(
   return doc.save({ useObjectStreams: false })
 }
 
+
+/** PDF whose pages show the given texts, with top-level bookmarks [title, 0-based page]. */
+export async function makePdfWithOutline(texts: string[], bookmarks: [string, number][]): Promise<Uint8Array> {
+  const { PDFName, PDFString, PDFHexString } = await import('pdf-lib')
+  void PDFString
+  const doc = await PDFDocument.create()
+  const font = await doc.embedFont(StandardFonts.Helvetica)
+  texts.forEach((t) => doc.addPage([400, 500]).drawText(t, { x: 40, y: 400, size: 18, font }))
+  if (bookmarks.length) {
+    const ctx = doc.context
+    const outlinesRef = ctx.nextRef()
+    const refs = bookmarks.map(() => ctx.nextRef())
+    bookmarks.forEach(([title, page], i) => {
+      const d: Record<string, unknown> = {
+        Title: PDFHexString.fromText(title),
+        Parent: outlinesRef,
+        Dest: [doc.getPage(page).ref, 'XYZ', null, null, null],
+      }
+      if (i > 0) d.Prev = refs[i - 1]
+      if (i < refs.length - 1) d.Next = refs[i + 1]
+      ctx.assign(refs[i], ctx.obj(d as never))
+    })
+    ctx.assign(outlinesRef, ctx.obj({ Type: 'Outlines', First: refs[0], Last: refs[refs.length - 1], Count: refs.length }))
+    doc.catalog.set(PDFName.of('Outlines'), outlinesRef)
+  }
+  return doc.save({ useObjectStreams: false })
+}

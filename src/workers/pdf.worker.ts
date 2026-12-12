@@ -1,5 +1,6 @@
 import * as Comlink from 'comlink'
 import { extractPages, mergePdfs, organizePdf, removePages, splitPdf } from '@/lib/pdf/organize'
+import { splitBySize, splitHalves } from '@/lib/pdf/split-modes'
 import { imagesToPdf } from '@/lib/pdf/images-to-pdf'
 import { extractPdfImages } from '@/lib/pdf/extract-images'
 import { addPageNumbers, addWatermark, cropPages, rotateEach } from '@/lib/pdf/stamp'
@@ -23,7 +24,7 @@ const compressPdf = (bytes: Uint8Array, level: CompressLevel, progress?: (f: num
   compress(bytes, level, encodeJpeg, progress)
 
 const api = {
-  compressPdf, mergePdfs, splitPdf, extractPages, removePages, organizePdf, imagesToPdf, extractPdfImages,
+  compressPdf, mergePdfs, splitPdf, splitBySize, splitHalves, extractPages, removePages, organizePdf, imagesToPdf, extractPdfImages,
   rotateEach, addPageNumbers, addWatermark, cropPages, overlayTextLayers, protectPdf, unlockPdf, applyRedactions, applyEdits, editText, repairPdf, rasterPdf, readFields, fillForm, layoutPdf, slidesPdf }
 export type PdfWorkerApi = typeof api
 

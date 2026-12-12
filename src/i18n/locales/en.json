@@ -23,7 +23,7 @@
     },
     "split": {
       "title": "Split PDF",
-      "desc": "Split a PDF by ranges, every N pages or into single pages."
+      "desc": "Split a PDF by ranges, every N pages, bookmarks, size or text, or cut book scans in half."
     },
     "removePages": {
       "title": "Remove pages",
@@ -217,7 +217,28 @@
       "outOfBounds": "Page numbers must be between 1 and {{max}}.",
       "reversed": "A range cannot start after it ends (e.g. 5-3).",
       "empty": "Enter at least one range."
-    }
+    },
+    "modeBookmarks": "By bookmarks",
+    "modeSize": "By size",
+    "modeText": "By text",
+    "modeHalf": "In half",
+    "bookmarkLevel": "Bookmark level",
+    "bookmarkHint": "Each section becomes a file named after the section.",
+    "noBookmarks": "This PDF has no bookmarks (outline).",
+    "sizeLabel": "Maximum size of each part (MB)",
+    "sizeHint": "Pages stay in order; every part is smaller than this size.",
+    "sizeAlreadySmall": "The file is already smaller than this; you will get one part.",
+    "sizeDone": "{{count}} part(s) created, all smaller than the limit.",
+    "sizeTooBig": "These pages are each larger than {{size}} MB on their own and were saved as separate files: {{pages}}.",
+    "textLabel": "Text to look for",
+    "textPlaceholder": "e.g. Invoice No.",
+    "textHint": "A new file starts on every page where the text appears. Case is ignored.",
+    "textNotFound": "The text was not found on any page (run OCR first on scanned pages).",
+    "halfDirection": "Cut into",
+    "halfVertical": "Left and right",
+    "halfHorizontal": "Top and bottom",
+    "halfRtl": "Right to left (right half first)",
+    "halfHint": "Every page becomes two: the result will have {{count}} pages."
   },
   "removePages": {
     "action": "Remove selected pages",

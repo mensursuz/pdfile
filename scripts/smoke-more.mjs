@@ -1,0 +1,70 @@
+// Browser checks for the tools added after the comparison with other PDF sites.
+import { PDFDocument, PDFName, PDFHexString, StandardFonts } from 'pdf-lib'
+import JSZip from 'jszip'
+
+/** PDF with page texts and top-level bookmarks [title, page]. */
+async function outlinePdf(name, texts, bookmarks) {
+  const doc = await PDFDocument.create()
+  const font = await doc.embedFont(StandardFonts.Helvetica)
+  texts.forEach((t) => doc.addPage([400, 500]).drawText(t, { x: 40, y: 400, size: 18, font }))
+  if (bookmarks.length) {
+    const ctx = doc.context
+    const root = ctx.nextRef()
+    const refs = bookmarks.map(() => ctx.nextRef())
+    bookmarks.forEach(([title, p], i) => {
+      const d = { Title: PDFHexString.fromText(title), Parent: root, Dest: [doc.getPage(p).ref, 'XYZ', null, null, null] }
+      if (i > 0) d.Prev = refs[i - 1]
+      if (i < refs.length - 1) d.Next = refs[i + 1]
+      ctx.assign(refs[i], ctx.obj(d))
+    })
+    ctx.assign(root, ctx.obj({ Type: 'Outlines', First: refs[0], Last: refs[refs.length - 1], Count: refs.length }))
+    doc.catalog.set(PDFName.of('Outlines'), root)
+  }
+  return { name, mimeType: 'application/pdf', buffer: Buffer.from(await doc.save()) }
+}
+
+export async function moreChecks({ page, check, finish, makePdf, pageCount, BASE }) {
+  let r
+  const zipNames = async (bytes) => Object.keys((await JSZip.loadAsync(bytes)).files).sort()
+
+  // Split by bookmarks
+  const book = await outlinePdf('kitab.pdf', ['Intro', 'a', 'Chapter', 'b', 'c'], [['Giriş', 0], ['Fəsil 1: Başlanğıc', 2]])
+  await page.goto(`${BASE}/split`)
+  await page.locator('input[type=file]').setInputFiles([book])
+  await page.getByRole('radio', { name: 'Əlfəcinlərə görə' }).check({ force: true })
+  await page.getByText('2 fayl yaranacaq').waitFor({ timeout: 10000 })
+  await page.getByRole('button', { name: 'PDF-i böl' }).click()
+  r = await finish()
+  check((await zipNames(r.bytes)).join() === '01 Giriş.pdf,02 Fəsil 1 Başlanğıc.pdf', `split by bookmarks: files named after sections (${await zipNames(r.bytes)})`)
+
+  // Split by text
+  const inv = await outlinePdf('fakturalar.pdf', ['FAKTURA 1', 'detal', 'Faktura 2', 'detal'], [])
+  await page.goto(`${BASE}/split`)
+  await page.locator('input[type=file]').setInputFiles([inv])
+  await page.getByRole('radio', { name: 'Mətnə görə' }).check({ force: true })
+  await page.getByLabel('Axtarılan mətn').fill('faktura')
+  await page.getByText('2 fayl yaranacaq').waitFor({ timeout: 10000 })
+  await page.getByRole('button', { name: 'PDF-i böl' }).click()
+  r = await finish()
+  check((await zipNames(r.bytes)).join() === 'fakturalar-1-2.pdf,fakturalar-3-4.pdf', `split by text: a file per invoice (${await zipNames(r.bytes)})`)
+
+  // Split by size
+  const c = await makePdf('olcu', 6)
+  await page.goto(`${BASE}/split`)
+  await page.locator('input[type=file]').setInputFiles([c])
+  await page.getByRole('radio', { name: 'Ölçüyə görə' }).check({ force: true })
+  await page.getByLabel(/maksimum ölçüsü/).fill('0.0012')
+  await page.getByRole('button', { name: 'PDF-i böl' }).click()
+  r = await finish()
+  const sizeParts = await JSZip.loadAsync(r.bytes)
+  const sizes = await Promise.all(Object.values(sizeParts.files).map((f) => f.async('uint8array')))
+  check(sizes.length > 1 && sizes.every((s) => s.length <= 0.0012 * 1024 * 1024), `split by size: ${sizes.length} parts under the limit`)
+
+  // Split in half
+  await page.goto(`${BASE}/split`)
+  await page.locator('input[type=file]').setInputFiles([c])
+  await page.getByRole('radio', { name: 'Ortadan yarıya' }).check({ force: true })
+  await page.getByRole('button', { name: 'PDF-i böl' }).click()
+  r = await finish()
+  check((await pageCount(r.bytes)) === 12 && r.name === 'olcu-halves.pdf', 'split in half: twice the pages')
+}
