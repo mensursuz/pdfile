@@ -223,7 +223,8 @@ export async function moreChecks({ page, check, finish, makePdf, pageCount, pdfT
   r = await finish()
   const fmts = await PDFDocument.load(r.bytes)
   const svgPage = fmts.getPage(3).getSize()
-  check(fmts.getPageCount() === 5 && Math.abs(svgPage.width / svgPage.height - 2) < 0.01, `image→pdf: GIF, BMP, TIFF, SVG, JFIF → 5 pages (svg ${svgPage.width}×${svgPage.height})`)
+  // Pages are A4 by default; the wide SVG gets a landscape page.
+  check(fmts.getPageCount() === 5 && svgPage.width > svgPage.height, `image→pdf: GIF, BMP, TIFF, SVG, JFIF → 5 pages (svg page ${Math.round(svgPage.width)}×${Math.round(svgPage.height)})`)
 
   // A HEIC photo the browser can't decode gets a clear message
   const heic = Buffer.concat([Buffer.from([0, 0, 0, 24]), Buffer.from('ftypheic'), Buffer.alloc(40)])
