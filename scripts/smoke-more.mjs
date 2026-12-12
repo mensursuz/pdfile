@@ -2,6 +2,21 @@
 import { PDFDocument, PDFName, PDFHexString, StandardFonts } from 'pdf-lib'
 import JSZip from 'jszip'
 import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+
+const UTIF = createRequire(import.meta.url)('utif')
+
+/** 24-bit BMP of w×h filled with one colour. */
+function bmp(w, h, [r, g, b]) {
+  const row = Math.ceil((w * 3) / 4) * 4
+  const buf = Buffer.alloc(54 + row * h)
+  buf.write('BM', 0); buf.writeUInt32LE(buf.length, 2); buf.writeUInt32LE(54, 10)
+  buf.writeUInt32LE(40, 14); buf.writeInt32LE(w, 18); buf.writeInt32LE(h, 22); buf.writeUInt16LE(1, 26); buf.writeUInt16LE(24, 28)
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) buf.set([b, g, r], 54 + y * row + x * 3)
+  return buf
+}
+// 2×2 red GIF.
+const GIF = Buffer.from('R0lGODdhAgACAIAAAP8AAP///ywAAAAAAgACAAACAoRRADs=', 'base64')
 
 /** PDF with page texts and top-level bookmarks [title, page]. */
 async function outlinePdf(name, texts, bookmarks) {
@@ -191,4 +206,38 @@ export async function moreChecks({ page, check, finish, makePdf, pageCount, pdfT
   await page.getByRole('button', { name: 'PDF-i sıx' }).click()
   await page.getByRole('heading', { name: 'Hazırdır!' }).waitFor({ timeout: 60000 })
   check(await page.getByText(/qədər kiçilmədi: ən kiçik nəticə/).isVisible(), 'compress to target: says honestly when the target is out of reach')
+
+  // Image → PDF: GIF, BMP, TIFF, SVG and a .jfif JPEG
+  const tifRgba = new Uint8Array(30 * 20 * 4).map((_, i) => (i % 4 === 3 ? 255 : (i * 7) % 256))
+  const tif = Buffer.from(UTIF.encodeImage(tifRgba, 30, 20))
+  const svg = Buffer.from('<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"><rect width="200" height="100" fill="#2563eb"/><text x="20" y="60" font-size="30">pdfile</text></svg>')
+  await page.goto(`${BASE}/image-to-pdf`)
+  await page.locator('input[type=file]').setInputFiles([
+    { name: 'a.gif', mimeType: 'image/gif', buffer: GIF },
+    { name: 'b.bmp', mimeType: 'image/bmp', buffer: bmp(40, 30, [0, 160, 0]) },
+    { name: 'c.tif', mimeType: 'image/tiff', buffer: tif },
+    { name: 'd.svg', mimeType: 'image/svg+xml', buffer: svg },
+    { name: 'e.jfif', mimeType: 'image/jpeg', buffer: readFileSync('src/test/fixtures/plain.jpg') },
+  ])
+  await page.getByRole('button', { name: 'PDF-ə çevir' }).click()
+  r = await finish()
+  const fmts = await PDFDocument.load(r.bytes)
+  const svgPage = fmts.getPage(3).getSize()
+  check(fmts.getPageCount() === 5 && Math.abs(svgPage.width / svgPage.height - 2) < 0.01, `image→pdf: GIF, BMP, TIFF, SVG, JFIF → 5 pages (svg ${svgPage.width}×${svgPage.height})`)
+
+  // A HEIC photo the browser can't decode gets a clear message
+  const heic = Buffer.concat([Buffer.from([0, 0, 0, 24]), Buffer.from('ftypheic'), Buffer.alloc(40)])
+  await page.goto(`${BASE}/image-to-pdf`)
+  await page.locator('input[type=file]').setInputFiles([{ name: 'foto.heic', mimeType: 'image/heic', buffer: heic }])
+  check(await page.getByText(/HEIC\/HEIF fotodur/).waitFor({ timeout: 5000 }).then(() => true, () => false), 'image→pdf: undecodable HEIC explained')
+
+  // PDF → TIFF (one multi-page file)
+  await page.goto(`${BASE}/pdf-to-image`)
+  await page.locator('input[type=file]').setInputFiles([three])
+  await page.getByRole('radio', { name: 'TIFF' }).check({ force: true })
+  await page.getByRole('radio', { name: '72 DPI', exact: false }).first().check({ force: true }).catch(() => {})
+  await page.getByRole('button', { name: 'Şəkillərə çevir' }).click()
+  r = await finish()
+  const tifPages = UTIF.decode(r.bytes.buffer.slice(r.bytes.byteOffset, r.bytes.byteOffset + r.bytes.length))
+  check(r.name === 'uc.tif' && tifPages.length === 3, `pdf→tiff: one TIFF with 3 pages (${r.name}, ${tifPages.length})`)
 }

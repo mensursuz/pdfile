@@ -7,7 +7,11 @@ import { cn } from '@/lib/utils'
 export type Accept = 'pdf' | 'image' | 'docx' | 'xlsx' | 'pptx' | 'html'
 const ACCEPT: Record<Accept, Record<string, string[]>> = {
   pdf: { 'application/pdf': ['.pdf'] },
-  image: { 'image/jpeg': ['.jpg', '.jpeg'], 'image/png': ['.png'], 'image/webp': ['.webp'] },
+  image: {
+    'image/jpeg': ['.jpg', '.jpeg', '.jfif', '.jpe', '.pjpeg'], 'image/png': ['.png'], 'image/webp': ['.webp'],
+    'image/gif': ['.gif'], 'image/bmp': ['.bmp', '.dib'], 'image/tiff': ['.tif', '.tiff'], 'image/svg+xml': ['.svg'],
+    'image/heic': ['.heic'], 'image/heif': ['.heif'], 'image/avif': ['.avif'],
+  },
   // Word/Excel/PowerPoint 97–2003 files are read too. RTF and OpenDocument files
   // are let through only so the loader can say clearly that it cannot read them.
   docx: { 'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx', '.docm', '.dotx'], 'application/msword': ['.doc', '.dot'], 'application/rtf': ['.rtf'], 'application/vnd.oasis.opendocument.text': ['.odt'] },

@@ -27,7 +27,7 @@ export async function zipFiles(files: OutputFile[]): Promise<Blob> {
 }
 
 const MIME: Record<string, string> = {
-  pdf: 'application/pdf', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', jp2: 'image/jp2',
+  pdf: 'application/pdf', tif: 'image/tiff', tiff: 'image/tiff', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', jp2: 'image/jp2',
   txt: 'text/plain;charset=utf-8', md: 'text/markdown;charset=utf-8', zip: 'application/zip',
 }
 

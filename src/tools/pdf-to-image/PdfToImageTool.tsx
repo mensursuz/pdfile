@@ -9,10 +9,10 @@ import { Label } from '@/components/ui/label'
 import { Segmented } from '@/components/ui/segmented'
 import { useToolFiles } from '@/hooks/useToolFiles'
 import { throwIfAborted, useJob, yieldToUI } from '@/hooks/useJob'
-import { renderPage } from '@/lib/render'
+import { renderPage, renderPageCanvas } from '@/lib/render'
 import { outputName, type OutputFile } from '@/lib/download'
 
-type Fmt = 'jpg' | 'png'
+type Fmt = 'jpg' | 'png' | 'tiff'
 type Dpi = '72' | '150' | '300'
 
 export default function PdfToImageTool() {
@@ -23,16 +23,37 @@ export default function PdfToImageTool() {
   const [format, setFormat] = useState<Fmt>('jpg')
   const [dpi, setDpi] = useState<Dpi>('150')
   const [quality, setQuality] = useState(0.9)
+  const [tiffColor, setTiffColor] = useState<'color' | 'grey'>('color')
   const [scope, setScope] = useState<Scope>({ mode: 'all', text: '' })
   const { indices, error } = scopeIndices(scope, pdf?.pageCount ?? 0)
 
+  const toTiff = () =>
+    job.run(outputName(pdf.file.name, 'tiff', 'zip'), async (signal, progress) => {
+      const { flattenRgba, prepareTiffPage, assembleTiff } = await import('@/lib/image/tiff')
+      const pages = []
+      let reduced = false
+      for (let k = 0; k < indices.length; k++) {
+        throwIfAborted(signal)
+        const r = await renderPageCanvas(pdf, indices[k], Number(dpi))
+        reduced ||= r.reduced
+        const { width, height } = r.canvas
+        const rgba = r.canvas.getContext('2d')!.getImageData(0, 0, width, height).data
+        r.canvas.width = r.canvas.height = 0
+        const grey = tiffColor === 'grey'
+        pages.push(await prepareTiffPage({ width, height, data: flattenRgba(rgba, grey), channels: grey ? 1 : 3, dpi: Number(dpi) }))
+        progress((k + 1) / indices.length)
+        await yieldToUI()
+      }
+      return { results: [{ name: outputName(pdf.file.name, 'pages', 'tif').replace('-pages.tif', '.tif'), data: assembleTiff(pages) }], note: reduced ? t('pdfToImage.reduced') : undefined }
+    })
+
   const convert = () =>
-    job.run(outputName(pdf.file.name, 'images', 'zip'), async (signal, progress) => {
+    format === 'tiff' ? toTiff() : job.run(outputName(pdf.file.name, 'images', 'zip'), async (signal, progress) => {
       const out: OutputFile[] = []
       let reduced = false
       for (let k = 0; k < indices.length; k++) {
         throwIfAborted(signal)
-        const r = await renderPage(pdf, indices[k], { format, dpi: Number(dpi), quality })
+        const r = await renderPage(pdf, indices[k], { format: format as 'jpg' | 'png', dpi: Number(dpi), quality })
         reduced ||= r.reduced
         out.push({ name: outputName(pdf.file.name, String(indices[k] + 1), format), data: r.bytes })
         progress((k + 1) / indices.length)
@@ -60,8 +81,15 @@ export default function PdfToImageTool() {
           <div className="space-y-2">
             <Label>{t('pdfToImage.format')}</Label>
             <Segmented<Fmt> label={t('pdfToImage.format')} value={format} onChange={setFormat}
-              options={[{ value: 'jpg', label: 'JPG' }, { value: 'png', label: 'PNG' }]} />
+              options={[{ value: 'jpg', label: 'JPG' }, { value: 'png', label: 'PNG' }, { value: 'tiff', label: 'TIFF' }]} />
           </div>
+          {format === 'tiff' && (
+            <div className="space-y-2">
+              <Segmented<'color' | 'grey'> label={t('pdfToImage.tiffColor')} value={tiffColor} onChange={setTiffColor}
+                options={[{ value: 'color', label: t('pdfToImage.tiffRgb') }, { value: 'grey', label: t('pdfToImage.tiffGrey') }]} />
+              <p className="text-xs text-muted-foreground">{t('pdfToImage.tiffHint')}</p>
+            </div>
+          )}
           <div className="space-y-2">
             <Label>{t('pdfToImage.dpi')}</Label>
             <Segmented<Dpi> label={t('pdfToImage.dpi')} value={dpi} onChange={setDpi}

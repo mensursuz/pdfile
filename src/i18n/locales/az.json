@@ -51,11 +51,11 @@
     },
     "imageToPdf": {
       "title": "Şəkil → PDF",
-      "desc": "JPG, PNG və WebP şəkillərini PDF-ə çevirin."
+      "desc": "JPG, PNG, WebP, GIF, BMP, TIFF, SVG, HEIC və JFIF şəkillərini PDF-ə çevirin."
     },
     "pdfToImage": {
-      "title": "PDF → JPG/PNG",
-      "desc": "Hər səhifəni yüksək keyfiyyətli şəkilə çevirin."
+      "title": "PDF → JPG/PNG/TIFF",
+      "desc": "Hər səhifəni yüksək keyfiyyətli şəkilə və ya çoxsəhifəli TIFF faylına çevirin."
     },
     "extractImages": {
       "title": "Şəkilləri çıxar",
@@ -211,14 +211,15 @@
     "empty": "«{{name}}» boşdur.",
     "generic": "Xəta baş verdi: {{message}}",
     "notPdf": "«{{name}}» PDF faylı deyil.",
-    "notImage": "«{{name}}» dəstəklənən şəkil deyil (JPG, PNG, WebP).",
+    "notImage": "«{{name}}» dəstəklənən şəkil deyil (JPG, PNG, WebP, GIF, BMP, TIFF, SVG, HEIC).",
     "image": "«{{name}}» şəkli oxuna bilmədi.",
     "password": "Şifrə yanlışdır. Yenidən yoxlayın.",
     "notEncrypted": "«{{name}}» şifrəli deyil — açmağa ehtiyac yoxdur.",
     "wrongType": "«{{name}}» bu alət üçün uyğun fayl növü deyil.",
     "oldOffice": "«{{name}}» bu formatda oxuna bilmir (RTF, OpenDocument və ya Word 95 və daha köhnə). Onu .docx/.xlsx/.pptx kimi saxlayıb yenidən yoxlayın.",
     "officeEncrypted": "«{{name}}» parolla qorunur. Parolu Word, Excel və ya PowerPoint-də götürüb yenidən yoxlayın.",
-    "officeInvalid": "«{{name}}» oxuna bilmir: fayl zədələnib və ya Word, Excel, PowerPoint faylı deyil."
+    "officeInvalid": "«{{name}}» oxuna bilmir: fayl zədələnib və ya Word, Excel, PowerPoint faylı deyil.",
+    "heic": "«{{name}}» HEIC/HEIF fotodur və bu brauzer onu aça bilmir. Safari-də açın və ya telefonda «Ən uyğun» (JPEG) formatında göndərin."
   },
   "warnings": {
     "large": "Fayl çox böyükdür ({{size}}, {{pages}} səhifə). Emal yavaş ola bilər və cihazın yaddaşı çatmaya bilər."
@@ -322,7 +323,11 @@
     "dpiMid": "150 — standart",
     "dpiHigh": "300 — çap",
     "quality": "JPG keyfiyyəti: {{q}}%",
-    "reduced": "Bəzi səhifələr çox böyük olduğu üçün daha aşağı ölçüdə yaradıldı."
+    "reduced": "Bəzi səhifələr çox böyük olduğu üçün daha aşağı ölçüdə yaradıldı.",
+    "tiffColor": "TIFF rəngi",
+    "tiffRgb": "Rəngli",
+    "tiffGrey": "Boz",
+    "tiffHint": "Bütün səhifələr bir çoxsəhifəli TIFF faylında (Deflate sıxması) saxlanılır."
   },
   "extractImages": {
     "action": "Şəkilləri çıxar",

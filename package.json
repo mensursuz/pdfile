@@ -58,6 +58,7 @@
     "react-router-dom": "^7.18.7",
     "tailwind-merge": "^3.7.3",
     "tesseract.js": "^7.0.0",
+    "utif": "^3.1.0",
     "wasm-feature-detect": "^1.10.1"
   },
   "devDependencies": {

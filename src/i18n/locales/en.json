@@ -51,11 +51,11 @@
     },
     "imageToPdf": {
       "title": "Image to PDF",
-      "desc": "Convert JPG, PNG and WebP images to PDF."
+      "desc": "Convert JPG, PNG, WebP, GIF, BMP, TIFF, SVG, HEIC and JFIF images to PDF."
     },
     "pdfToImage": {
-      "title": "PDF to JPG/PNG",
-      "desc": "Turn every page into a high-quality image."
+      "title": "PDF to JPG/PNG/TIFF",
+      "desc": "Turn every page into a high-quality image or a multi-page TIFF."
     },
     "extractImages": {
       "title": "Extract images",
@@ -211,14 +211,15 @@
     "empty": "“{{name}}” is empty.",
     "generic": "Something went wrong: {{message}}",
     "notPdf": "“{{name}}” is not a PDF file.",
-    "notImage": "“{{name}}” is not a supported image (JPG, PNG, WebP).",
+    "notImage": "“{{name}}” is not a supported image (JPG, PNG, WebP, GIF, BMP, TIFF, SVG, HEIC).",
     "image": "“{{name}}” could not be read as an image.",
     "password": "Wrong password. Please try again.",
     "notEncrypted": "“{{name}}” is not encrypted — nothing to unlock.",
     "wrongType": "“{{name}}” is not the right file type for this tool.",
     "oldOffice": "“{{name}}” cannot be read in this format (RTF, OpenDocument, or Word 95 and older). Save it as .docx/.xlsx/.pptx and try again.",
     "officeEncrypted": "“{{name}}” is password-protected. Remove the password in Word, Excel or PowerPoint and try again.",
-    "officeInvalid": "“{{name}}” cannot be read: the file is damaged or is not a Word, Excel or PowerPoint file."
+    "officeInvalid": "“{{name}}” cannot be read: the file is damaged or is not a Word, Excel or PowerPoint file.",
+    "heic": "“{{name}}” is a HEIC/HEIF photo and this browser can't open it. Open it in Safari, or send it from the phone as “Most Compatible” (JPEG)."
   },
   "warnings": {
     "large": "This file is very large ({{size}}, {{pages}} pages). Processing may be slow and your device may run out of memory."
@@ -322,7 +323,11 @@
     "dpiMid": "150 — standard",
     "dpiHigh": "300 — print",
     "quality": "JPG quality: {{q}}%",
-    "reduced": "Some pages were too large and were rendered at a lower resolution."
+    "reduced": "Some pages were too large and were rendered at a lower resolution.",
+    "tiffColor": "TIFF colour",
+    "tiffRgb": "Colour",
+    "tiffGrey": "Greyscale",
+    "tiffHint": "All pages go into one multi-page TIFF file (Deflate compression)."
   },
   "extractImages": {
     "action": "Extract images",
