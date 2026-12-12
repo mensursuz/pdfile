@@ -2,7 +2,7 @@ import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
 import {
   Combine, Scissors, Trash2, FileOutput, LayoutGrid, Camera, Minimize2, ScanText, Image,
   FileImage, Images, FileText, RotateCw, ListOrdered, Stamp, Crop, PenLine, FormInput,
-  Unlock, Lock, Signature, EyeOff, GitCompare, Wrench, Archive, FileType2, Sheet, Presentation, FileCode, FileSpreadsheet, FileType, MonitorPlay, Shuffle, Grid2x2, type LucideIcon,
+  Unlock, Lock, Signature, EyeOff, GitCompare, Wrench, Archive, FileType2, Sheet, Presentation, FileCode, FileSpreadsheet, FileType, MonitorPlay, Shuffle, Grid2x2, Tag, ShieldCheck, ChartPie, type LucideIcon,
 } from 'lucide-react'
 
 export type ToolGroup = 'organize' | 'optimize' | 'toPdf' | 'fromPdf' | 'edit' | 'security'
@@ -31,6 +31,7 @@ export const tools: ToolDef[] = [
   { id: 'ocr', path: 'ocr', group: 'optimize', icon: ScanText, component: lazy(() => import('./ocr/OcrTool')) },
   { id: 'repair', path: 'repair', group: 'optimize', icon: Wrench, component: lazy(() => import('./repair/RepairTool')) },
   { id: 'pdfa', path: 'pdf-to-pdfa', group: 'optimize', icon: Archive, component: lazy(() => import('./pdfa/PdfaTool')) },
+  { id: 'sizeAnalyzer', path: 'size-analyzer', group: 'optimize', icon: ChartPie, component: lazy(() => import('./size/SizeTool')) },
   { id: 'imageToPdf', path: 'image-to-pdf', group: 'toPdf', icon: Image, component: lazy(() => import('./image-to-pdf/ImageToPdfTool')) },
   { id: 'wordToPdf', path: 'word-to-pdf', group: 'toPdf', icon: FileType, component: lazy(() => import('./to-pdf/WordToPdfTool')) },
   { id: 'excelToPdf', path: 'excel-to-pdf', group: 'toPdf', icon: FileSpreadsheet, component: lazy(() => import('./to-pdf/ExcelToPdfTool')) },
@@ -48,10 +49,12 @@ export const tools: ToolDef[] = [
   { id: 'crop', path: 'crop', group: 'edit', icon: Crop, component: lazy(() => import('./crop/CropTool')) },
   { id: 'edit', path: 'edit', group: 'edit', icon: PenLine, component: lazy(() => import('./edit/EditTool')) },
   { id: 'forms', path: 'forms', group: 'edit', icon: FormInput, component: lazy(() => import('./forms/FormsTool')) },
+  { id: 'metadata', path: 'metadata', group: 'edit', icon: Tag, component: lazy(() => import('./metadata/MetadataTool')) },
   { id: 'unlock', path: 'unlock', group: 'security', icon: Unlock, component: lazy(() => import('./unlock/UnlockTool')) },
   { id: 'protect', path: 'protect', group: 'security', icon: Lock, component: lazy(() => import('./protect/ProtectTool')) },
   { id: 'sign', path: 'sign', group: 'security', icon: Signature, component: lazy(() => import('./sign/SignTool')) },
   { id: 'redact', path: 'redact', group: 'security', icon: EyeOff, component: lazy(() => import('./redact/RedactTool')) },
+  { id: 'privacy', path: 'privacy-check', group: 'security', icon: ShieldCheck, component: lazy(() => import('./privacy/PrivacyTool')) },
   { id: 'compare', path: 'compare', group: 'security', icon: GitCompare, component: lazy(() => import('./compare/CompareTool')) },
 ]
 

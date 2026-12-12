@@ -152,6 +152,18 @@
     "nup": {
       "title": "Bir vərəqdə bir neçə səhifə",
       "desc": "Hər vərəqə 2, 4, 6, 9 və ya 16 səhifə yerləşdirin, kağızı qənaət edin."
+    },
+    "metadata": {
+      "title": "Metadata redaktəsi",
+      "desc": "Başlıq, müəllif, mövzu, açar sözlər və tarixləri dəyişin və ya hamısını silin."
+    },
+    "privacy": {
+      "title": "Məxfilik yoxlaması",
+      "desc": "PDF-də gizli məlumatları tapın: müəllif, skriptlər, əlavə fayllar, köhnə versiyalar. Təmizləyib yükləyin."
+    },
+    "sizeAnalyzer": {
+      "title": "Ölçü analizi",
+      "desc": "Fayl niyə böyükdür? Şəkillərin, şriftlərin və gizli məlumatın payını görün."
     }
   },
   "common": {
@@ -636,5 +648,87 @@
     "border": "Hər səhifənin ətrafında çərçivə",
     "preview": "{{count}} vərəq alınacaq",
     "action": "Vərəqlərə yerləşdir"
+  },
+  "metadata": {
+    "title": "Başlıq",
+    "author": "Müəllif",
+    "subject": "Mövzu",
+    "keywords": "Açar sözlər",
+    "creator": "Yaradan proqram",
+    "producer": "PDF hazırlayan",
+    "created": "Yaradılma tarixi",
+    "modified": "Dəyişmə tarixi",
+    "hint": "Boş qoyulan sahələr fayldan silinir. Sənəd xüsusiyyətlərində (Info) və XMP-də eyni dəyərlər yazılır.",
+    "hasXmp": "Faylda XMP metadata var.",
+    "noXmp": "Faylda XMP metadata yoxdur.",
+    "custom": "Əlavə sahələr saxlanılır: {{keys}}",
+    "save": "Yadda saxla",
+    "removeAll": "Hamısını sil",
+    "removeAllHint": "Bütün sahələri, XMP-ni və səhifələrdəki gizli metadatanı silir.",
+    "removedNote": "Bütün metadata silindi."
+  },
+  "privacy": {
+    "findings": "Yoxlamanın nəticələri",
+    "found": "tapıldı",
+    "none": "yoxdur",
+    "remove": "Sil",
+    "count": "{{count}} ədəd",
+    "revisionsDetail": "Faylda {{count}} saxlanılmış versiya var",
+    "summary": "{{count}} riskli məqam tapıldı",
+    "clean": "Riskli heç nə tapılmadı.",
+    "versionsNote": "Təmizlənmiş fayl yenidən yazılır: köhnə versiyalar və silinmiş məzmun faylda qalmır.",
+    "action": "Təmizlə və yüklə",
+    "items": {
+      "metadata": "Metadata (müəllif, proqram, tarixlər)",
+      "javascript": "JavaScript",
+      "attachments": "Əlavə fayllar",
+      "revisions": "Köhnə versiyalar",
+      "comments": "Şərhlər və qeydlər",
+      "links": "Xarici keçidlər",
+      "layers": "Gizli qatlar",
+      "thumbnails": "Miniatür şəkillər",
+      "forms": "Form sahələri"
+    },
+    "why": {
+      "metadata": "Kimin, hansı proqramda və nə vaxt hazırladığını göstərir.",
+      "javascript": "Fayl açılanda kod işlədə bilər.",
+      "attachments": "Faylın içində başqa sənədlər gizlənib.",
+      "revisions": "Əvvəlki redaktələr bərpa oluna bilər.",
+      "comments": "Daxili qeydlər paylaşılmamalı ola bilər.",
+      "links": "Keçid açılanda kənar sayta məlumat gedə bilər.",
+      "layers": "Görünməyən qatlarda məzmun ola bilər.",
+      "thumbnails": "Köhnə görünüş miniatürdə qala bilər.",
+      "forms": "Sahələrdə daxil edilmiş dəyərlər var (Düzləşdir aləti ilə sabitləşdirin)."
+    }
+  },
+  "sizeAnalyzer": {
+    "where": "{{size}}, {{pages}} səhifə: bayt haraya gedir",
+    "biggestImages": "Ən böyük şəkillər",
+    "pages": "Səhifə",
+    "pixels": "Piksel",
+    "format": "Format",
+    "size": "Ölçü",
+    "lossless": "itkisiz (PNG kimi)",
+    "fonts": "Şriftlər",
+    "mostly": "Ən çox yer tutan: {{what}} (~{{pct}}%).",
+    "open": "Aç",
+    "noTips": "Fayl yaxşı optimallaşdırılıb.",
+    "cat": {
+      "images": "Şəkillər",
+      "fonts": "Şriftlər",
+      "content": "Səhifə məzmunu",
+      "forms": "Təkrar istifadə olunan bloklar",
+      "attachments": "Əlavə fayllar",
+      "metadata": "Metadata",
+      "other": "Struktur və digər"
+    },
+    "tips": {
+      "images": "Şəkillər faylın böyük hissəsidir: Sıx aləti onları kiçildə bilər.",
+      "lossless": "Bəzi şəkillər itkisiz saxlanılıb: JPEG-ə çevirmək ölçünü xeyli azaldar.",
+      "fonts": "Şriftlər çox yer tutur: bəlkə tam şriftlər daxil edilib.",
+      "attachments": "Faylın içində əlavə fayllar var: lazım deyilsə silin.",
+      "revisions": "Köhnə versiyalar faylda qalıb: təmizləmək ölçünü azaldar.",
+      "metadata": "Metadata gözləniləndən böyükdür."
+    }
   }
 }

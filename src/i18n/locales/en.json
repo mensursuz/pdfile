@@ -152,6 +152,18 @@
     "nup": {
       "title": "Pages per sheet",
       "desc": "Put 2, 4, 6, 9 or 16 pages on each sheet and save paper."
+    },
+    "metadata": {
+      "title": "Edit metadata",
+      "desc": "Change the title, author, subject, keywords and dates, or remove them all."
+    },
+    "privacy": {
+      "title": "Privacy check",
+      "desc": "Find hidden data in a PDF: author, scripts, attachments, older versions. Clean it and download."
+    },
+    "sizeAnalyzer": {
+      "title": "Size analyzer",
+      "desc": "Why is the file so big? See how much is images, fonts and hidden data."
     }
   },
   "common": {
@@ -636,5 +648,87 @@
     "border": "Border around each page",
     "preview": "{{count}} sheet(s)",
     "action": "Arrange on sheets"
+  },
+  "metadata": {
+    "title": "Title",
+    "author": "Author",
+    "subject": "Subject",
+    "keywords": "Keywords",
+    "creator": "Creator app",
+    "producer": "PDF producer",
+    "created": "Created",
+    "modified": "Modified",
+    "hint": "Empty fields are removed from the file. The same values are written to the document properties (Info) and XMP.",
+    "hasXmp": "The file has XMP metadata.",
+    "noXmp": "The file has no XMP metadata.",
+    "custom": "Extra fields are kept: {{keys}}",
+    "save": "Save",
+    "removeAll": "Remove all",
+    "removeAllHint": "Removes every field, the XMP packet and hidden metadata on pages.",
+    "removedNote": "All metadata was removed."
+  },
+  "privacy": {
+    "findings": "Check results",
+    "found": "found",
+    "none": "none",
+    "remove": "Remove",
+    "count": "{{count}}",
+    "revisionsDetail": "The file holds {{count}} saved versions",
+    "summary": "{{count}} risk(s) found",
+    "clean": "Nothing risky found.",
+    "versionsNote": "The cleaned file is rewritten: older versions and deleted content do not stay in it.",
+    "action": "Clean and download",
+    "items": {
+      "metadata": "Metadata (author, app, dates)",
+      "javascript": "JavaScript",
+      "attachments": "Attached files",
+      "revisions": "Older versions",
+      "comments": "Comments and notes",
+      "links": "External links",
+      "layers": "Hidden layers",
+      "thumbnails": "Thumbnail images",
+      "forms": "Form fields"
+    },
+    "why": {
+      "metadata": "Shows who made it, with which app and when.",
+      "javascript": "Can run code when the file is opened.",
+      "attachments": "Other documents are hidden inside the file.",
+      "revisions": "Earlier edits may be recoverable.",
+      "comments": "Internal notes may not be meant for sharing.",
+      "links": "Opening a link can send data to another site.",
+      "layers": "Invisible layers may hold content.",
+      "thumbnails": "An old look of the page may remain in a thumbnail.",
+      "forms": "Fields hold entered values (fix them with the Flatten tool)."
+    }
+  },
+  "sizeAnalyzer": {
+    "where": "{{size}}, {{pages}} page(s): where the bytes go",
+    "biggestImages": "Largest images",
+    "pages": "Pages",
+    "pixels": "Pixels",
+    "format": "Format",
+    "size": "Size",
+    "lossless": "lossless (like PNG)",
+    "fonts": "Fonts",
+    "mostly": "Most of the file is {{what}} (~{{pct}}%).",
+    "open": "Open",
+    "noTips": "The file is well optimised.",
+    "cat": {
+      "images": "Images",
+      "fonts": "Fonts",
+      "content": "Page content",
+      "forms": "Reused blocks",
+      "attachments": "Attachments",
+      "metadata": "Metadata",
+      "other": "Structure and other"
+    },
+    "tips": {
+      "images": "Images are most of the file: the Compress tool can shrink them.",
+      "lossless": "Some images are stored losslessly: converting them to JPEG would cut the size a lot.",
+      "fonts": "Fonts take a lot of room: full fonts may be embedded.",
+      "attachments": "There are files attached inside: remove them if not needed.",
+      "revisions": "Older versions remain in the file: cleaning them reduces the size.",
+      "metadata": "Metadata is larger than expected."
+    }
   }
 }

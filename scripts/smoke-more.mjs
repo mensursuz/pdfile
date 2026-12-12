@@ -112,4 +112,38 @@ export async function moreChecks({ page, check, finish, makePdf, pageCount, pdfT
   r = await finish()
   const ht = await pdfText(r.bytes)
   check(r.name === 'uc-header-footer.pdf' && ht[1].includes('uc') && ht[1].includes('2 / 3'), `header/footer: file name and page of total (${ht[1]})`)
+
+  // Metadata, privacy check, size analyzer on a file with hidden data
+  const leakyDoc = await PDFDocument.create()
+  const lf = await leakyDoc.embedFont(StandardFonts.Helvetica)
+  leakyDoc.addPage([400, 400]).drawText('plan', { x: 40, y: 300, size: 20, font: lf })
+  leakyDoc.setTitle('Plan'); leakyDoc.setAuthor('Ali Hasanov')
+  leakyDoc.addJavaScript('hello', 'app.alert("hi")')
+  await leakyDoc.attach(new TextEncoder().encode('salary,1000'), 'salary.csv', { mimeType: 'text/csv' })
+  const leaky = { name: 'gizli-melumat.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await leakyDoc.save()) }
+
+  await page.goto(`${BASE}/metadata`)
+  await page.locator('input[type=file]').setInputFiles([leaky])
+  await page.getByLabel('Müəllif').waitFor({ timeout: 10000 })
+  check(await page.getByLabel('Müəllif').inputValue() === 'Ali Hasanov', 'metadata: author read from the file')
+  await page.getByLabel('Müəllif').fill('Aynur Əliyeva')
+  await page.getByLabel('Açar sözlər').fill('hesabat, 2026')
+  await page.getByRole('button', { name: 'Yadda saxla' }).click()
+  r = await finish()
+  const md = await PDFDocument.load(r.bytes)
+  check(md.getAuthor() === 'Aynur Əliyeva' && md.getKeywords() === 'hesabat, 2026', `metadata: new author and keywords saved (${md.getAuthor()})`)
+
+  await page.goto(`${BASE}/privacy-check`)
+  await page.locator('input[type=file]').setInputFiles([leaky])
+  await page.getByText('3 riskli məqam tapıldı').waitFor({ timeout: 10000 }).catch(() => {})
+  check(await page.getByText(/riskli məqam tapıldı/).isVisible() && await page.getByText('salary.csv', { exact: false }).isVisible(), 'privacy: findings listed (attachment name shown)')
+  await page.getByRole('button', { name: 'Təmizlə və yüklə' }).click()
+  r = await finish()
+  const pc = await PDFDocument.load(r.bytes)
+  const raw = r.bytes.toString('latin1')
+  check(r.name === 'gizli-melumat-clean.pdf' && !pc.getAuthor() && !raw.includes('JavaScript') && !raw.includes('EmbeddedFiles'), 'privacy: cleaned file has no author, scripts or attachments')
+
+  await page.goto(`${BASE}/size-analyzer`)
+  await page.locator('input[type=file]').setInputFiles([leaky])
+  check(await page.getByText(/bayt haraya gedir/).waitFor({ timeout: 10000 }).then(() => true, () => false) && await page.getByRole('cell', { name: /Əlavə fayllar/ }).isVisible(), 'size analyzer: categories shown, attachment counted')
 }
