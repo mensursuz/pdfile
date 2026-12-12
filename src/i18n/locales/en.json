@@ -497,7 +497,17 @@
     "rasterNote": "Marked pages are turned into images so the text underneath is truly removed. Text on those pages will no longer be selectable.",
     "action": "Redact and download",
     "done": "{{count}} areas permanently removed on {{pages}} pages.",
-    "ocrOffer": "Make the pages searchable again with OCR"
+    "ocrOffer": "Make the pages searchable again with OCR",
+    "auto": "Find sensitive data automatically",
+    "autoAction": "Find and mark",
+    "autoFound": "Found and marked — {{list}}. Check them before redacting.",
+    "kind": {
+      "email": "E-mail",
+      "phone": "Phone",
+      "card": "Card number",
+      "fin": "FIN (ID code)",
+      "iban": "IBAN"
+    }
   },
   "sign": {
     "create": "Create signature",

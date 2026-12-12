@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { EyeOff, ScanText, Search, Trash2 } from 'lucide-react'
+import { EyeOff, ScanText, Search, Sparkles, Trash2 } from 'lucide-react'
 import { ToolShell } from '@/components/tool/ToolShell'
 import { PagePreview } from '@/components/tool/PagePreview'
 import { BoxLayer, type LayerItem } from '@/components/tool/BoxLayer'
@@ -13,7 +13,8 @@ import { Switch } from '@/components/ui/switch'
 import { useToolFiles } from '@/hooks/useToolFiles'
 import { throwIfAborted, useJob, yieldToUI } from '@/hooks/useJob'
 import { newId } from '@/lib/files'
-import { findText } from '@/lib/text/search'
+import { findSensitive, findText, type TextHit } from '@/lib/text/search'
+import { PATTERN_KINDS, type PatternKind } from '@/lib/text/patterns'
 import { flattenPage } from '@/lib/flatten-page'
 import { runInWorker } from '@/lib/worker-client'
 import { outputName } from '@/lib/download'
@@ -33,16 +34,34 @@ export default function RedactTool() {
   const [searchMsg, setSearchMsg] = useState<string | null>(null)
   const [searching, setSearching] = useState(false)
   const [clean, setClean] = useState(true)
+  const [kinds, setKinds] = useState<PatternKind[]>(PATTERN_KINDS)
+  const [autoMsg, setAutoMsg] = useState<string | null>(null)
 
   const pages = [...new Set(areas.map((a) => a.page))].sort((a, b) => a - b)
+
+  const mark = (hits: TextHit[]) => {
+    setAreas((s) => [...s, ...hits.map((h) => ({ id: newId(), page: h.page, ...h.rect }))])
+    if (hits.length) setPageIndex(hits[0].page)
+  }
 
   const search = async () => {
     setSearching(true)
     try {
       const hits = await findText(pdf, query)
-      setAreas((s) => [...s, ...hits.map((h) => ({ id: newId(), page: h.page, ...h.rect }))])
+      mark(hits)
       setSearchMsg(hits.length ? t('redact.found', { count: hits.length }) : t('redact.notFound'))
-      if (hits.length) setPageIndex(hits[0].page)
+    } finally {
+      setSearching(false)
+    }
+  }
+
+  const autoFind = async () => {
+    setSearching(true)
+    try {
+      const hits = await findSensitive(pdf, kinds)
+      mark(hits)
+      const counts = kinds.map((k) => [k, hits.filter((h) => h.kind === k).length] as const).filter(([, n]) => n)
+      setAutoMsg(hits.length ? t('redact.autoFound', { list: counts.map(([k, n]) => `${t(`redact.kind.${k}`)}: ${n}`).join(', ') }) : t('redact.notFound'))
     } finally {
       setSearching(false)
     }
@@ -66,7 +85,7 @@ export default function RedactTool() {
 
   // Forget areas when the file changes.
   const [forId, setForId] = useState<string | undefined>()
-  if (pdf?.id !== forId) { setForId(pdf?.id); setAreas([]); setPageIndex(0); setSearchMsg(null) }
+  if (pdf?.id !== forId) { setForId(pdf?.id); setAreas([]); setPageIndex(0); setSearchMsg(null); setAutoMsg(null) }
 
   return (
     <ToolShell
@@ -106,6 +125,19 @@ export default function RedactTool() {
       )}
       options={
         <>
+          <fieldset className="space-y-2">
+            <legend className="text-sm font-medium">{t('redact.auto')}</legend>
+            <div className="grid grid-cols-2 gap-1 text-sm">
+              {PATTERN_KINDS.map((k) => (
+                <label key={k} className="flex items-center gap-2">
+                  <input type="checkbox" checked={kinds.includes(k)} onChange={(e) => setKinds((s) => (e.target.checked ? [...s, k] : s.filter((x) => x !== k)))} />
+                  {t(`redact.kind.${k}`)}
+                </label>
+              ))}
+            </div>
+            <Button variant="outline" className="w-full" disabled={!kinds.length || searching} onClick={() => void autoFind()}><Sparkles /> {t('redact.autoAction')}</Button>
+            {autoMsg && <p className="text-xs text-muted-foreground" role="status">{autoMsg}</p>}
+          </fieldset>
           <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); void search() }}>
             <Label htmlFor="q">{t('redact.search')}</Label>
             <div className="flex gap-2">

@@ -248,4 +248,15 @@ export async function moreChecks({ page, check, finish, makePdf, pageCount, pdfT
   r = await finish()
   const tifPages = UTIF.decode(r.bytes.buffer.slice(r.bytes.byteOffset, r.bytes.byteOffset + r.bytes.length))
   check(r.name === 'uc.tif' && tifPages.length === 3, `pdf→tiff: one TIFF with 3 pages (${r.name}, ${tifPages.length})`)
+
+  // Auto-redact: e-mail and phone found, marked and removed; other pages keep their text
+  const pii = await outlinePdf('pii', ['Mail: a.b@mail.az', 'Tel: +994 50 123 45 67', 'Clean page'], [])
+  await page.goto(`${BASE}/redact`)
+  await page.locator('input[type=file]').setInputFiles([pii])
+  await page.getByRole('button', { name: 'Tap və işarələ' }).click()
+  check(await page.getByText(/E-poçt: 1, Telefon: 1/).waitFor({ timeout: 10000 }).then(() => true, () => false), 'redact: auto-find marks the e-mail and the phone')
+  await page.getByRole('button', { name: 'Gizlət və yüklə' }).click()
+  r = await finish()
+  const autoRed = await pdfText(r.bytes)
+  check(!autoRed.join(' ').includes('mail.az') && !autoRed.join(' ').includes('123') && autoRed[2].includes('Clean'), `redact: auto-found data is gone (${JSON.stringify(autoRed)})`)
 }

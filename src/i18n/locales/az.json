@@ -497,7 +497,17 @@
     "rasterNote": "İşarələnmiş səhifələr şəkilə çevrilir ki, altdakı mətn həqiqətən silinsin. Həmin səhifələrdə mətn seçilə bilməyəcək.",
     "action": "Gizlət və yüklə",
     "done": "{{pages}} səhifədə {{count}} sahə həmişəlik silindi.",
-    "ocrOffer": "Səhifələri yenidən axtarıla bilən etmək üçün OCR"
+    "ocrOffer": "Səhifələri yenidən axtarıla bilən etmək üçün OCR",
+    "auto": "Həssas məlumatı avtomatik tap",
+    "autoAction": "Tap və işarələ",
+    "autoFound": "Tapıldı və işarələndi — {{list}}. Gizlətməzdən əvvəl yoxlayın.",
+    "kind": {
+      "email": "E-poçt",
+      "phone": "Telefon",
+      "card": "Kart nömrəsi",
+      "fin": "FİN",
+      "iban": "IBAN"
+    }
   },
   "sign": {
     "create": "İmza yarat",
